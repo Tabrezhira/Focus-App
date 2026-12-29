@@ -31,6 +31,8 @@ Android only updates an app that was signed with the same key. If the key is los
 
 Build commands: `pnpm build` makes `dist/focus-app-test.apk`, `pnpm build:daily` makes `dist/focus-app.apk`.
 
+The daily version is also published as a release on GitHub (`Tabrezhira/Focus-App`, public). The build leaves this Mac's folder names out of it. Never upload the `signing` folder.
+
 ## Settings files
 None. The app has no secrets and needs no `.env` file.
 

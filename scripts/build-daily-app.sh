@@ -6,6 +6,10 @@ signing="../signing"
 [ -f "$signing/focus-app.jks" ] || { echo "Signing key not found in $signing. Never make a new one: see docs/DEPLOYMENT.md" >&2; exit 1; }
 export APP_VARIANT=daily
 CI=1 pnpm exec expo prebuild --platform android --clean --no-install
+# Leaves this Mac's home folder, and so the account name, out of the compiled files. android/ is made new each time.
+cat >> android/app/build.gradle <<GRADLE
+android.defaultConfig.externalNativeBuild.cmake.cppFlags "-ffile-prefix-map=$HOME=~"
+GRADLE
 scripts/gradle.sh :app:assembleRelease "$@"
 mkdir -p dist
 KEYSTORE_PASSWORD="$(sed -n 's/^KEYSTORE_PASSWORD=//p' "$signing/password.txt")"
