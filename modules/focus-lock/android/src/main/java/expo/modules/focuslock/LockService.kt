@@ -120,11 +120,19 @@ class LockService : Service() {
   }
 
   private fun finish(id: String, reason: EndReason) {
-    if (store.end(id, reason) && reason == EndReason.COMPLETED) notifications.showCompleted()
-    finish()
+    val completed = store.end(id, reason) && reason == EndReason.COMPLETED
+    finish(completed)
   }
 
-  private fun finish() {
+  private fun finish(completed: Boolean = false) {
+    // A routine that waited for this lock starts now. The phone then doesn't open, so nothing says it did.
+    // It may also have been started by the app, just before this check.
+    if (RoutineKeeper.check(this) || store.load() != null) {
+      cover.hide()
+      handler.post(check)
+      return
+    }
+    if (completed) notifications.showCompleted()
     LockKeeper.mark(this, null)
     notifications.hideWarning()
     cover.hide()

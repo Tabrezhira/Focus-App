@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
 import { AppText } from '@/components/app-text';
-import { formatRemaining } from '@/lib/api/lock-status';
+import { formatRemaining, spokenRemaining } from '@/lib/api/lock-status';
 import { litDots, RING_DOTS } from '@/lib/rules/ring';
 import { fonts } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
@@ -15,10 +15,10 @@ const MIDDLE = SIZE / 2;
 export function CountdownRing({ remainingMs, totalMs }: { remainingMs: number; totalMs: number }) {
   const colors = useThemeColors();
   const lit = litDots(remainingMs, totalMs);
-  const minutesLeft = Math.ceil(remainingMs / 60_000);
+  const time = formatRemaining(remainingMs);
   return (
     <View
-      accessibilityLabel={`${minutesLeft} ${minutesLeft === 1 ? 'minute' : 'minutes'} left`}
+      accessibilityLabel={spokenRemaining(remainingMs)}
       accessibilityRole="timer"
       accessible
       style={styles.ring}
@@ -40,8 +40,11 @@ export function CountdownRing({ remainingMs, totalMs }: { remainingMs: number; t
       <AppText maxFontSizeMultiplier={1.3} muted variant="label">
         Time left
       </AppText>
-      <AppText maxFontSizeMultiplier={1.1} style={styles.time}>
-        {formatRemaining(remainingMs)}
+      <AppText
+        maxFontSizeMultiplier={1.1}
+        style={[styles.time, time.length > 6 ? styles.long : null]}
+      >
+        {time}
       </AppText>
     </View>
   );
@@ -56,4 +59,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   time: { fontFamily: fonts.mono, fontSize: 48, fontWeight: '700' },
+  // With hours, which only a routine can have.
+  long: { fontSize: 36 },
 });

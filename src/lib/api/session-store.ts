@@ -3,7 +3,7 @@ import { inTransaction, type Db } from '../db/db';
 import { setMinutes } from '../rules/dial';
 import { nextRefillDay, refillMonth } from '../rules/parachutes';
 import { localDay, sessionResult } from '../rules/sessions';
-import type { Ending } from './lock-status';
+import type { Ending, RoutineStart } from './lock-status';
 
 /** What this file needs from the lock module. */
 export interface LockForSessions {
@@ -15,6 +15,9 @@ export interface LockForSessions {
   endWithParachute(id: string): boolean;
   listEndings(): Ending[];
   clearEnding(id: string): void;
+  /** Locks that routines started by themselves. */
+  listStarts(): RoutineStart[];
+  clearStart(id: string): void;
 }
 
 /** A session that is over. */
@@ -28,6 +31,8 @@ export interface Session {
   focusedSeconds: number;
   startedAt: Date;
   plannedEndAt: Date;
+  /** The routine that started it, or null for the dial or a deleted routine. */
+  routineName: string | null;
 }
 
 /** Parachutes held, and the day a refill can come. */
@@ -44,6 +49,7 @@ interface SessionRow {
   started_at: string;
   planned_end_at: string;
   local_date: string;
+  routine_name: string | null;
 }
 
 interface Needs {
@@ -60,7 +66,11 @@ const toSession = (row: SessionRow): Session => ({
   focusedSeconds: row.focused_seconds,
   startedAt: new Date(row.started_at),
   plannedEndAt: new Date(row.planned_end_at),
+  routineName: row.routine_name,
 });
+
+const SESSIONS = `SELECT s.*, r.name AS routine_name
+  FROM focus_sessions s LEFT JOIN routines r ON r.id = s.routine_id`;
 
 const isEnded = (session: Session): session is EndedSession => session.status !== 'active';
 
@@ -69,12 +79,32 @@ export function createSessions({ db, lock, now, newId }: Needs) {
   /** Ended since the app opened, and its result not shown yet. */
   let endedId: string | null = null;
 
-  const findRow = (id: string) =>
-    db.all<SessionRow>('SELECT * FROM focus_sessions WHERE id = ?', [id])[0];
+  const findRow = (id: string) => db.all<SessionRow>(`${SESSIONS} WHERE s.id = ?`, [id])[0];
+
+  const findActive = () => db.all<SessionRow>(`${SESSIONS} WHERE s.status = 'active'`)[0];
 
   const held = () =>
     db.all<{ held: number }>('SELECT COALESCE(SUM(change), 0) AS held FROM parachute_events')[0]
       ?.held ?? 0;
+
+  /** Saves a lock that started by itself. Doing it twice changes nothing. */
+  function saveStart(start: RoutineStart): void {
+    db.run(
+      `INSERT INTO focus_sessions
+         (id, routine_id, source, planned_minutes, suitcase_count, started_at, planned_end_at, local_date)
+       VALUES (?, (SELECT id FROM routines WHERE id = ?), 'routine', ?, ?, ?, ?, ?)
+       ON CONFLICT (id) DO NOTHING`,
+      [
+        start.id,
+        start.routineId,
+        Math.round(start.durationMs / 60_000),
+        start.suitcaseCount,
+        new Date(start.startedAt).toISOString(),
+        new Date(start.startedAt + start.durationMs).toISOString(),
+        start.localDate,
+      ],
+    );
+  }
 
   /** Saves one ending: session, floor and parachute together, or nothing. */
   function saveEnding(ending: Ending): void {
@@ -133,6 +163,11 @@ export function createSessions({ db, lock, now, newId }: Needs) {
   /** Brings the database in line with the lock. Safe to call at any time, any number of times. */
   function sync(): void {
     lock.resume();
+    // First, because an ending needs its session, and a session without a running lock is deleted below.
+    for (const start of lock.listStarts()) {
+      saveStart(start);
+      lock.clearStart(start.id);
+    }
     // Read before the endings: a lock that ends in between is then still seen as running, and saved next time.
     const running = lock.runningId();
     for (const ending of lock.listEndings()) {
@@ -146,7 +181,7 @@ export function createSessions({ db, lock, now, newId }: Needs) {
 
   function active(): Session | null {
     sync();
-    const row = db.all<SessionRow>("SELECT * FROM focus_sessions WHERE status = 'active'")[0];
+    const row = findActive();
     return row ? toSession(row) : null;
   }
 
@@ -192,8 +227,8 @@ export function createSessions({ db, lock, now, newId }: Needs) {
 
   /** Ends the running lock early. If its timer has just ended, no parachute is used. */
   function useParachute(): Session {
-    // Read before syncing, so a lock that has just ended is still found.
-    const id = db.all<SessionRow>("SELECT * FROM focus_sessions WHERE status = 'active'")[0]?.id;
+    // Read before syncing, so a lock that has just ended is still found. A routine's lock may not be saved yet.
+    const id = lock.runningId() ?? findActive()?.id;
     if (id && active()) {
       if (held() < 1) throw new Error('No parachute left');
       lock.endWithParachute(id);

@@ -1,6 +1,6 @@
 // The frame of a page: background, safe edges, scrolling and buttons that stay at the bottom.
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useThemeColors } from '@/theme/use-theme-colors';
@@ -18,9 +18,15 @@ export function Page({ children, footer, bar }: PageProps) {
   const colors = useThemeColors();
   return (
     <SafeAreaView style={[styles.page, { backgroundColor: colors.background }]}>
-      <ScrollView contentContainerStyle={styles.content}>{children}</ScrollView>
-      {footer ? <View style={styles.footer}>{footer}</View> : null}
-      {bar}
+      {/* Android doesn't make room for the keyboard by itself, so it would cover what is being typed. */}
+      <KeyboardAvoidingView behavior="padding" style={styles.page}>
+        {/* While the keyboard is open, the first tap on a button already counts. */}
+        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+          {children}
+        </ScrollView>
+        {footer ? <View style={styles.footer}>{footer}</View> : null}
+        {bar}
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }

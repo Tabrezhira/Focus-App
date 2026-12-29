@@ -26,13 +26,43 @@ export function parseEndings(value: unknown): Ending[] {
   return z.array(endingSchema).parse(value);
 }
 
+const startSchema = z.object({
+  /** The lock's id, which becomes the session's id. */
+  id: z.string(),
+  routineId: z.string(),
+  startedAt: z.number(),
+  durationMs: z.number().positive(),
+  suitcaseCount: z.number().int().nonnegative(),
+  /** The day on the phone's calendar when it started. */
+  localDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+});
+
+/** A lock that a routine started, until the app has saved it. */
+export type RoutineStart = z.infer<typeof startSchema>;
+
+/** Checks the starts from the lock module. Throws if one isn't valid. */
+export function parseStarts(value: unknown): RoutineStart[] {
+  return z.array(startSchema).parse(value);
+}
+
 /** Checks a status from the lock module. Throws if it isn't valid. */
 export function parseLockStatus(value: unknown): LockStatus {
   return lockStatusSchema.parse(value);
 }
 
-/** Formats time left as minutes and seconds, rounded up so it never shows 0:00 early. */
+/** The time left for a screen reader, for example "4 hours 50 minutes left". Hours only above 3 hours. */
+export function spokenRemaining(ms: number): string {
+  const total = Math.ceil(ms / 60_000);
+  const count = (n: number, unit: string) => (n === 0 ? '' : `${n} ${unit}${n === 1 ? '' : 's'} `);
+  if (total <= 180) return `${count(total, 'minute') || '0 minutes '}left`;
+  return `${count(Math.floor(total / 60), 'hour')}${count(total % 60, 'minute')}left`;
+}
+
+/** Formats time left as minutes and seconds, rounded up so it never shows 0:00 early. Over 3 hours it adds hours. */
 export function formatRemaining(ms: number): string {
   const total = Math.ceil(ms / 1000);
-  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+  const two = (n: number) => String(n).padStart(2, '0');
+  const minutes = Math.floor(total / 60);
+  if (total <= 180 * 60) return `${minutes}:${two(total % 60)}`;
+  return `${Math.floor(minutes / 60)}:${two(minutes % 60)}:${two(total % 60)}`;
 }

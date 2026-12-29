@@ -27,7 +27,7 @@ The numbers are kept from the change folder, because tests and commits refer to 
 48. **"See my Tower" closes the result and opens the Tower. "Done" goes to the dial.** With a permission turned off, there is only "Done", because the Tower can't open then. P
 
 ## Moving around
-49. **The bottom bar has Focus and Tower,** on those two pages only. The back button on the Tower goes to the dial. P
+49. **The bottom bar has Focus, Tower and Routines,** on those three pages only (rule 80). The back button on the Tower goes to the dial. P
 50. **The Tower can't be opened during a lock.** If a lock starts, the Lock screen shows. P
 51. **The Tower is up to date each time it opens,** also after midnight with the app still open.
 55. **A quick double tap never starts a lock.** Added after the review. Taps in the first half second after a page appears do nothing on "Start session" and the bottom bar. Example: double tap "Done" on a result → the dial shows, and no lock starts. P

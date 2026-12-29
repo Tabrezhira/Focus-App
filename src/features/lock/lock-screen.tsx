@@ -92,6 +92,11 @@ export function LockScreen({ session }: { session: Session }) {
       </View>
 
       <View style={styles.middle}>
+        {session.routineName ? (
+          <AppText style={styles.center} variant="title">
+            {session.routineName}
+          </AppText>
+        ) : null}
         <CountdownRing remainingMs={remainingMs} totalMs={session.plannedMinutes * 60_000} />
       </View>
 
@@ -137,7 +142,7 @@ const styles = StyleSheet.create({
   light: { width: 8, height: 8, borderRadius: 4 },
   fill: { flex: 1 },
   center: { textAlign: 'center' },
-  middle: { flexGrow: 1, justifyContent: 'center', paddingVertical: 12 },
+  middle: { flexGrow: 1, justifyContent: 'center', gap: 16, paddingVertical: 12 },
   apps: { flexDirection: 'row', justifyContent: 'center', gap: 10 },
   app: {
     width: 54,

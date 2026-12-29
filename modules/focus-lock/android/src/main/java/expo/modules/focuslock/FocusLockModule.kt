@@ -2,17 +2,71 @@
 package expo.modules.focuslock
 
 import android.content.Context
+import expo.modules.kotlin.Promise
 import expo.modules.kotlin.exception.CodedException
 import expo.modules.kotlin.exception.Exceptions
+import expo.modules.kotlin.functions.Queues
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
+import expo.modules.kotlin.records.Field
+import expo.modules.kotlin.records.Record
+import java.time.DayOfWeek
+import java.time.LocalTime
+
+/** A routine as the app sends it. [days] are weekdays as numbers, 1 is Monday. */
+class RoutineRecord : Record {
+  @Field val id: String = ""
+  @Field val name: String = ""
+  @Field val days: List<Int> = emptyList()
+  @Field val start: String = ""
+  @Field val end: String = ""
+  @Field val since: Long = 0
+
+  fun toRoutine() =
+    Routine(id, name, days.map(DayOfWeek::of).toSet(), LocalTime.parse(start), LocalTime.parse(end), since)
+}
 
 class FocusLockModule : Module() {
   private val context: Context
     get() = appContext.reactContext ?: throw Exceptions.ReactContextLost()
 
+  private val timeWindow = TimeWindow()
+
   override fun definition() = ModuleDefinition {
     Name("FocusLock")
+
+    // The routines that are switched on. Called after every change and when the app opens.
+    Function("setRoutines") { routines: List<RoutineRecord> ->
+      val store = LockStore(context)
+      val changed = routines.map { it.toRoutine() }
+      // A message about a routine that was changed or switched off is no longer true.
+      (store.routines - changed.toSet()).forEach { LockNotifications(context).hideRoutine(it.id) }
+      store.routines = changed
+      RoutineKeeper.suitcase(context, store) // Keeps a copy for a start right after a restart.
+      RoutineKeeper.check(context)
+    }
+
+    Function("getStarts") {
+      LockStore(context).starts().map {
+        mapOf(
+          "id" to it.id,
+          "routineId" to it.routineId,
+          "startedAt" to it.startedAt,
+          "durationMs" to it.durationMs,
+          "suitcaseCount" to it.suitcaseCount,
+          "localDate" to it.date.toString(),
+        )
+      }
+    }
+
+    Function("clearStart") { id: String -> LockStore(context).clearStart(id) }
+
+    // Gives the chosen time as 09:00, or null if the window was closed.
+    AsyncFunction("pickTime") { title: String, time: String, promise: Promise ->
+      timeWindow.show(appContext.throwingActivity, title, LocalTime.parse(time)) { promise.resolve(it?.toString()) }
+    }.runOnQueue(Queues.MAIN)
+
+    AsyncFunction("closeTimeWindow") { timeWindow.close() }.runOnQueue(Queues.MAIN)
 
     // Called when the app opens, the first chance to notice a force stop.
     Function("resumeLock") { LockKeeper.resume(context) }

@@ -1,0 +1,6 @@
+<resources>
+  <!-- The clock window in the app's black and white. Orange text would be hard to read here. -->
+  <style name="FocusLockClock" parent="android:Theme.Material.Light.Dialog.Alert">
+    <item name="android:colorAccent">#121212</item>
+  </style>
+</resources>

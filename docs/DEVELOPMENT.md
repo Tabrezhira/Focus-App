@@ -9,7 +9,7 @@ Status: Draft 2 · 2026-12-29
 | 0 | Setup, tests, first install, and a blocking test on the owner's phone | Done | None needed | n/a | Yes, 2026-12-29 |
 | 1 | Lock and Settings | Done | `docs/changes/archive/2026-12-29-batch-1-lock/` | Yes, 2026-12-29 | Yes, 2026-12-29 |
 | 2 | Tower | Done | `docs/changes/archive/2026-12-29-batch-2-tower/` | Yes, 2026-12-29 | Yes, 2026-12-29 |
-| 3 | Routines | Not started | `docs/changes/batch-3-routines/` | No | No |
+| 3 | Routines | Done | `docs/changes/archive/2026-12-29-batch-3-routines/` | Yes, 2026-12-29 | Yes, 2026-12-29, with rule 83 and some phone checks skipped |
 
 Batch 0 tests blocking first because it is the biggest risk. If it isn't reliable on the owner's phone, stop and show the owner the options before Batch 1.
 
@@ -21,8 +21,8 @@ Batch 0 tests blocking first because it is the biggest risk. If it isn't reliabl
 - The owner has tried the test version and approved it.
 
 ## Features
-- **Completed:** Lock, Settings and Tower. Rules are in `docs/specs/lock.md` and `docs/specs/tower.md`.
-- **Pending:** Routines.
+- **Completed:** Lock, Settings, Tower and Routines. Rules are in `docs/specs/`.
+- **Pending:** nothing planned. Version 0.3.0 has everything.
 
 ## Known issues
 - **After a restart, apps can be used for about 12 seconds** after the PIN is entered. It was 53 seconds. The lock now starts before the PIN, but the phone is so busy just after unlocking that one check took 9.5 seconds.
@@ -30,7 +30,8 @@ Batch 0 tests blocking first because it is the biggest risk. If it isn't reliabl
 - Android 10 can't tell the app about a force stop. There, the lock continues when the app is opened. The owner's phone has Android 17.
 - In split screen next to Focus App, a blocked app that opens a second copy of its own page may be uncovered. Full screen is not affected. Not seen on the phone.
 - **Never install the daily version 0.1.0.** It has the double tap problem below. It was replaced by 0.2.0 on 2026-12-29 and its file was taken off GitHub.
-- The daily version 0.2.0 was built from the same code as the checked test version, but this exact file has not been installed yet.
+- The daily version 0.3.0 was installed on the owner's phone on 2026-12-29 and opens on Allow access. A lock was not tried with this exact file yet.
+- Up to version 0.2.0 the phone's Clock app is covered during a lock. A ringing alarm can still be stopped: tried on the phone on 2026-12-29, its popup and its full page with the screen off both show above the cover. Rule 79 opens the Clock app too.
 - If the phone's date was ahead when a session finished, that floor stays on top of the Tower until the date is reached. New floors appear below it.
 - If the app is first opened two or more days after a session ended, its result can show a new floor together with "Streak: 0 days".
 - If the default phone app is changed during a lock, the new one is blocked until the lock ends. Emergency calls and the old one still open.
@@ -193,6 +194,75 @@ Run over USB on 2026-12-29 with the test version. Pages with many or no floors u
 | Very large numbers | 1234.5 h was cut off at first, fixed |
 | No floors | Pass. Message and "Start focusing", which goes to the dial |
 | Opening the Tower during a lock, through a direct link | Pass. The Lock screen stays |
+
+## Batch 3, task 1: starting on time
+Measured on the owner's phone on 2026-12-29 with temporary code, `setExactAndAllowWhileIdle`, and Unrestricted battery on.
+
+| Check | Result |
+|---|---|
+| Exact alarms without a new permission | Allowed |
+| Screen on | 12 ms late |
+| Forced deep sleep, screen off: after 1 min, 1 min later, and 5 min later | 21, 23 and 59 ms late. No 15-minute delay |
+| The last of those starts a lock | Pass. The lock started and was still running 20 s later |
+| App closed | Not measured then. Pass in task 11, below |
+| Battery saver, a night of real sleep | Not measured. The phone was plugged in and the sleep was forced |
+
+### Pages, task 10
+Run over USB on 2026-12-29 with the test version.
+
+| Check | Result |
+|---|---|
+| Routines, edit page, delete question and Lock screen at 360 dp with 150% text | Pass. Nothing is cut off, also with a name of 40 characters |
+| Dark theme in the same size | Pass on Routines, the edit page and the clock window. The Lock screen is always dark |
+| Problems: no day, overlap when switching on | Pass. "Choose at least one day" with Save off, "Overlaps Study Sprint" on the card |
+| Clock window | Was green and didn't say which time it sets. Fixed. The new black and white look was only seen in light |
+| Typing a name | The keyboard covered the field in large text, and came back after choosing a time. Both fixed |
+| Texts for a screen reader | Pass. Read from Android's list, because TalkBack itself speaks out loud. Days are checkboxes, switches are switches. The Lock screen's time could not be read this way and has a unit test |
+| A routine starts while the app is open (65, 75) | Pass. Set for 18:40:00, locked and Lock screen visible at 18:40:00.2 |
+
+### Phone checklist, task 11
+Run over USB on 2026-12-29 with the test version, silent checks only.
+
+| Rule | Check | Result |
+|---|---|---|
+| 65 | App closed (no process), phone on the home screen, start at 18:50 | Pass. Locked by 18:50:00.4, Chrome covered 0.6 s after opening |
+| 74 | One routine deleted and one switched off, both for the same time | Pass. Neither started |
+| 70 | The app is updated and opened again during the same time, after the lock was ended | Pass. No second start. The parachute itself was not tried |
+| 76 | Routines pages opened through a direct link during a lock | Pass. The Lock screen stays |
+| 65 | Battery saver on, screen off, app closed, USB power switched off in software | Pass. Locked by 19:05:00.4 |
+| 73 | Time zone moved one hour east and back | Pass. The next alarm moved from 20:25 to 19:25 and back, so it follows the local time |
+| 68, 73 | Clock moved from 18:58 to 19:35, routine from 19:20 to 23:30 | Pass. Locked 0.6 s later, until 23:30 |
+| 68, 73 | Phone restarted 20 s before the start at 19:20 | Pass. Screen back at 19:20:22, locked at 19:20:32, before the PIN at 19:22:59, until 23:30. Chrome, opened a few seconds after the PIN, was covered only after 4.6 s, while the phone was still busy starting. Not measured again |
+| 65, 67 | After the review's fixes: app closed, start at 19:40 with 4 apps packed | Pass. Locked by 19:40:00.3. The packed Play Store stayed open, Chrome was covered 1.8 s after opening (0.6 s before, measured once each) |
+| 64, 80 | Empty text, third tab, and back from Routines | Pass, seen in task 10. Back leads to the dial |
+| 81 | Update from Batch 2 during a lock | Pass. The lock came back after 0.8 s, Chrome covered. Floors, total, streak, sessions and routines kept |
+
+**Skipped by the owner** on 2026-12-29, after reporting "sound is ok" in general. The code is written, but nobody has seen these work on a phone:
+
+| Rule | Check |
+|---|---|
+| 66, 72 | The notice 5 minutes before, and the message about a missing permission |
+| 69, 77 | A routine that waits for a dial session, and one that runs to its end with the app closed |
+| 79 | Stopping a ringing alarm during a lock, on this version. The Clock app itself opened during a lock |
+| 83 | The message when Android refuses a start |
+| 65 to 68 | One overnight routine. The rules for midnight have unit tests |
+| 70 | Parachute during a routine. It would use the test version's only one until 1 January |
+
+### Batch 3 review, task 12
+A separate reviewer read all changes since Batch 2 on 2026-12-29. No way was found for a routine to start twice, or while it is off or deleted. Fixed afterwards, with unit tests for the clock rules only. The others need Android. Of those, only the double tap was tried on the phone:
+
+| Finding | Fix |
+|---|---|
+| With Unrestricted battery off, Android can refuse a start, and nothing said so | A message, new rule 83 |
+| A double tap on "+ New" or a card could open the edit page twice, with an old copy below | Each page opens only once. Tried on both: one page. The second tap can select the Name field, so the keyboard opens |
+| Clock moved back a little: a routine saved in the middle of its time could start at once (71) | Only a clock that was more than a day ahead gets the exception |
+| Clock moved 8 days forward and back: a turn could start again (70) | Turns are remembered for 60 days |
+| The 5-minute notice could stay too long, or go away when another routine was changed (66) | Each routine has its own message, which goes away by itself |
+| "Your phone is open again" could show while a routine had just started (69) | The service looks for a new lock first |
+| The app closing while a refused start was undone could leave a lock without a session (75, 77) | One write instead of two |
+| A refused restart of a lock could stop the next routine's alarm from being set (73) | The error is caught |
+
+The 4.6 s for the first blocked app after a restart has no new cause. It is the known slow first check while the phone is still busy.
 
 ## Batch 2 phone test, tasks 5 to 9
 Run over USB on 2026-12-29 with the test version, which is a release build. Rows marked * used a temporary build with made-up data.

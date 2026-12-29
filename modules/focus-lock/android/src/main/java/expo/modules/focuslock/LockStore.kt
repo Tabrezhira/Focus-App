@@ -1,10 +1,12 @@
-// Saves the running lock and endings, so they survive the app closing or the phone restarting.
+// Saves the running lock, endings and the routines that are switched on, so they survive the app closing or the phone restarting.
 package expo.modules.focuslock
 
 import android.content.Context
 import android.content.SharedPreferences
 import android.os.SystemClock
 import android.provider.Settings
+import java.time.LocalDate
+import java.time.ZoneId
 
 class LockStore(private val context: Context) {
   // This storage can be read before the first unlock, so a lock can continue as soon as the phone starts.
@@ -25,43 +27,106 @@ class LockStore(private val context: Context) {
     )
   }
 
-  /** Starts a new lock that ends after [durationMs]. Returns false if one is already saved. */
-  fun create(id: String, durationMs: Long, allowed: Set<String>): Boolean = synchronized(LockStore::class.java) {
-    if (load() != null) return false
-    prefs.edit().remove("focusedMs").apply()
-    val now = SystemClock.elapsedRealtime()
-    save(
-      LockState(id, durationMs, now, now + durationMs, System.currentTimeMillis() + durationMs, bootCount(), allowed),
-    )
-    true
-  }
+  /**
+   * Starts a new lock that ends after [durationMs]. Returns false if one is already saved.
+   * A lock from a routine is saved together with its [start] and [turn], so it can't start twice or get lost.
+   */
+  fun create(id: String, durationMs: Long, allowed: Set<String>, start: RoutineStart? = null, turn: String? = null): Boolean =
+    synchronized(LockStore::class.java) {
+      if (load() != null) return false
+      val now = SystemClock.elapsedRealtime()
+      val lock = LockState(id, durationMs, now, now + durationMs, System.currentTimeMillis() + durationMs, bootCount(), allowed)
+      val edit = prefs.edit().remove("focusedMs").put(lock)
+      if (start != null) edit.putStringSet("starts", texts("starts") + start.toText())
+      if (turn != null) edit.putStringSet("handled", texts("handled") + turn)
+      edit.commit()
+    }
 
   /**
    * Ends lock [id] and keeps how it ended, in one write. Returns false if that lock is no longer running,
    * so a parachute can't be used on a lock that has just ended by itself.
    */
-  fun end(id: String, reason: EndReason, focusedMs: Long? = null): Boolean = synchronized(LockStore::class.java) {
+  fun end(
+    id: String,
+    reason: EndReason,
+    focusedMs: Long? = null,
+    skippedTurns: Set<String> = emptySet(),
+  ): Boolean = synchronized(LockStore::class.java) {
     val lock = load()?.takeIf { it.id == id } ?: return false
     val ending = Ending(id, reason, focusedMs ?: LockRules.focusedMs(lock, remainingMs()), System.currentTimeMillis())
     prefs.edit()
       .remove("id")
-      .putStringSet("endings", endingTexts() + ending.toText())
+      .putStringSet("endings", texts("endings") + ending.toText())
+      .putStringSet("handled", texts("handled") + skippedTurns)
       .commit()
   }
 
-  /** Ends lock [id] early. Returns false if its time was already up, which counts as completed. */
+  /**
+   * Ends lock [id] early. Returns false if its time was already up, which counts as completed.
+   * A parachute opens the phone for the rest of every routine that is going on.
+   */
   fun endWithParachute(id: String): Boolean = synchronized(LockStore::class.java) {
     val reason = LockRules.reasonForParachute(remainingMs())
-    end(id, reason) && reason == EndReason.PARACHUTE
+    val skipped = if (reason == EndReason.PARACHUTE) {
+      RoutineRules.current(routines, System.currentTimeMillis(), ZoneId.systemDefault()).map { it.key }.toSet()
+    } else {
+      emptySet()
+    }
+    end(id, reason, skippedTurns = skipped) && reason == EndReason.PARACHUTE
   }
 
+  /** Routines that are switched on, sent by the app. */
+  var routines: List<Routine>
+    get() = texts("routines").mapNotNull(Routine::fromText)
+    set(value) {
+      prefs.edit().putStringSet("routines", value.map { it.toText() }.toSet()).commit()
+    }
+
+  /** The packed apps as last seen. The real list can't be read before the first unlock after a restart. */
+  var lastSuitcase: Set<String>
+    get() = texts("suitcase")
+    set(value) {
+      if (value != texts("suitcase")) prefs.edit().putStringSet("suitcase", value).commit()
+    }
+
+  /** Turns that started, or were skipped with a parachute. */
+  val handledTurns: Set<String> get() = texts("handled")
+
+  /** Messages about turns that were already shown. */
+  val shownMessages: Set<String> get() = texts("shown")
+
+  fun addShownMessage(key: String) {
+    synchronized(LockStore::class.java) { prefs.edit().putStringSet("shown", texts("shown") + key).commit() }
+  }
+
+  /** Forgets turns that are too old to matter. */
+  fun forgetOldTurns(today: LocalDate) {
+    synchronized(LockStore::class.java) {
+      for (name in listOf("handled", "shown")) {
+        val recent = RoutineRules.recent(texts(name), today)
+        if (recent != texts(name)) prefs.edit().putStringSet(name, recent).commit()
+      }
+    }
+  }
+
+  /** Locks that routines started and the app has not saved in the database yet. */
+  fun starts(): List<RoutineStart> = texts("starts").mapNotNull(RoutineStart::fromText).sortedBy { it.startedAt }
+
+  /** Forgets a start once the app has saved it. */
+  fun clearStart(id: String) {
+    synchronized(LockStore::class.java) { prefs.edit().putStringSet("starts", startsWithout(id)).commit() }
+  }
+
+  private fun startsWithout(id: String): Set<String> =
+    texts("starts").filterNot { RoutineStart.fromText(it)?.id == id }.toSet()
+
   /** Endings the app has not saved in the database yet. */
-  fun endings(): List<Ending> = endingTexts().mapNotNull(Ending::fromText).sortedBy { it.endedAt }
+  fun endings(): List<Ending> = texts("endings").mapNotNull(Ending::fromText).sortedBy { it.endedAt }
 
   /** Forgets an ending once the app has saved it. */
   fun clearEnding(id: String) {
     synchronized(LockStore::class.java) {
-      val others = endingTexts().filterNot { Ending.fromText(it)?.id == id }.toSet()
+      val others = texts("endings").filterNot { Ending.fromText(it)?.id == id }.toSet()
       prefs.edit().putStringSet("endings", others).commit()
     }
   }
@@ -89,10 +154,16 @@ class LockStore(private val context: Context) {
     }
   }
 
-  /** Forgets lock [id] without an ending, because it could not start. */
-  fun cancelStart(id: String) {
+  /** Forgets lock [id] without an ending, because it could not start. Its [turn] may then be tried again. */
+  fun cancelStart(id: String, turn: String? = null) {
     synchronized(LockStore::class.java) {
-      if (load()?.id == id) prefs.edit().remove("id").commit()
+      if (load()?.id != id) return
+      // In one write. A lock without its start would run without the app knowing about it.
+      prefs.edit()
+        .remove("id")
+        .putStringSet("starts", startsWithout(id))
+        .putStringSet("handled", texts("handled") - setOfNotNull(turn))
+        .commit()
     }
   }
 
@@ -103,18 +174,19 @@ class LockStore(private val context: Context) {
 
   // Written straight away, because the phone may be switched off at any moment.
   private fun save(lock: LockState) {
-    prefs.edit()
-      .putString("id", lock.id)
+    prefs.edit().put(lock).commit()
+  }
+
+  private fun SharedPreferences.Editor.put(lock: LockState): SharedPreferences.Editor =
+    putString("id", lock.id)
       .putLong("durationMs", lock.durationMs)
       .putLong("startElapsed", lock.startElapsed)
       .putLong("endElapsed", lock.endElapsed)
       .putLong("endWall", lock.endWall)
       .putInt("bootCount", lock.bootCount)
       .putStringSet("allowed", lock.allowed)
-      .commit()
-  }
 
-  private fun endingTexts(): Set<String> = prefs.getStringSet("endings", emptySet()).orEmpty().toSet()
+  private fun texts(name: String): Set<String> = prefs.getStringSet(name, emptySet()).orEmpty().toSet()
 
   private fun bootCount(): Int = Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, 0)
 }

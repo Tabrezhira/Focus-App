@@ -7,7 +7,7 @@
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
 
-  <!-- Lets the module find the home screen, Settings and dialer, and apps with an icon. -->
+  <!-- Lets the module find the home screen, Settings, dialer and Clock, and apps with an icon. -->
   <queries>
     <intent>
       <action android:name="android.intent.action.MAIN" />
@@ -27,6 +27,9 @@
     <intent>
       <action android:name="android.intent.action.DIAL" />
     </intent>
+    <intent>
+      <action android:name="android.intent.action.SHOW_ALARMS" />
+    </intent>
   </queries>
 
   <application>
@@ -45,7 +48,10 @@
         <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
         <action android:name="android.intent.action.BOOT_COMPLETED" />
         <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+        <action android:name="android.intent.action.TIME_SET" />
+        <action android:name="android.intent.action.TIMEZONE_CHANGED" />
       </intent-filter>
     </receiver>
+    <receiver android:name=".RoutineAlarm" android:directBootAware="true" android:exported="false" />
   </application>
 </manifest>

@@ -1,4 +1,4 @@
-// The notifications of a running lock.
+// The notifications of a running lock and of routines.
 package expo.modules.focuslock
 
 import android.app.Notification
@@ -20,7 +20,7 @@ class LockNotifications(private val context: Context) {
       NotificationChannel("lock", "Running lock", NotificationManager.IMPORTANCE_LOW),
     )
     return builder("lock", "Phone locked", "Until $untilText")
-      .setContentIntent(context.packageManager.getLaunchIntentForPackage(context.packageName)?.let(::open))
+      .setContentIntent(openApp())
       .setOngoing(true)
       .build()
   }
@@ -31,13 +31,46 @@ class LockNotifications(private val context: Context) {
     manager.createNotificationChannel(
       NotificationChannel("warning", "Lock warnings", NotificationManager.IMPORTANCE_HIGH),
     )
-    val name = if (permission == Permissions.USAGE) "Usage access" else "Display over other apps"
-    val warning = builder("warning", "Turn on $name", "Your session ends in 1 minute without it.")
+    val warning = builder("warning", "Turn on ${nameOf(permission)}", "Your session ends in 1 minute without it.")
       .setContentIntent(open(Permissions(context).settingsIntent(permission)))
       .build()
     manager.notify(WARNING, warning)
     warnedAbout = permission
   }
+
+  /** Says that a routine starts soon. */
+  fun announce(turn: Turn, time: String) {
+    manager.createNotificationChannel(
+      NotificationChannel("routine", "Routine reminders", NotificationManager.IMPORTANCE_DEFAULT),
+    )
+    show(turn, until = turn.start, builder("routine", "${turn.routine.name} starts at $time", "Your phone locks by itself.").setContentIntent(openApp()))
+  }
+
+  /** Says that a routine could not start. Tapping it opens the right phone setting. */
+  fun showMissing(turn: Turn, permission: String) = showNotStarted(
+    turn,
+    "Turn on ${nameOf(permission)}, then open Focus App.",
+    open(Permissions(context).settingsIntent(permission)),
+  )
+
+  /** Says that Android didn't let a routine start. Opening the app starts the rest. */
+  fun showFailed(turn: Turn) = showNotStarted(turn, "Open Focus App to start it.", openApp())
+
+  private fun showNotStarted(turn: Turn, text: String, onTap: PendingIntent?) {
+    manager.createNotificationChannel(
+      NotificationChannel("warning", "Lock warnings", NotificationManager.IMPORTANCE_HIGH),
+    )
+    show(turn, until = turn.end, builder("warning", "${turn.routine.name} didn't start", text).setContentIntent(onTap))
+  }
+
+  /** Shows one message for each routine. It goes away by itself at [until], when it is no longer true. */
+  private fun show(turn: Turn, until: Long, message: Notification.Builder) {
+    val time = (until - System.currentTimeMillis()).coerceAtLeast(1)
+    manager.notify(turn.routine.id, ROUTINE, message.setAutoCancel(true).setTimeoutAfter(time).build())
+  }
+
+  /** Removes the message about a routine, because it has started or was changed. */
+  fun hideRoutine(id: String) = manager.cancel(id, ROUTINE)
 
   fun hideWarning() {
     if (warnedAbout == null) return
@@ -51,7 +84,7 @@ class LockNotifications(private val context: Context) {
       NotificationChannel("completed", "Session complete", NotificationManager.IMPORTANCE_DEFAULT),
     )
     val message = builder("completed", "Session complete", "Your phone is open again.")
-      .setContentIntent(context.packageManager.getLaunchIntentForPackage(context.packageName)?.let(::open))
+      .setContentIntent(openApp())
       .setAutoCancel(true)
       .build()
     manager.notify(COMPLETED, message)
@@ -60,10 +93,16 @@ class LockNotifications(private val context: Context) {
   /** Removes the message, once the app has shown the result. */
   fun hideCompleted() = manager.cancel(COMPLETED)
 
+  private fun nameOf(permission: String): String =
+    if (permission == Permissions.USAGE) "Usage access" else "Display over other apps"
+
   private fun builder(channel: String, title: String, text: String) = Notification.Builder(context, channel)
     .setSmallIcon(android.R.drawable.ic_lock_lock)
     .setContentTitle(title)
     .setContentText(text)
+
+  private fun openApp(): PendingIntent? =
+    context.packageManager.getLaunchIntentForPackage(context.packageName)?.let(::open)
 
   private fun open(intent: Intent): PendingIntent =
     PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE)
@@ -72,5 +111,6 @@ class LockNotifications(private val context: Context) {
     const val RUNNING = 1
     private const val WARNING = 2
     private const val COMPLETED = 3
+    private const val ROUTINE = 4
   }
 }

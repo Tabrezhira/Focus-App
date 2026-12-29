@@ -40,7 +40,7 @@ Approved by the owner on 2026-12-29: no login, no admin, no server backend, no a
 - **Parachutes:** 1 to start, 1 refill per month, at most 1 held.
 - **Floors:** one finished session of any length earns the day's floor.
 - **Using a parachute:** the time counts towards totals, but earns no floor or streak day.
-- **Always open:** the home screen, Phone, emergency calls, the keyboard and phone Settings. Phone uses no Suitcase space.
+- **Always open:** the home screen, Phone, Clock, emergency calls, the keyboard and phone Settings. Phone uses no Suitcase space.
 - **No other way out:** without a parachute, the lock ends when the timer does.
 
 ## Not in this version

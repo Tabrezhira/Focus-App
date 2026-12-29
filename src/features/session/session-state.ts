@@ -2,6 +2,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 
 import { getLockStatus } from '@/lib/api/lock';
+import { getRoutines } from '@/lib/api/routines';
 import type { EndedSession, Session } from '@/lib/api/session-store';
 import { getSessions } from '@/lib/api/sessions';
 import { useWhenOpened } from '@/lib/use-when-opened';
@@ -23,7 +24,13 @@ function read(before?: SessionState): SessionState {
   return { active, ended: sessions.takeEnded() ?? before?.ended ?? null };
 }
 
-const current = (): SessionState => (state ??= read());
+/** Reads the state when the app opens. The lock module gets the routines first, so one that is due starts now. */
+function readOnOpen(before?: SessionState): SessionState {
+  getRoutines().sendAll();
+  return read(before);
+}
+
+const current = (): SessionState => (state ??= readOnOpen());
 
 function change(next: SessionState): void {
   state = next;
@@ -40,14 +47,17 @@ export function useSessionState(): SessionState {
   return useSyncExternalStore(listen, current);
 }
 
-/** Notices when the lock module ends the lock. Used once, in the root layout. */
+/** Notices when the lock module ends a lock, or a routine starts one. Used once, in the root layout. */
 export function useWatchLock(): void {
   const activeId = useSessionState().active?.id;
-  useWhenOpened(() => change(read(state)));
+  useWhenOpened(() => change(readOnOpen(state)));
   useEffect(() => {
-    if (!activeId) return;
+    let seen = activeId ?? null;
     const timer = setInterval(() => {
-      if (getLockStatus().id !== activeId) change(read(state));
+      const { id } = getLockStatus();
+      if (id === seen) return;
+      change(read(state));
+      seen = id;
     }, 500);
     return () => clearInterval(timer);
   }, [activeId]);

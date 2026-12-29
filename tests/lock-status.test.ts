@@ -1,7 +1,13 @@
 // What the lock module reports, and the countdown text.
 import { expect, it } from 'vitest';
 
-import { formatRemaining, parseEndings, parseLockStatus } from '@/lib/api/lock-status';
+import {
+  formatRemaining,
+  parseEndings,
+  parseLockStatus,
+  parseStarts,
+  spokenRemaining,
+} from '@/lib/api/lock-status';
 
 const status = { id: 'a', remainingMs: 1000 };
 
@@ -19,6 +25,29 @@ it('reads endings and refuses an unknown reason', () => {
   expect(() => parseEndings([{ ...ending, reason: 'cancelled' }])).toThrow();
 });
 
+it.each([
+  [1, '1 minute left'],
+  [180, '180 minutes left'],
+  [181, '3 hours 1 minute left'],
+  [240, '4 hours left'],
+  [290, '4 hours 50 minutes left'],
+])('tells a screen reader %i minutes as "%s"', (minutes, text) => {
+  expect(spokenRemaining(minutes * 60_000)).toBe(text);
+});
+
+it('reads starts of routines and refuses a damaged one', () => {
+  const start = {
+    id: 'a',
+    routineId: 'r',
+    startedAt: 1_800_000_000_000,
+    durationMs: 3_600_000,
+    suitcaseCount: 2,
+    localDate: '2027-01-15',
+  };
+  expect(parseStarts([start])).toEqual([start]);
+  expect(() => parseStarts([{ ...start, localDate: 'today' }])).toThrow();
+});
+
 it('rejects a status with a missing or negative value', () => {
   expect(() => parseLockStatus({ ...status, remainingMs: -1 })).toThrow();
   expect(() => parseLockStatus({ id: 'a' })).toThrow();
@@ -31,6 +60,10 @@ it.each([
   [119_001, '2:00'],
   [2_700_000, '45:00'],
   [10_800_000, '180:00'],
+  // Only a routine can be longer than the dial, up to 12 hours.
+  [10_800_001, '3:00:01'],
+  [30_600_000, '8:30:00'],
+  [43_200_000, '12:00:00'],
 ])('shows %i ms as %s', (ms, text) => {
   expect(formatRemaining(ms)).toBe(text);
 });
