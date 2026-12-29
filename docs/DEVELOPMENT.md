@@ -207,6 +207,19 @@ Measured on the owner's phone on 2026-12-29 with temporary code, `setExactAndAll
 | App closed | Not measured. Android kept the app in memory |
 | Battery saver, a night of real sleep | Not measured. The phone was plugged in and the sleep was forced |
 
+### Pages, task 10
+Run over USB on 2026-12-29 with the test version.
+
+| Check | Result |
+|---|---|
+| Routines, edit page, delete question and Lock screen at 360 dp with 150% text | Pass. Nothing is cut off, also with a name of 40 characters |
+| Dark theme in the same size | Pass on Routines, the edit page and the clock window. The Lock screen is always dark |
+| Problems: no day, overlap when switching on | Pass. "Choose at least one day" with Save off, "Overlaps Study Sprint" on the card |
+| Clock window | Was green and didn't say which time it sets. Fixed. The new black and white look was only seen in light |
+| Typing a name | The keyboard covered the field in large text, and came back after choosing a time. Both fixed |
+| Texts for a screen reader | Pass. Read from Android's list, because TalkBack itself speaks out loud. Days are checkboxes, switches are switches. The Lock screen's time could not be read this way and has a unit test |
+| A routine starts while the app is open (65, 75) | Pass. Set for 18:40:00, locked and Lock screen visible at 18:40:00.2 |
+
 ## Batch 2 phone test, tasks 5 to 9
 Run over USB on 2026-12-29 with the test version, which is a release build. Rows marked * used a temporary build with made-up data.
 

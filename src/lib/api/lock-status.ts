@@ -50,6 +50,14 @@ export function parseLockStatus(value: unknown): LockStatus {
   return lockStatusSchema.parse(value);
 }
 
+/** The time left for a screen reader, for example "4 hours 50 minutes left". Hours only above 3 hours. */
+export function spokenRemaining(ms: number): string {
+  const total = Math.ceil(ms / 60_000);
+  const count = (n: number, unit: string) => (n === 0 ? '' : `${n} ${unit}${n === 1 ? '' : 's'} `);
+  if (total <= 180) return `${count(total, 'minute') || '0 minutes '}left`;
+  return `${count(Math.floor(total / 60), 'hour')}${count(total % 60, 'minute')}left`;
+}
+
 /** Formats time left as minutes and seconds, rounded up so it never shows 0:00 early. Over 3 hours it adds hours. */
 export function formatRemaining(ms: number): string {
   const total = Math.ceil(ms / 1000);

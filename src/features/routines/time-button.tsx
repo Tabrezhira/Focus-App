@@ -1,5 +1,5 @@
 // Shows a time. Tapping it opens Android's own clock window.
-import { Pressable, StyleSheet } from 'react-native';
+import { Keyboard, Pressable, StyleSheet } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { pickTime } from '@/lib/api/lock';
@@ -18,6 +18,8 @@ export function TimeButton({ label, time, onChange }: TimeButtonProps) {
   const colors = useThemeColors();
 
   async function choose() {
+    // Otherwise the keyboard comes back when the clock closes, and covers the times.
+    Keyboard.dismiss();
     // Without a clock window, for example while the app closes, the time just stays.
     const chosen = await pickTime(label, time).catch(() => null);
     if (chosen) onChange(chosen);

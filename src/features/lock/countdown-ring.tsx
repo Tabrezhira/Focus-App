@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
 import { AppText } from '@/components/app-text';
-import { formatRemaining } from '@/lib/api/lock-status';
+import { formatRemaining, spokenRemaining } from '@/lib/api/lock-status';
 import { litDots, RING_DOTS } from '@/lib/rules/ring';
 import { fonts } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
@@ -16,10 +16,9 @@ export function CountdownRing({ remainingMs, totalMs }: { remainingMs: number; t
   const colors = useThemeColors();
   const lit = litDots(remainingMs, totalMs);
   const time = formatRemaining(remainingMs);
-  const minutesLeft = Math.ceil(remainingMs / 60_000);
   return (
     <View
-      accessibilityLabel={`${minutesLeft} ${minutesLeft === 1 ? 'minute' : 'minutes'} left`}
+      accessibilityLabel={spokenRemaining(remainingMs)}
       accessibilityRole="timer"
       accessible
       style={styles.ring}
