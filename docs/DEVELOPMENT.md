@@ -22,7 +22,7 @@ Batch 0 tests blocking first because it is the biggest risk. If it isn't reliabl
 
 ## Features
 - **Completed:** Lock, Settings, Tower and Routines. Rules are in `docs/specs/`.
-- **Pending:** nothing planned. Routines are not in a published version yet.
+- **Pending:** nothing planned. Version 0.3.0 has everything.
 
 ## Known issues
 - **After a restart, apps can be used for about 12 seconds** after the PIN is entered. It was 53 seconds. The lock now starts before the PIN, but the phone is so busy just after unlocking that one check took 9.5 seconds.
@@ -30,7 +30,7 @@ Batch 0 tests blocking first because it is the biggest risk. If it isn't reliabl
 - Android 10 can't tell the app about a force stop. There, the lock continues when the app is opened. The owner's phone has Android 17.
 - In split screen next to Focus App, a blocked app that opens a second copy of its own page may be uncovered. Full screen is not affected. Not seen on the phone.
 - **Never install the daily version 0.1.0.** It has the double tap problem below. It was replaced by 0.2.0 on 2026-12-29 and its file was taken off GitHub.
-- The daily version 0.2.0 was built from the same code as the checked test version, but this exact file has not been installed yet.
+- The daily version 0.3.0 was installed on the owner's phone on 2026-12-29 and opens on Allow access. A lock was not tried with this exact file yet.
 - Up to version 0.2.0 the phone's Clock app is covered during a lock. A ringing alarm can still be stopped: tried on the phone on 2026-12-29, its popup and its full page with the screen off both show above the cover. Rule 79 opens the Clock app too.
 - If the phone's date was ahead when a session finished, that floor stays on top of the Tower until the date is reached. New floors appear below it.
 - If the app is first opened two or more days after a session ended, its result can show a new floor together with "Streak: 0 days".
