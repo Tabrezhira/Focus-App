@@ -1,11 +1,272 @@
+<div align="center">
+
+<img src="assets/images/icon.png" width="96" alt="Focus App icon">
+
 # Focus App
 
-An Android app, for personal use, that locks distracting apps for a set time.
+**Set a time, start the lock, and your distracting apps stay closed until the time is up.**<br>
+There is no cancel button.
 
-- What we're building: `docs/PROJECT.md`
-- Progress: `PROGRESS.md`
-- Installing on the phone: `docs/DEPLOYMENT.md`
-- Design: `design/`
-- Rules for AI agents: `AGENTS.md`
+![Android 10 or newer](https://img.shields.io/badge/Android-10_or_newer-FF4D00)
+![Works offline](https://img.shields.io/badge/internet-never_used-121212)
+![No account](https://img.shields.io/badge/account-none-121212)
+![Personal project](https://img.shields.io/badge/status-in_testing-FF4D00)
 
-Start with `pnpm install`, then `pnpm test`. `pnpm build` makes the test version. It needs Android's build tools and Java 17.
+[**Download**](https://github.com/Tabrezhira/Focus-App/releases) · [Tour](#take-the-tour) · [How it works](#how-it-works) · [Install](#install-it) · [Questions](#questions) · [For developers](#for-developers)
+
+<img src="docs/images/tour.gif" width="280" alt="The app from start to finish: set 45 minutes on the dial, the phone locks, YouTube is covered, the session completes, and the Tower gets a floor">
+
+</div>
+
+## Why
+
+Many app blockers have a "just 5 more minutes" button. Focus App doesn't. Once a lock starts, you can use up to 4 apps you chose before, plus Phone and phone Settings. Everything else is covered until the timer ends.
+
+It's a personal project, made for one Android phone. It has no account, no server, no ads and no internet access.
+
+## Take the tour
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="33%"><b>1. Set the dial</b><br><br><img src="docs/images/dial.png" width="230" alt="The dial set to 45 minutes, with 4 apps packed in the Suitcase"><br>5 to 180 minutes</td>
+    <td align="center" valign="top" width="33%"><b>2. The phone locks</b><br><br><img src="docs/images/lock.png" width="230" alt="The Lock screen with 54:56 left"><br>The countdown, your packed apps and Phone</td>
+    <td align="center" valign="top" width="33%"><b>3. Other apps are covered</b><br><br><img src="docs/images/blocked.png" width="230" alt="A page that says YouTube is locked"><br>Usually within about a second</td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="33%"><b>4. Session complete</b><br><br><img src="docs/images/complete.png" width="230" alt="Session complete, 5 minutes, streak 1 day"><br>Finish to earn the day's floor</td>
+    <td align="center" valign="top" width="33%"><b>5. Your Tower grows</b><br><br><img src="docs/images/tower.png" width="230" alt="The Tower with one floor, totals and a 7-day chart"><br>One floor for each day with a finished session</td>
+    <td align="center" valign="top" width="33%"><b>6. Routines <i>(in testing)</i></b><br><br><img src="docs/images/routines.png" width="230" alt="A routine called Deep Work Morning, 09:00 to 11:00, Monday to Friday"><br>The phone locks by itself on a schedule</td>
+  </tr>
+</table>
+
+<sub>The pictures come from the test version. Its "End test lock" button is not in the normal version, and version 0.2.0 doesn't have the Routines tab yet.</sub>
+
+## What's inside
+
+Tap a part to open it.
+
+<details>
+<summary><b>🧳 The Suitcase:</b> the apps you may still use</summary>
+<br>
+
+- Pack up to 4 apps before you start. You can't change them during a lock.
+- Phone, emergency calls, the home screen, the keyboard and phone Settings always work, and don't use a space.
+- An empty Suitcase is fine too.
+
+</details>
+
+<details>
+<summary><b>🔒 The lock:</b> what it survives</summary>
+<br>
+
+| You try to… | What happens |
+|---|---|
+| Close the app | The lock goes on |
+| Restart the phone | The lock comes back by itself |
+| Change the clock | The lock doesn't end early |
+| Use split screen or a pop-up window | It's covered if either app is blocked |
+| Switch the phone off for a while | That time counts, like normal time |
+| Turn off a permission the lock needs | You get 1 minute to turn it back on. After that the session ends as "interrupted" |
+
+</details>
+
+<details>
+<summary><b>🪂 Parachutes:</b> the emergency exit</summary>
+<br>
+
+- You start with 1, and can never hold more than 1.
+- Hold the button for 1.5 seconds to end a lock early. Letting go sooner uses nothing.
+- The time you focused still counts, but you don't earn a floor.
+- If you have none left, a new one comes on the 1st of the month.
+
+</details>
+
+<details>
+<summary><b>🏗️ The Tower:</b> your progress</summary>
+<br>
+
+- Each day with a finished session adds one floor.
+- Missing a day resets your streak, but floors never disappear.
+- You also see your total time, your finished sessions and a chart of the last 7 days.
+
+</details>
+
+<details>
+<summary><b>📅 Routines:</b> locks that start by themselves (in testing)</summary>
+<br>
+
+<img src="docs/images/new-routine.png" width="230" align="right" alt="A new routine with templates, name, days and times">
+
+- Choose a name, days, and a start and end time, or begin with a template: Study Sprint, Deep Work Morning or Digital Sunset.
+- The phone tells you 5 minutes before a routine starts.
+- Routines can run overnight, for example 22:30 to 07:00.
+- You can switch one off at any time, except during a lock.
+
+Routines are built and being tested. They are not in the download yet.
+
+<br clear="right">
+</details>
+
+<details>
+<summary><b>⚙️ Settings:</b> theme, sound and permissions</summary>
+<br>
+
+<img src="docs/images/settings.png" width="230" alt="Settings with parachutes, next refill, permissions, theme and sound">
+
+The theme can be light, dark or the same as your phone.
+
+</details>
+
+## How it works
+
+```mermaid
+flowchart LR
+  A[Pack up to 4 apps] --> B[Set the dial]
+  B --> C[Start]
+  C --> D{{Phone locked}}
+  D -->|Open a packed app or Phone| E[It opens]
+  D -->|Open anything else| F[It's covered]
+  E --> D
+  F --> D
+  D -->|Timer ends| G[Session complete]
+  G --> H[A new floor on your Tower]
+  D -->|Hold 1.5 s| I[Parachute: ends early, no floor]
+```
+
+While a lock runs, the app checks twice a second which app is open. If it isn't allowed, a full-screen page covers it. The lock itself is saved on the phone, which is how it can continue after a restart.
+
+### Why it asks for 4 permissions
+
+| Permission | What it's for |
+|---|---|
+| Usage access | To see which app is open |
+| Display over other apps | To cover a blocked app |
+| Notifications | To show that a lock is running or has ended |
+| Unrestricted battery | So Android doesn't stop the lock |
+
+### Your data
+
+Everything stays on your phone. The normal version doesn't have Android's internet permission, so it can't send anything. If you uninstall the app, your history is gone too.
+
+## Install it
+
+You need a 64-bit ARM phone with Android 10 or newer.
+
+1. Open [Releases](https://github.com/Tabrezhira/Focus-App/releases) on your phone and download `focus-app-0.2.0.apk`.
+2. Open the file. Android warns you because it isn't from the Play Store, and asks if you want to allow it.
+3. Open Focus App and turn on the 4 permissions it shows you.
+4. Pack your apps, and try a **5-minute lock first**.
+
+> [!WARNING]
+> The lock is meant to be hard to leave. Pack the apps you might really need before you start.
+
+> [!NOTE]
+> 0.2.0 is an early version. It was built from code that was tested on one phone, a Samsung Galaxy A17, but this exact file was not installed there yet.
+
+## Questions
+
+<details>
+<summary><b>Can I still call for help during a lock?</b></summary>
+<br>
+
+Yes. Phone and emergency calls always work.
+
+</details>
+
+<details>
+<summary><b>Can the lock be broken?</b></summary>
+<br>
+
+Yes, by someone who really wants to. In phone Settings you can turn off a permission, force stop the app or uninstall it. The session then doesn't count as finished.
+
+</details>
+
+<details>
+<summary><b>What doesn't work perfectly yet?</b></summary>
+<br>
+
+- A blocked app can show for a second or two before it's covered.
+- Right after a restart, apps can be used for about 12 seconds after you enter your PIN.
+- In 0.2.0 the Clock app is covered during a lock. An alarm that rings can still be stopped.
+
+The full list is in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+
+</details>
+
+<details>
+<summary><b>Is there an iPhone version?</b></summary>
+<br>
+
+No, and none is planned.
+
+</details>
+
+## What's done and what's next
+
+- [x] **Lock:** dial, Suitcase, parachutes and Settings
+- [x] **Tower:** floors, streak and the 7-day chart
+- [ ] **Routines:** built, now being tested
+
+## For developers
+
+<details>
+<summary><b>Build it yourself</b></summary>
+<br>
+
+You need pnpm, Android's build tools and Java 17.
+
+```bash
+pnpm install
+pnpm test          # the app's rules
+pnpm test:kotlin   # the lock's rules
+pnpm build         # makes dist/focus-app-test.apk
+```
+
+`pnpm test:kotlin` needs the `android` folder, which `pnpm build` creates.
+
+The test version installs next to the normal one and has an "End test lock" button. `pnpm build:daily` makes the normal version and needs its own signing key, which is not in this repository.
+
+</details>
+
+<details>
+<summary><b>What it's made with</b></summary>
+<br>
+
+| Part | Made with |
+|---|---|
+| Pages | Expo 58, React Native, TypeScript |
+| The lock | An Android service in Kotlin, in [`modules/focus-lock`](modules/focus-lock) |
+| Data | SQLite on the phone |
+| Tests | Vitest and Kotlin unit tests, plus checks on a real phone |
+
+```mermaid
+flowchart TB
+  subgraph Phone
+    UI[Pages<br>React Native] --> Rules[Rules and data access<br>TypeScript]
+    Rules --> DB[(SQLite)]
+    Rules --> Lock[Lock service<br>Kotlin]
+    Lock --> Cover[Cover over blocked apps]
+  end
+```
+
+</details>
+
+<details>
+<summary><b>Find your way around</b></summary>
+<br>
+
+| Where | What |
+|---|---|
+| [`docs/PROJECT.md`](docs/PROJECT.md) | What is being built, and what is not |
+| [`docs/specs/`](docs/specs) | Every rule, with an example |
+| [`docs/TECHNICAL.md`](docs/TECHNICAL.md) | How it's built |
+| [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) | Decisions, known issues and test results |
+| [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Installing it over USB |
+| [`design/`](design) | Flows, database and wireframes |
+| [`PROGRESS.md`](PROGRESS.md) | What is being worked on |
+| [`AGENTS.md`](AGENTS.md) | Rules for AI agents |
+
+</details>
