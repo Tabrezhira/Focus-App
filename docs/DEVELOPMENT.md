@@ -6,7 +6,7 @@ Status: Draft 2 · 2026-12-29
 
 | Batch | What | Status | Change folder | Change folder approved | Owner approved |
 |---|---|---|---|---|---|
-| 0 | Setup, tests, first install, and a blocking test on the owner's phone | Not started | None needed | n/a | No |
+| 0 | Setup, tests, first install, and a blocking test on the owner's phone | In progress | None needed | n/a | No |
 | 1 | Lock and Settings | Not started | `docs/changes/batch-1-lock/` | No | No |
 | 2 | Tower | Not started | `docs/changes/batch-2-tower/` | No | No |
 | 3 | Routines | Not started | `docs/changes/batch-3-routines/` | No | No |
@@ -46,6 +46,31 @@ None yet.
 | 2026-12-29 | A session is counted on the day it started | Overnight routines need one clear day |
 | 2026-12-29 | Routines last at least 15 minutes | Keeps schedules simple. Can be lowered, since the iPhone limit no longer applies |
 | 2026-12-29 | Near-black text on orange, darker muted text, smallest text 12 | Readability |
+| 2026-12-29 | Test version is a release build | Blocking is tested the way the daily version will run |
+| 2026-12-29 | Only 64-bit ARM is built | Modern Android phones use it. Builds are faster |
+| 2026-12-29 | Android builds use Java 17 | Already on this Mac, next to Java 25 |
+| 2026-12-29 | Blocking test screen in Batch 0, removed in Batch 1 | Checks the biggest risk first |
+| 2026-12-29 | Test phone: Samsung Galaxy A17 (SM-A176B), Android 17 | Owner's phone, read over USB |
+| 2026-12-29 | Helper packages (Worklets, Reanimated and others) pinned in `package.json` | pnpm picked versions newer than Expo 58 supports, and the build failed |
+| 2026-12-29 | Added `expo-build-properties` | Sets Android 10 as the oldest version |
+
+## Batch 0 phone test
+Install the test version, turn on the 4 permissions, then:
+
+| # | Do this | Should happen |
+|---|---|---|
+| 1 | Lock for 2 minutes, open a video app | Covered within about a second |
+| 2 | Tap Close | Home screen shows |
+| 3 | Open Phone and phone Settings | Both open normally |
+| 4 | Wait for the timer | Cover is gone and apps open |
+| 5 | Lock for 30 minutes, swipe the app away from recent apps | Apps still blocked |
+| 6 | Turn the screen off for 10 minutes, then open an app | Still blocked |
+| 7 | Restart the phone during a lock | Blocking comes back by itself |
+| 8 | Move the clock 1 hour forward | Lock does not end |
+| 9 | Turn on battery saver | Still blocked |
+| 10 | Open a blocked app in split screen or a pop-up window | Write down what happens |
+
+Afterwards, the test screen shows how often apps were covered, how often the service started and the longest gap between checks.
 
 ## Open questions
-1. Which Android phone, and which Android version? Needed to start Batch 0.
+None.

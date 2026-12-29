@@ -18,8 +18,12 @@ const config: ExpoConfig = {
     versionCode: 1,
     // Keeps focus history out of Google's cloud backup.
     allowBackup: false,
-    // The test version keeps internet access because the dev server needs it.
-    blockedPermissions: isDaily ? ['android.permission.INTERNET'] : [],
+    // Expo adds storage access by default. The test version keeps internet for the dev server.
+    blockedPermissions: [
+      'android.permission.READ_EXTERNAL_STORAGE',
+      'android.permission.WRITE_EXTERNAL_STORAGE',
+      ...(isDaily ? ['android.permission.INTERNET'] : []),
+    ],
     adaptiveIcon: {
       backgroundColor: '#121212',
       foregroundImage: './assets/images/adaptive-foreground.png',
@@ -28,6 +32,8 @@ const config: ExpoConfig = {
   },
   plugins: [
     'expo-router',
+    // Android 10 is the oldest version the lock module supports.
+    ['expo-build-properties', { android: { minSdkVersion: 29 } }],
     [
       'expo-splash-screen',
       {

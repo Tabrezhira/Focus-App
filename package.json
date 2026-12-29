@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "APP_VARIANT=test expo start --dev-client",
     "test": "vitest run",
-    "test:kotlin": "scripts/gradle.sh :focus-lock:testReleaseUnitTest",
+    "test:kotlin": "scripts/gradle.sh :focus-lock:testDebugUnitTest",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "expo": "~58.1.5",
+    "expo-build-properties": "~58.0.12",
     "expo-constants": "~58.0.16",
     "expo-font": "~58.0.12",
     "expo-linking": "~58.0.18",
@@ -49,5 +50,14 @@
       "eslint --max-warnings 0"
     ],
     "*.json": "prettier --write"
+  },
+  "pnpm": {
+    "overrides": {
+      "react-native-worklets": "0.13.3",
+      "react-native-reanimated": "4.7.1",
+      "react-native-gesture-handler": "~3.3.0",
+      "@react-native/metro-config": "0.88.2",
+      "react-dom": "19.3.0"
+    }
   }
 }
