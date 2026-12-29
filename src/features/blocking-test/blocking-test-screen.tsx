@@ -1,8 +1,11 @@
 // Tries the lock, Suitcase and saved sessions on the owner's phone. Removed when Batch 1's screens exist.
+import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Button } from '@/components/button';
+import { SwitchRow } from '@/components/switch-row';
 import {
   endTestLock,
   getLockStatus,
@@ -21,7 +24,7 @@ import {
 import { formatRemaining } from '@/lib/api/lock-status';
 import { getSessions } from '@/lib/api/sessions';
 import { radius, textSizes, type ThemeColors } from '@/theme/tokens';
-import { useThemeColors } from '@/theme/use-theme-colors';
+import { chooseTheme, useThemeColors } from '@/theme/use-theme-colors';
 
 const STEPS: { name: LockPermission; title: string; why: string }[] = [
   { name: 'usageAccess', title: 'Usage access', why: 'See which app is open' },
@@ -71,6 +74,8 @@ function ActionButton(props: {
 /** Lets the owner turn on the permissions, start a short lock and read how well it held. */
 export function BlockingTestScreen() {
   const colors = useThemeColors();
+  const router = useRouter();
+  const [switched, setSwitched] = useState(false);
   const [permissions, setPermissions] = useState(getPermissions);
   const [status, setStatus] = useState(getLockStatus);
   const [error, setError] = useState('');
@@ -164,6 +169,12 @@ export function BlockingTestScreen() {
         {error !== '' && <Text style={[styles.body, text]}>{error}</Text>}
 
         <Text style={[styles.body, text]}>{saved}</Text>
+        <Button label="Suitcase" onPress={() => router.push('/suitcase')} />
+        <Button label="Allow access" onPress={() => router.push('/allow-access')} />
+        {(['light', 'dark', 'system'] as const).map((theme) => (
+          <Button key={theme} label={`Theme: ${theme}`} onPress={() => chooseTheme(theme)} />
+        ))}
+        <SwitchRow label="Try the switch" onChange={setSwitched} value={switched} />
         <ActionButton
           colors={colors}
           label="Pack YouTube"

@@ -40,6 +40,8 @@ const config: ExpoConfig = {
   },
   plugins: [
     'expo-router',
+    // Lets the page show behind the phone's buttons, so they match the theme.
+    ['expo-navigation-bar', { enforceContrast: false }],
     // Android 10 is the oldest version the lock module supports.
     ['expo-build-properties', { android: { minSdkVersion: 29 } }],
     // Built into the app, so text never waits for a font and nothing is downloaded.

@@ -31,7 +31,10 @@ class Permissions(private val context: Context) {
   fun settingsIntent(name: String): Intent {
     val thisApp = Uri.parse("package:${context.packageName}")
     val intent = when (name) {
-      USAGE -> Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
+      // The page for this app alone, or the list of all apps on phones without such a page.
+      USAGE -> Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, thisApp)
+        .takeIf { it.resolveActivity(context.packageManager) != null }
+        ?: Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
       OVERLAY -> Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, thisApp)
       "notifications" -> Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
         .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)

@@ -1,0 +1,138 @@
+// The list of installed apps, with search. Tapping an app packs or removes it.
+import { useState } from 'react';
+import { FlatList, Pressable, StyleSheet, TextInput, View } from 'react-native';
+
+import { AppIcon } from '@/components/app-icon';
+import { AppText } from '@/components/app-text';
+import { Button } from '@/components/button';
+import { Card } from '@/components/card';
+import { Sheet } from '@/components/sheet';
+import { searchApps, type InstalledApp } from '@/lib/api/app-list';
+import { MAX_APPS } from '@/lib/rules/suitcase';
+import { fonts, radius, textSizes, TOUCH_SIZE } from '@/theme/tokens';
+import { useThemeColors } from '@/theme/use-theme-colors';
+
+interface ChooseAppsSheetProps {
+  apps: InstalledApp[];
+  packed: string[];
+  visible: boolean;
+  onAdd: (app: string) => boolean;
+  onRemove: (app: string) => void;
+  onClose: () => void;
+}
+
+function AppChoice(props: { app: InstalledApp; isPacked: boolean; onPress: () => void }) {
+  const { app, isPacked, onPress } = props;
+  const colors = useThemeColors();
+  const box = isPacked
+    ? { backgroundColor: colors.accent, borderColor: colors.accent }
+    : { borderColor: colors.textMuted };
+  return (
+    <Pressable
+      accessibilityLabel={app.name}
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: isPacked }}
+      onPress={onPress}
+      style={styles.row}
+    >
+      <AppIcon app={app.id} />
+      <AppText style={styles.name} variant="strong">
+        {app.name}
+      </AppText>
+      <View style={[styles.box, box]}>
+        {isPacked ? <AppText style={{ color: colors.onAccent }}>✓</AppText> : null}
+      </View>
+    </Pressable>
+  );
+}
+
+/** A tall sheet for choosing up to 4 apps. */
+export function ChooseAppsSheet(props: ChooseAppsSheetProps) {
+  const { apps, packed, visible, onAdd, onRemove, onClose } = props;
+  const colors = useThemeColors();
+  const [search, setSearch] = useState('');
+  const [isFull, setIsFull] = useState(false);
+
+  function toggle(app: string) {
+    if (packed.includes(app)) {
+      onRemove(app);
+      setIsFull(false);
+    } else {
+      setIsFull(!onAdd(app));
+    }
+  }
+
+  function close() {
+    setSearch('');
+    setIsFull(false);
+    onClose();
+  }
+
+  return (
+    <Sheet
+      detail={`${packed.length}/${MAX_APPS} packed`}
+      onClose={close}
+      tall
+      title="Choose apps"
+      visible={visible}
+    >
+      <TextInput
+        accessibilityLabel="Search apps"
+        autoCorrect={false}
+        cursorColor={colors.accent}
+        onChangeText={setSearch}
+        placeholder="Search apps"
+        placeholderTextColor={colors.textMuted}
+        style={[
+          styles.search,
+          { backgroundColor: colors.card, borderColor: colors.border, color: colors.text },
+        ]}
+        value={search}
+      />
+      <FlatList
+        ListEmptyComponent={<AppText muted>No app with this name.</AppText>}
+        data={searchApps(apps, search)}
+        extraData={packed}
+        keyExtractor={(app) => app.id}
+        keyboardShouldPersistTaps="handled"
+        renderItem={({ item }) => (
+          <AppChoice
+            app={item}
+            isPacked={packed.includes(item.id)}
+            onPress={() => toggle(item.id)}
+          />
+        )}
+        style={styles.list}
+      />
+      {/* Below the list, so the apps don't move under the finger. */}
+      {isFull ? (
+        <Card accessibilityLiveRegion="polite" style={{ borderColor: colors.accent }}>
+          <AppText style={styles.name}>You have packed 4 apps. Remove one to add another.</AppText>
+        </Card>
+      ) : null}
+      <Button kind="dark" label="Done" onPress={close} />
+    </Sheet>
+  );
+}
+
+const styles = StyleSheet.create({
+  search: {
+    minHeight: TOUCH_SIZE,
+    paddingHorizontal: 16,
+    borderRadius: radius.button,
+    borderWidth: 1,
+    fontFamily: fonts.text,
+    fontSize: textSizes.bodyLarge,
+  },
+  list: { flex: 1 },
+  row: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  name: { flex: 1 },
+  box: {
+    width: 26,
+    height: 26,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.small,
+    borderWidth: 2,
+  },
+});

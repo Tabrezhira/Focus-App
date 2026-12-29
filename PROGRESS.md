@@ -9,10 +9,10 @@ Batch 0 done, approved by the owner on 2026-12-29.
 - [x] 3. Lock module: endings, permission limit, force stop, split screen (11 to 16, 18, 21, 24) · commit 4cd2edc
 - [x] 4. Lock module: app list, Suitcase, open app, open Phone (3 to 6) · commit 9b4df7d
 - [x] 5. Saving a session safely from start to end (11, 19 to 24, 29) · commit 59db52c
-- [x] 6. Fonts, theme and shared parts: button, card, switch, sheet (30)
-- [ ] 7. Allow access (1, 2)   ← next
-- [ ] 8. Suitcase (3 to 6)
-- [ ] 9. Focus dial, with sound and vibration (7 to 10, 31)
+- [x] 6. Fonts, theme and shared parts: button, card, switch, sheet (30) · commit 6cefc2a
+- [x] 7. Allow access (1, 2) · commit "add Allow access and Suitcase"
+- [x] 8. Suitcase (3 to 6) · commit "add Allow access and Suitcase"
+- [ ] 9. Focus dial, with sound and vibration (7 to 10, 31)   ← next
 - [ ] 10. Lock screen and parachute (17, 18, 20, 27 to 29)
 - [ ] 11. Blocked app page, in the final design (12, 13)
 - [ ] 12. Session complete and the end notification (19 to 21)
@@ -23,5 +23,5 @@ Batch 0 done, approved by the owner on 2026-12-29.
 - [ ] 17. Separate review, fixes and docs
 - [ ] 18. Install the test version, owner tries it and approves
 
-Notes: the owner asked for tasks 1 to 5 in order, then stop. They are done and tried on the phone.
+Notes: tasks 1 to 8 are done and tried on the phone. The owner asked to stop after 8. Until task 9, `/focus` shows the test screen.
 The restart test passed on 2026-12-29: about 12 s without blocking after the PIN, down from 53 s.

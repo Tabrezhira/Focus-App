@@ -70,6 +70,7 @@ Batch 0 tests blocking first because it is the biggest risk. If it isn't reliabl
 | 2026-12-29 | A parachute pulled when the time is already up isn't used | The session is finished |
 | 2026-12-29 | The test screen from Batch 0 stays until task 14, with buttons for sessions and the Suitcase | Tries the new parts on the phone before the real screens exist |
 | 2026-12-29 | Added `@expo-google-fonts/space-grotesk` and `@expo-google-fonts/jetbrains-mono` | The approved fonts, built into the app |
+| 2026-12-29 | Added `expo-navigation-bar` | The phone's button bar stayed light in the dark theme |
 
 ## Batch 1 phone test, tasks 1 to 5
 Run over USB on 2026-12-29 with the test version.
@@ -89,6 +90,21 @@ Run over USB on 2026-12-29 with the test version.
 | Swipe the app away | Pass. Still locked |
 | Chrome in split screen | Pass. Covered |
 | Restart during a lock | Pass. Lock running 3 minutes before the PIN was entered. Chrome covered about 12 s after unlocking, then in 0.8 s. End time still right, home and Phone open |
+
+## Batch 1 phone test, tasks 6 to 8
+Run over USB on 2026-12-29 with the test version.
+
+| Check | Result |
+|---|---|
+| Each of the 4 steps opens its own phone setting | Pass. Usage access opens the page for this app only |
+| Coming back from the setting | Pass. Tick shown for Notifications, switched on by hand-like taps |
+| Permission turned off while the app is open | Blank page at first, fixed. Allow access shows, Continue is off |
+| Choose 4 apps, tap a fifth | Pass. Message shown, not packed |
+| Search | Pass |
+| Dark theme, phone in light mode | Pass after closing the app. Two problems fixed: lost after a text size change, and a light button bar |
+| Text at 150% | Pass on both pages |
+| Suitcase during a lock | Pass. Buttons off, packed Chrome opens, YouTube covered |
+| Uninstall a packed app | Unit test only. No app of the owner's was uninstalled |
 
 ## Batch 0 phone test
 Install the test version, turn on the 4 permissions, then:

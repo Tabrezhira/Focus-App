@@ -1,27 +1,49 @@
 // The app's theme: light, dark, or the same as the phone.
+import { useEffect, useSyncExternalStore } from 'react';
 import { Appearance, useColorScheme } from 'react-native';
 
 import { getSettings } from '@/lib/api/settings';
 import type { ThemeChoice } from '@/lib/api/settings-store';
 import { colors, type ThemeColors } from './tokens';
 
-/** Returns the colors for the theme in use. */
-export function useThemeColors(): ThemeColors {
-  return useColorScheme() === 'dark' ? colors.dark : colors.light;
+let chosen: ThemeChoice | undefined;
+const listeners = new Set<() => void>();
+
+const currentChoice = (): ThemeChoice => (chosen ??= getSettings().theme());
+
+function listen(onChange: () => void) {
+  listeners.add(onChange);
+  return () => listeners.delete(onChange);
 }
 
-function show(theme: ThemeChoice): void {
-  // Sets it for the whole app, so the keyboard, status bar and phone dialogs follow too.
+/** Passes the theme on to the parts Android draws, such as the keyboard and phone dialogs. */
+function tellAndroid(): void {
+  const theme = currentChoice();
   Appearance.setColorScheme(theme === 'system' ? 'auto' : theme);
 }
 
-/** Shows the saved theme. Called once, before the first screen. */
-export function showSavedTheme(): void {
-  show(getSettings().theme());
+/** True when the dark theme is in use. */
+export function useIsDark(): boolean {
+  const theme = useSyncExternalStore(listen, currentChoice);
+  const phone = useColorScheme();
+  return (theme === 'system' ? phone : theme) === 'dark';
+}
+
+/** Returns the colors for the theme in use. */
+export function useThemeColors(): ThemeColors {
+  return useIsDark() ? colors.dark : colors.light;
+}
+
+/** Keeps Android's own parts in the app's theme. Used once, in the root layout. */
+export function useThemeOnAndroid(): void {
+  // On every start of the screen, because Android forgets it when it rebuilds the screen.
+  useEffect(tellAndroid, []);
 }
 
 /** Changes the theme and remembers it. */
 export function chooseTheme(theme: ThemeChoice): void {
   getSettings().saveTheme(theme);
-  show(theme);
+  chosen = theme;
+  tellAndroid();
+  listeners.forEach((onChange) => onChange());
 }
