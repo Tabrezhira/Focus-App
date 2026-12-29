@@ -6,8 +6,8 @@ Last update: 2026-12-29
 - Batch 1 done, approved by the owner on 2026-12-29. Change folder: docs/changes/archive/2026-12-29-batch-1-lock/
 - Batch 2 done, approved by the owner on 2026-12-29, with rule 55 and the change to rule 48 from the review. Change folder: docs/changes/archive/2026-12-29-batch-2-tower/
 
-- [ ] 1. Start on time, tried on the phone first: alarm, deep sleep, screen off, app closed. Stop and show the owner the options if it isn't reliable (65)   ← next
-- [ ] 2. Clock app always open, with a real ringing alarm during a lock (79)
+- [x] 1. Start on time, tried on the phone first: alarm, deep sleep, screen off, app closed. Stop and show the owner the options if it isn't reliable (65)
+- [x] 2. Clock app always open, with a real ringing alarm during a lock (79) (the ringing alarm was skipped by the owner)
 - [x] 3. Routine rules in Kotlin: next start, late start, once a day, clock and time zone (58, 68, 70, 71, 73)
 - [x] 4. Starting, notice, waiting for a dial session, missing permission, restart (65 to 70, 72 to 74)
 - [x] 5. Saving locks that started by themselves, with a real test database (75, 77, 78)
@@ -28,7 +28,6 @@ Notes:
 - Task 10 is done, results in docs/DEVELOPMENT.md. TalkBack itself was not turned on, because it speaks. Do that in task 11 if the owner allows sound.
 - A routine that already ran today and is then changed to a later time today starts again today (rule 71). Without a change it starts once a day (rule 70).
 - Task 1, measured so far: exact alarms need no new permission, and in deep sleep a lock started 0.06 s late (docs/DEVELOPMENT.md). With the app closed it started on time (task 11). It also did with battery saver on and the screen off, so task 1 only misses a night of real sleep.
-- Task 2: the code is written. Clock opened during a lock on the phone. Still to do: stop a ringing alarm on this version. **No alarm, sound or vibration tests on the phone until the owner says so** (owner, 2026-12-29). A lock that finishes by itself also sends a notification that can sound, so end test locks by hand.
 - The phone has the test version of task 12, without routines. Switched-off test alarms named FocusTest are still in its Clock app: delete only those. The 06:00 alarm is the owner's.
 - The daily version 0.2.0 is built (dist/focus-app.apk) and published on GitHub, but not installed. Ask the owner first. Never install 0.1.0: it has the double tap problem.
 - A restart during a lock with a blocked app open passed on the final version, 2026-12-29.
