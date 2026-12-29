@@ -9,7 +9,7 @@ The numbers are kept from the change folder, because tests and commits refer to 
 
 ## Suitcase
 3. **At most 4 apps.** Example: 4 are packed, tap a fifth → "You have packed 4 apps. Remove one to add another."
-4. **Phone, phone Settings and the home screen are not in the list,** because they are always open. P
+4. **Phone, Clock, phone Settings and the home screen are not in the list,** because they are always open. P
 5. **An uninstalled app leaves the Suitcase by itself.** Example: 3 packed, one uninstalled → 2/4.
 6. **The Suitcase can't change during a lock.**
 
@@ -21,7 +21,7 @@ The numbers are kept from the change folder, because tests and commits refer to 
 
 ## Lock
 11. **Only one lock at a time.** Example: tap Start twice quickly → one session.
-12. **Any app that isn't packed or always open is covered within about 1 second.** P
+12. **Any app that isn't packed or always open is covered within about 1 second.** The Clock app is always open since Batch 3 (rule 79). P
 13. **Split screen and pop-up windows are covered if either app is blocked.** P
 14. **The lock continues after closing the app, a restart and with battery saver on.** P
 15. **Time while the phone is switched off counts.** Example: 30 min lock, off for 10 min → 20 min or less left. P

@@ -14,4 +14,4 @@ Each task starts with its failing test. Numbers are the rules in `specs.md`.
 - [x] 10. Large text, 360 dp width, dark theme and screen reader check (82)
 - [x] 11. Phone checklist in a release build: all P rules, one overnight routine, an update over Batch 2 during a lock (81). The owner enters the PIN after a restart
 - [x] 12. Separate review, fixes and docs
-- [ ] 13. Install the test version, owner tries it and approves
+- [x] 13. Install the test version, owner tries it and approves

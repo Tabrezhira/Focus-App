@@ -1,6 +1,7 @@
-# Batch 3: rules
+# Routines: how they work now
 
-Every rule gets at least one test. **P** means it is also checked on the phone. Numbers continue from `docs/specs/`, where rule 55 is the last one.
+From Batch 3, approved by the owner on 2026-12-29. **P** means the rule should also be checked on the phone. The owner skipped some of those checks: `docs/DEVELOPMENT.md` lists what was not seen on a phone.
+The numbers are kept from the change folder, because tests and commits refer to them.
 
 ## Making a routine
 56. **A routine needs at least one day.** Otherwise: "Choose at least one day".
@@ -24,6 +25,7 @@ Every rule gets at least one test. **P** means it is also checked on the phone. 
 72. **If Usage access or Display over other apps is off, it doesn't start,** and a notification says which one to turn on. If it is turned on and Focus App is opened before the end, the rest starts under rule 68. P
 73. **After a restart, an update or a change of the clock or time zone, the next start is still right.** Times are the phone's local time. P
 74. **A routine that is switched off or deleted never starts.** P
+83. **If Android refuses to start a routine, a notification says so.** This happens when Unrestricted battery is off. Example: "Deep Work Morning didn't start. Open Focus App to start it." Opening the app starts the rest under rule 68. P
 
 ## During and after
 75. **A routine is a normal lock.** Rules 11 to 24 and the parachute rules apply. The Lock screen shows its name. If Focus App is open when it starts, the Lock screen appears within 1 second. P
@@ -40,8 +42,3 @@ Every rule gets at least one test. **P** means it is also checked on the phone. 
 ## What can still get around a routine
 - Switching it off before it starts.
 - Moving the phone's clock past it, turning off a permission, or a force stop.
-
-## Added by the review
-The owner has not approved this rule yet. That is part of task 13.
-
-83. **If Android refuses to start a routine, a notification says so.** This happens when Unrestricted battery is off. Example: "Deep Work Morning didn't start. Open Focus App to start it." Opening the app starts the rest under rule 68. P
