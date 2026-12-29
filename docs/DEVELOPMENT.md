@@ -237,16 +237,21 @@ Run over USB on 2026-12-29 with the test version, silent checks only.
 | 64, 80 | Empty text, third tab, and back from Routines | Pass, seen in task 10. Back leads to the dial |
 | 81 | Update from Batch 2 during a lock | Pass. The lock came back after 0.8 s, Chrome covered. Floors, total, streak, sessions and routines kept |
 
-**Still open.** These can make a sound, or use up the parachute. On 2026-12-29 at about 19:53 the owner reported "sound is ok", without naming a check. The phone's alarm log showed no routine since the 19:40 test, so the routine checks below stay open:
+**Skipped by the owner** on 2026-12-29, after reporting "sound is ok" in general. The code is written, but nobody has seen these work on a phone:
+
+| Rule | Check |
+|---|---|
+| 66, 72 | The notice 5 minutes before, and the message about a missing permission |
+| 69, 77 | A routine that waits for a dial session, and one that runs to its end with the app closed |
+| 79 | Stopping a ringing alarm during a lock, on this version. The Clock app itself opened during a lock |
+| 83 | The message when Android refuses a start |
+
+**Still open:**
 
 | Rule | Check | Needs |
 |---|---|---|
-| 66, 72 | The notice 5 minutes before, and the message about a missing permission | Sound |
-| 69, 77 | A routine that waits for a dial session, and one that runs to its end with the app closed | Sound |
-| 79 | Stopping a ringing alarm during a lock | Sound |
-| 83 | The message when Android refuses a start | Sound, Unrestricted battery off for a moment |
-| 70 | Parachute during a routine | The month's only parachute of the test version |
-| 65 to 68 | One overnight routine | Phone locked for the night, sound |
+| 65 to 68 | One overnight routine | The owner chooses the night |
+| 70 | Parachute during a routine | The test version's only parachute until 1 January. Only if the owner asks |
 
 ### Batch 3 review, task 12
 A separate reviewer read all changes since Batch 2 on 2026-12-29. No way was found for a routine to start twice, or while it is off or deleted. Fixed afterwards, with unit tests for the clock rules only. The others need Android. Of those, only the double tap was tried on the phone:
