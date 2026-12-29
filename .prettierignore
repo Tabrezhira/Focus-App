@@ -1,0 +1,10 @@
+node_modules/
+android/
+.expo/
+pnpm-lock.yaml
+design/
+ui-ref/
+ui-theme/
+docs/
+*.md
+expo-env.d.ts
