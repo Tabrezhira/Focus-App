@@ -10,35 +10,47 @@ import android.provider.Settings
 import android.telecom.TelecomManager
 
 class OpenApps(private val context: Context) {
-  private var current: String? = null
+  private val screen = ScreenApps()
   private var firstCheck = true
 
-  /** Package name of the app on screen, or null if it isn't known yet. */
-  fun current(): String? {
+  /** Reads what changed since the last check and returns the apps on screen. */
+  fun read(): ScreenApps {
     val now = System.currentTimeMillis()
     // Later checks look back a few seconds, because Android can report events a little late.
     val from = now - if (firstCheck) 60 * 60_000L else 10_000L
     firstCheck = false
-    val events = context.getSystemService(UsageStatsManager::class.java).queryEvents(from, now) ?: return current
+    val events = context.getSystemService(UsageStatsManager::class.java).queryEvents(from, now) ?: return screen
     val event = UsageEvents.Event()
     while (events.getNextEvent(event)) {
-      if (event.eventType == UsageEvents.Event.ACTIVITY_RESUMED) current = event.packageName
+      val app = event.packageName ?: continue
+      val page = event.className ?: continue
+      when (event.eventType) {
+        UsageEvents.Event.ACTIVITY_RESUMED -> screen.shown(app, page)
+        // An app that is killed sends only "stopped", so "paused" alone is not enough.
+        UsageEvents.Event.ACTIVITY_PAUSED,
+        UsageEvents.Event.ACTIVITY_STOPPED,
+        ACTIVITY_DESTROYED -> screen.hidden(app, page)
+      }
     }
-    return current
+    return screen
   }
 
   /** Home screen, calls, emergency, keyboard, phone Settings and system dialogs. Never blocked. */
   fun alwaysOpen(): Set<String> {
-    val telecom = context.getSystemService(TelecomManager::class.java)
     val keyboard = Settings.Secure.getString(context.contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)
     return buildSet {
       add(context.packageName)
       addAll(SYSTEM_APPS)
       addAll(appsFor(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)))
-      telecom?.defaultDialerPackage?.let(::add)
-      telecom?.systemDialerPackage?.let(::add)
+      addAll(calls())
       keyboard?.substringBefore('/')?.let(::add)
     }
+  }
+
+  /** Phone and emergency apps. Never covered, even in split screen. */
+  fun calls(): Set<String> {
+    val telecom = context.getSystemService(TelecomManager::class.java)
+    return CALL_APPS + setOfNotNull(telecom?.defaultDialerPackage, telecom?.systemDialerPackage)
   }
 
   private fun appsFor(intent: Intent): List<String> =
@@ -46,11 +58,10 @@ class OpenApps(private val context: Context) {
       .map { it.activityInfo.packageName }
 
   private companion object {
-    // Listed by name. Asking Android for every "settings" app would also let Secure Folder through.
-    val SYSTEM_APPS = listOf(
-      "android",
-      "com.android.systemui",
-      "com.android.settings",
+    // Android sends this when an app is closed or crashes, but has no public name for it.
+    const val ACTIVITY_DESTROYED = 24
+
+    val CALL_APPS = setOf(
       "com.android.phone",
       "com.android.server.telecom",
       "com.android.server.telecomui",
@@ -58,6 +69,14 @@ class OpenApps(private val context: Context) {
       "com.samsung.android.emergency",
       "com.android.incallui",
       "com.samsung.android.incallui",
+    )
+
+    // Listed by name. Asking Android for every "settings" app would also let Secure Folder through.
+    val SYSTEM_APPS = listOf(
+      "android",
+      "com.android.systemui",
+      "com.android.settings",
+      "com.android.settings.intelligence",
       "com.android.permissioncontroller",
       "com.google.android.permissioncontroller",
       "com.android.packageinstaller",

@@ -11,15 +11,26 @@ class LockRulesTest {
   )
   private val alwaysOpen = setOf("home", "phone", "settings")
 
-  @Test fun `blocks an app that is not allowed`() = assertTrue(LockRules.isBlocked("video", lock.allowed, alwaysOpen))
+  private fun blocked(vararg onScreen: String, last: String? = onScreen.lastOrNull()) =
+    LockRules.isBlocked(onScreen.toSet(), last, lock.allowed, alwaysOpen, calls = setOf("phone"))
 
-  @Test fun `opens a packed app`() = assertFalse(LockRules.isBlocked("maps", lock.allowed, alwaysOpen))
+  @Test fun `blocks an app that is not allowed`() = assertTrue(blocked("video"))
 
-  @Test fun `never blocks the always open apps`() =
-    alwaysOpen.forEach { assertFalse(LockRules.isBlocked(it, emptySet(), alwaysOpen)) }
+  @Test fun `opens a packed app`() = assertFalse(blocked("maps"))
 
-  @Test fun `does not block when the open app is unknown`() =
-    assertFalse(LockRules.isBlocked(null, lock.allowed, alwaysOpen))
+  @Test fun `never blocks the always open apps`() = alwaysOpen.forEach { assertFalse(blocked(it)) }
+
+  @Test fun `does not block when the open app is unknown`() = assertFalse(blocked())
+
+  @Test fun `blocks split screen if either app is blocked`() {
+    assertTrue(blocked("video", "home"))
+    assertTrue(blocked("maps", "video"))
+    assertTrue(blocked("video", "settings"))
+  }
+
+  @Test fun `opens split screen with two allowed apps`() = assertFalse(blocked("maps", "settings"))
+
+  @Test fun `never covers a call, even next to a blocked app`() = assertFalse(blocked("video", "phone"))
 
   @Test fun `counts down with the internal timer`() =
     assertEquals(40_000, LockRules.remainingMs(lock, nowElapsed = 60_000, nowWall = 4_960_000, bootCount = 7))

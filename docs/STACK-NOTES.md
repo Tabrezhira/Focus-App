@@ -21,7 +21,7 @@ Context7 was not available, so this check used the npm registry and official doc
 ## Expo SDK 58
 - Works on Android 7 and newer. We use Android 10 and newer.
 - This Mac already has the Android tools (version 37) that Expo 58 builds with.
-- Code shrinking (R8) is off in the generated project, although the changelog says it is on by default. We leave it off. The lock is still tested in a release build.
+- Release builds shrink the code (R8) by default. The lock module works in a shrunk build on the owner's phone.
 - [SDK 58 changelog](https://expo.dev/changelog/sdk-58) · [version table](https://docs.expo.dev/versions/v58.0.0)
 
 ## Blocking

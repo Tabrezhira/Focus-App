@@ -11,9 +11,17 @@ data class LockState(
 )
 
 object LockRules {
-  /** True if [openApp] must be covered. An unknown app is left alone. */
-  fun isBlocked(openApp: String?, allowed: Set<String>, alwaysOpen: Set<String>): Boolean =
-    openApp != null && openApp !in allowed && openApp !in alwaysOpen
+  /**
+   * True if the screen must be covered, because at least one app on it is blocked.
+   * A call is never covered, even next to a blocked app, so an emergency call always works.
+   */
+  fun isBlocked(
+    onScreen: Set<String>,
+    lastShown: String?,
+    allowed: Set<String>,
+    alwaysOpen: Set<String>,
+    calls: Set<String>,
+  ): Boolean = lastShown !in calls && onScreen.any { it !in allowed && it !in alwaysOpen }
 
   /**
    * Time left in the lock. The internal timer can't be changed by the user but restarts

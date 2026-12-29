@@ -25,6 +25,7 @@ class LockService : Service() {
   private lateinit var openApps: OpenApps
   private lateinit var cover: BlockedCover
   private var alwaysOpen = emptySet<String>()
+  private var calls = emptySet<String>()
   private var lastCheckWithScreenOn = 0L
 
   private val check = object : Runnable {
@@ -46,6 +47,7 @@ class LockService : Service() {
     openApps = OpenApps(this)
     cover = BlockedCover(this)
     alwaysOpen = openApps.alwaysOpen()
+    calls = openApps.calls()
   }
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -75,7 +77,8 @@ class LockService : Service() {
     lastCheckWithScreenOn = now
 
     val allowed = store.load()?.allowed.orEmpty()
-    if (!LockRules.isBlocked(openApps.current(), allowed, alwaysOpen)) return cover.hide()
+    val screen = openApps.read()
+    if (!LockRules.isBlocked(screen.visible(), screen.lastShown, allowed, alwaysOpen, calls)) return cover.hide()
     if (cover.isShown) return
     cover.show(endTimeText())
     store.countBlock()

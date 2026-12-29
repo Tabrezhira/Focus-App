@@ -25,7 +25,14 @@ Batch 0 tests blocking first because it is the biggest risk. If it isn't reliabl
 - **Pending:** Lock, Settings, Tower, Routines.
 
 ## Known issues
-- **Split screen gets around the lock.** With Focus App in one half, a blocked app in the other half can be used. The lock only follows the last app touched, so any always-open or packed app probably does the same. Fix it before Batch 1, rule 13.
+None open.
+
+**Fixed on 2026-12-29**
+- Split screen got around the lock, because it only followed the last app touched. It now follows every app on screen.
+- Settings search was blocked. It is a separate app on this phone.
+
+**To check in Batch 1**
+- A small floating video (picture in picture) from a blocked app may stay visible during a lock.
 
 ## Technical decisions
 
@@ -54,6 +61,7 @@ Batch 0 tests blocking first because it is the biggest risk. If it isn't reliabl
 | 2026-12-29 | Helper packages (Worklets, Reanimated and others) pinned in `package.json` | pnpm picked versions newer than Expo 58 supports, and the build failed |
 | 2026-12-29 | Added `expo-build-properties` | Sets Android 10 as the oldest version |
 | 2026-12-29 | Daily version is signed with a key kept in `../signing/`, outside git | Updates need the same key |
+| 2026-12-29 | If Phone was the last app opened, the screen is never covered | Emergency calls matter more than a perfect lock |
 
 ## Batch 0 phone test
 Install the test version, turn on the 4 permissions, then:
@@ -69,7 +77,7 @@ Install the test version, turn on the 4 permissions, then:
 | 7 | Restart the phone during a lock | Blocking comes back by itself | Not tested |
 | 8 | Move the clock 1 hour forward | Lock does not end | Pass. Clock moved 1, then 2 hours forward. The lock kept running and YouTube was covered |
 | 9 | Turn on battery saver | Still blocked | Pass. YouTube covered 1 s after opening, phone charging. Repeat on battery with check 6 |
-| 10 | Open a blocked app in split screen or a pop-up window | Write down what happens | Partly fails. Two blocked apps are covered, but with Focus App in the other half, the blocked app can be used (owner). Pop-up window not tested |
+| 10 | Open a blocked app in split screen or a pop-up window | Covered | Failed at first, fixed. Passes with Focus App, Settings and pop-up windows, in both orders |
 
 On 2026-12-29 the owner reported checks 6 to 10 as passed, but the phone's log shows no lock after 13:00 that day and no restart since 17 December. They stay Not tested until they are run.
 

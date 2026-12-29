@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 APP_VARIANT=test CI=1 pnpm exec expo prebuild --platform android --clean --no-install
-scripts/gradle.sh :app:assembleRelease
+scripts/gradle.sh :app:assembleRelease "$@"
 mkdir -p dist
 cp android/app/build/outputs/apk/release/app-release.apk dist/focus-app-test.apk
 echo "Built dist/focus-app-test.apk"
