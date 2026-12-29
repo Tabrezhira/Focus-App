@@ -8,7 +8,7 @@ Last update: 2026-12-29
 
 - [ ] 1. Start on time, tried on the phone first: alarm, deep sleep, screen off, app closed. Stop and show the owner the options if it isn't reliable (65)   ← next
 - [ ] 2. Clock app always open, with a real ringing alarm during a lock (79)
-- [ ] 3. Routine rules in Kotlin: next start, late start, once a day, clock and time zone (58, 68, 70, 71, 73)
+- [x] 3. Routine rules in Kotlin: next start, late start, once a day, clock and time zone (58, 68, 70, 71, 73)
 - [ ] 4. Starting, notice, waiting for a dial session, missing permission, restart (65 to 70, 72 to 74)
 - [ ] 5. Saving locks that started by themselves, with a real test database (75, 77, 78)
 - [ ] 6. Routine rules and saving in the app: length, overlaps, templates, texts (56 to 63, 74)
