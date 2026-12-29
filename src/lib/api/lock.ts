@@ -49,6 +49,8 @@ interface FocusLockNative {
   getStarts(): unknown;
   clearStart(id: string): void;
   setRoutines(routines: RoutineToRun[]): void;
+  pickTime(title: string, time: string): Promise<string | null>;
+  closeTimeWindow(): Promise<void>;
   endTestLock(): void;
 }
 
@@ -107,6 +109,16 @@ export function clearStart(id: string): void {
 /** Replaces the routines that start by themselves. May start one that is due. */
 export function setRoutines(routines: RoutineToRun[]): void {
   native.setRoutines(routines);
+}
+
+/** Lets the owner choose a time in Android's clock window. Null if it was closed without choosing. */
+export function pickTime(title: string, time: string): Promise<string | null> {
+  return native.pickTime(title, time);
+}
+
+/** Closes the clock window, if it is open. */
+export function closeTimeWindow(): void {
+  void native.closeTimeWindow();
 }
 
 /** Ends a lock early. Only works in the test version. */

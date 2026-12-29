@@ -2,8 +2,10 @@
 package expo.modules.focuslock
 
 import android.content.Context
+import expo.modules.kotlin.Promise
 import expo.modules.kotlin.exception.CodedException
 import expo.modules.kotlin.exception.Exceptions
+import expo.modules.kotlin.functions.Queues
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import expo.modules.kotlin.records.Field
@@ -27,6 +29,8 @@ class RoutineRecord : Record {
 class FocusLockModule : Module() {
   private val context: Context
     get() = appContext.reactContext ?: throw Exceptions.ReactContextLost()
+
+  private val timeWindow = TimeWindow()
 
   override fun definition() = ModuleDefinition {
     Name("FocusLock")
@@ -56,6 +60,13 @@ class FocusLockModule : Module() {
     }
 
     Function("clearStart") { id: String -> LockStore(context).clearStart(id) }
+
+    // Gives the chosen time as 09:00, or null if the window was closed.
+    AsyncFunction("pickTime") { title: String, time: String, promise: Promise ->
+      timeWindow.show(appContext.throwingActivity, title, LocalTime.parse(time)) { promise.resolve(it?.toString()) }
+    }.runOnQueue(Queues.MAIN)
+
+    AsyncFunction("closeTimeWindow") { timeWindow.close() }.runOnQueue(Queues.MAIN)
 
     // Called when the app opens, the first chance to notice a force stop.
     Function("resumeLock") { LockKeeper.resume(context) }

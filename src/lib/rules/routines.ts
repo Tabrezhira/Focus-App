@@ -19,7 +19,12 @@ const DAY = 24 * 60;
 const WEEK = 7 * DAY;
 const SHORTEST = 15;
 const LONGEST = 12 * 60;
-const LONGEST_NAME = 40;
+
+/** Longest name, in characters. */
+export const LONGEST_NAME = 40;
+
+/** The name of a routine that has none. */
+export const DEFAULT_NAME = 'Focus Block';
 
 const DAY_NAMES = [
   'Monday',
@@ -72,7 +77,7 @@ export function problemWith(times: RoutineTimes, others: readonly RoutineDraft[]
 /** The name to save: on one line, at most 40 characters, never empty. */
 export function cleanName(name: string): string {
   const clean = name.replace(/\s+/g, ' ').trim().slice(0, LONGEST_NAME).trim();
-  return clean || 'Focus Block';
+  return clean || DEFAULT_NAME;
 }
 
 /** The weekdays in order, 1 is Monday. */

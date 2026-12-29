@@ -18,7 +18,10 @@ export function Page({ children, footer, bar }: PageProps) {
   const colors = useThemeColors();
   return (
     <SafeAreaView style={[styles.page, { backgroundColor: colors.background }]}>
-      <ScrollView contentContainerStyle={styles.content}>{children}</ScrollView>
+      {/* While the keyboard is open, the first tap on a button already counts. */}
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        {children}
+      </ScrollView>
       {footer ? <View style={styles.footer}>{footer}</View> : null}
       {bar}
     </SafeAreaView>
