@@ -6,9 +6,11 @@ import { useState } from 'react';
 import { AllowAccessScreen } from '@/features/allow-access/allow-access-screen';
 import { usePermissions } from '@/features/allow-access/use-permissions';
 import { FocusScreen } from '@/features/focus/focus-screen';
+import { LockScreen } from '@/features/lock/lock-screen';
 import { useSessionState } from '@/features/session/session-state';
 import { getSuitcase } from '@/lib/api/apps';
 import { allOn, homePage } from '@/lib/rules/setup';
+import { AlwaysDark } from '@/theme/use-theme-colors';
 
 /** Always the first page. During a lock it is the only one. */
 export default function Home() {
@@ -26,6 +28,13 @@ export default function Home() {
   }
 
   const page = homePage({ isLocked: active !== null, hasResult: ended !== null, isAsking });
+  if (page === 'lock' && active) {
+    return (
+      <AlwaysDark value>
+        <LockScreen key={active.id} session={active} />
+      </AlwaysDark>
+    );
+  }
   if (page === 'allow-access') return <AllowAccessScreen onContinue={continueFromAccess} />;
   return <FocusScreen />;
 }

@@ -12,7 +12,7 @@ Each task starts with its failing test. Numbers are the rules in `specs.md`.
 - [x] 7. Allow access (1, 2)
 - [x] 8. Suitcase (3 to 6)
 - [x] 9. Focus dial, with sound and vibration (7 to 10, 31)
-- [ ] 10. Lock screen and parachute (17, 18, 20, 27 to 29)
+- [x] 10. Lock screen and parachute (17, 18, 20, 27 to 29)
 - [ ] 11. Blocked app page, in the final design (12, 13)
 - [ ] 12. Session complete and the end notification (19 to 21)
 - [ ] 13. Settings (30, 31)
