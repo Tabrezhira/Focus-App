@@ -1,3 +1,4 @@
+// Creating and updating the tables without losing data.
 import { readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';

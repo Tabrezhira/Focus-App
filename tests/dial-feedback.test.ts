@@ -1,3 +1,4 @@
+// The sound setting stops both clicks and vibration.
 import { beforeEach, expect, it, vi } from 'vitest';
 
 import { clickDial } from '@/features/focus/dial-feedback';

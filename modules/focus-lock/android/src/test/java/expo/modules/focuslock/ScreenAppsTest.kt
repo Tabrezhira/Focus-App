@@ -42,5 +42,22 @@ class ScreenAppsTest {
     assertEquals(setOf("home"), screen.visible())
   }
 
+  @Test fun `nothing is on screen after a restart`() {
+    screen.shown("video", "Main")
+    screen.clear()
+    assertEquals(emptySet<String>(), screen.visible())
+    screen.shown("home", "Launcher")
+    assertEquals(setOf("home"), screen.visible())
+  }
+
+  @Test fun `reads everything since the last check, however long ago`() {
+    val hour = 3_600_000L
+    assertEquals(9 * hour, ScreenApps.readFrom(lastRead = null, now = 10 * hour))
+    assertEquals(9 * hour - 10_000, ScreenApps.readFrom(lastRead = 9 * hour, now = 10 * hour))
+  }
+
+  @Test fun `a clock set back doesn't skip events`() =
+    assertEquals(490_000L, ScreenApps.readFrom(lastRead = 9_000_000, now = 500_000))
+
   @Test fun `nothing is on screen before the first event`() = assertEquals(emptySet<String>(), screen.visible())
 }

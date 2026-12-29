@@ -16,7 +16,7 @@ import type { Session } from '@/lib/api/session-store';
 import { getSessions } from '@/lib/api/sessions';
 import { isTestVersion } from '@/lib/is-test-version';
 import { unlockTime } from '@/lib/rules/dial';
-import { shortDate } from '@/lib/rules/parachutes';
+import { parachuteButton } from '@/lib/rules/parachutes';
 import { useWhenOpened } from '@/lib/use-when-opened';
 import { radius } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
@@ -41,7 +41,8 @@ export function LockScreen({ session }: { session: Session }) {
   const remainingMs = useRemaining();
   const [packed] = useState(getSuitcase);
   const [names, setNames] = useState<InstalledApp[]>([]);
-  const [{ held, nextRefill }, setParachutes] = useState(() => getSessions().parachutes());
+  const [parachutes, setParachutes] = useState(() => getSessions().parachutes());
+  const parachute = parachuteButton(parachutes);
   const [isAsking, setIsAsking] = useState(false);
   const [message, setMessage] = useState('');
 
@@ -69,12 +70,12 @@ export function LockScreen({ session }: { session: Session }) {
       footer={
         <>
           <Button
-            disabled={held < 1}
-            label={held < 1 ? 'No parachute left' : `Use parachute (${held} left)`}
+            disabled={parachute.isOff}
+            label={parachute.label}
             onPress={() => setIsAsking(true)}
           />
           <AppText muted style={styles.center}>
-            {held < 1 ? `Next refill: ${shortDate(nextRefill)}` : 'There is no cancel button.'}
+            {parachute.note}
           </AppText>
           {isTestVersion ? <Button label="End test lock" onPress={endTestLock} small /> : null}
         </>

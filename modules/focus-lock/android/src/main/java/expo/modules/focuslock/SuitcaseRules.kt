@@ -4,8 +4,9 @@ package expo.modules.focuslock
 object SuitcaseRules {
   const val MAX_APPS = 4
 
-  /** Leaves out apps that were uninstalled. */
-  fun stillInstalled(saved: List<String>, isInstalled: (String) -> Boolean): List<String> = saved.filter(isInstalled)
+  /** Leaves out apps that were uninstalled, or that need no space because they are always open now. */
+  fun usable(saved: List<String>, alwaysOpen: Set<String>, isInstalled: (String) -> Boolean): List<String> =
+    saved.filter { it !in alwaysOpen && isInstalled(it) }
 
   /** Why [apps] can't be saved, or null if they can. */
   fun problem(apps: List<String>, choices: Set<String>, isLocked: Boolean): String? = when {

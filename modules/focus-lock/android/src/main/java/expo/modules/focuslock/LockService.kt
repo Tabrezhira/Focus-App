@@ -12,9 +12,10 @@ import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
 import android.os.UserManager
-import android.text.format.DateFormat
 import android.util.Log
+import java.text.SimpleDateFormat
 import java.util.Date
+import java.util.Locale
 
 class LockService : Service() {
   private val handler = Handler(Looper.getMainLooper())
@@ -24,6 +25,7 @@ class LockService : Service() {
   private var alwaysOpen = emptySet<String>()
   private var calls = emptySet<String>()
   private var lastSaved = 0L
+  private var lastStartId = 0
   private val permissionLimit = PermissionLimit()
   private lateinit var permissions: Permissions
   private lateinit var notifications: LockNotifications
@@ -32,6 +34,7 @@ class LockService : Service() {
     override fun run() {
       val lock = store.load() ?: return finish()
       if (store.remainingMs() == 0L) return finish(lock.id, EndReason.COMPLETED)
+      store.followClock()
       if (!permissionsInTime()) return finish(lock.id, EndReason.INTERRUPTED)
       try {
         coverIfBlocked(lock)
@@ -54,6 +57,7 @@ class LockService : Service() {
   }
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+    lastStartId = startId
     store.reanchorAfterRestart()
     LockKeeper.mark(this, store.load()?.id)
     startAsForeground()
@@ -125,11 +129,13 @@ class LockService : Service() {
     notifications.hideWarning()
     cover.hide()
     stopForeground(STOP_FOREGROUND_REMOVE)
-    stopSelf()
+    // With the id, a lock that starts at this very moment isn't stopped along with this one.
+    stopSelf(lastStartId)
   }
 
+  // Always 24-hour, like the rest of the app.
   private fun endTimeText(): String =
-    DateFormat.getTimeFormat(this).format(Date(System.currentTimeMillis() + store.remainingMs()))
+    SimpleDateFormat("HH:mm", Locale.ROOT).format(Date(System.currentTimeMillis() + store.remainingMs()))
 
   private fun startAsForeground() {
     val notification = notifications.running(endTimeText())

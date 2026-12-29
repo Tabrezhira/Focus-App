@@ -30,7 +30,7 @@ If the app stops between any two steps, the next opening finishes the job. The s
 ## Pages
 | Page | Main parts |
 |---|---|
-| `/`, Allow access | 4 steps, Continue |
+| `/`, Allow access | 4 steps, Continue. Also `/allow-access` from Settings, with Done |
 | `/`, Focus dial | Minutes, unlock time, −15 −5 +5 +15, dial, Suitcase row, Start |
 | `/suitcase` | 4 spaces, app list with search, Done |
 | `/`, Lock screen | Countdown ring, packed apps, Phone, parachute sheet |

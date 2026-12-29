@@ -32,8 +32,9 @@ class InstalledApps(private val context: Context) {
   /** Packed apps, in the order they were packed. */
   fun suitcase(): List<String> {
     val saved = prefs.getString("apps", "").orEmpty().split('\n').filter { it.isNotEmpty() }
+    if (saved.isEmpty()) return saved
     // Asks about the packed apps only. Reading every app on the phone is slow, and this runs when a lock starts.
-    return SuitcaseRules.stillInstalled(saved) { packages.getLaunchIntentForPackage(it) != null }
+    return SuitcaseRules.usable(saved, OpenApps(context).alwaysOpen()) { packages.getLaunchIntentForPackage(it) != null }
   }
 
   /** Saves the packed apps. Returns why it can't, or null if it worked. */

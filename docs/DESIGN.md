@@ -11,7 +11,7 @@ Status: Draft 2 · 2026-12-29
 
 | Page | Route | Batch | Wireframe |
 |---|---|---|---|
-| Allow access | `/` | 1 | `customer-allow-access` |
+| Allow access | `/`, and `/allow-access` from Settings | 1 | `customer-allow-access` |
 | Focus dial | `/` | 1 | `customer-focus-dial` |
 | Suitcase | `/suitcase` | 1 | `customer-suitcase` |
 | Lock screen | `/` | 1 | `customer-lock-screen` |
@@ -35,7 +35,7 @@ There are no admin pages, web pages or `/dev` page. Progress is in `PROGRESS.md`
 
 ### Changes from the mockup, for readability
 - Text on orange is near-black, not white.
-- Muted text on the light theme is a little darker (`#6B6B66`).
+- Muted text on the light theme is a little darker (`#666661`).
 - The smallest text is 12, not 9 to 11.
 
 ## Rules

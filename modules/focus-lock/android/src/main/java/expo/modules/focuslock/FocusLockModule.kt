@@ -26,7 +26,12 @@ class FocusLockModule : Module() {
       if (!LockStore(context).create(id, minutes * 60_000L, InstalledApps(context).suitcase().toSet())) {
         throw CodedException("A lock is already running")
       }
-      LockService.start(context)
+      try {
+        LockService.start(context)
+      } catch (e: RuntimeException) {
+        LockStore(context).cancelStart(id)
+        throw CodedException("The lock could not start", e)
+      }
     }
 
     Function("getStatus") {
@@ -72,7 +77,7 @@ class FocusLockModule : Module() {
 
     // The daily version has no way to cancel, so this is refused there.
     Function("endTestLock") {
-      if (!context.packageName.endsWith(".test")) throw CodedException("Only the test version can end a lock")
+      if (!LockRules.canCancel(context.packageName)) throw CodedException("Only the test version can end a lock")
       val store = LockStore(context)
       store.load()?.let { store.end(it.id, EndReason.INTERRUPTED) }
     }

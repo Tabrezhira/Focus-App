@@ -19,9 +19,9 @@ Batch 0 done, approved by the owner on 2026-12-29.
 - [x] 13. Settings (30, 31) · commit 89ba150
 - [x] 14. Remove the Batch 0 test screen · commit 047ec82
 - [x] 15. Large text, 360 dp width, dark theme and screen reader check · commit 10c6116
-- [x] 16. Full phone checklist in a release build, and an update over the previous version (all P rules, 32, 33)
-- [ ] 17. Separate review, fixes and docs   ← next
-- [ ] 18. Install the test version, owner tries it and approves
+- [x] 16. Full phone checklist in a release build, and an update over the previous version (all P rules, 32, 33) · commit b43bd1f
+- [x] 17. Separate review, fixes and docs
+- [ ] 18. Install the test version, owner tries it and approves   ← next
 
 Notes: the restart test passed on 2026-12-29: about 12 s without blocking after the PIN, down from 53 s.
 The daily version is built but not installed. It needs the owner's approval of Batch 1 first.

@@ -1,3 +1,4 @@
+// Which page the app opens on.
 import { describe, expect, it } from 'vitest';
 
 import { allOn, homePage } from '@/lib/rules/setup';

@@ -77,7 +77,7 @@ If a pack isn't installed, use the official docs and follow the same steps.
 ## Commands
 `pnpm dev` · `pnpm test` · `pnpm lint` · `pnpm typecheck` · `pnpm build`
 
-These work after Batch 0.
+`pnpm build` makes the test version, `pnpm build:daily` the daily one. Never install either while a lock is running on the phone.
 
 ## Folders
 ```

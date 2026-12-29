@@ -155,15 +155,6 @@ export function createSessions({ db, lock, now, newId }: Needs) {
     return row ? toSession(row) : null;
   }
 
-  /** The session that ended last, or null. Shows the result when the app opens after a lock. */
-  function latest(): Session | null {
-    sync();
-    const row = db.all<SessionRow>(
-      "SELECT * FROM focus_sessions WHERE status <> 'active' ORDER BY ended_at DESC LIMIT 1",
-    )[0];
-    return row ? toSession(row) : null;
-  }
-
   /** Starts a lock from the dial. Returns the running session if there already is one. */
   function start(minutes: number, packedApps: number): Session {
     const running = active();
@@ -218,5 +209,5 @@ export function createSessions({ db, lock, now, newId }: Needs) {
     return { held: held(), nextRefill: localDay(nextRefillDay(now())) };
   }
 
-  return { sync, active, get, latest, takeEnded, start, useParachute, parachutes };
+  return { sync, active, get, takeEnded, start, useParachute, parachutes };
 }

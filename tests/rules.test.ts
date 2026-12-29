@@ -1,3 +1,4 @@
+// The dial, parachute and session rules.
 import { describe, expect, it } from 'vitest';
 
 import { minutesAt, setMinutes, stepOf, STEPS, unlockTime } from '@/lib/rules/dial';

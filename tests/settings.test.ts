@@ -1,3 +1,4 @@
+// Settings stay after the app is closed.
 import { expect, it } from 'vitest';
 
 import { createSettings } from '@/lib/api/settings-store';

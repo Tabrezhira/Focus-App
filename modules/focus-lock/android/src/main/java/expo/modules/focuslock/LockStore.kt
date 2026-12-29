@@ -81,6 +81,21 @@ class LockStore(private val context: Context) {
     }
   }
 
+  /** Saves the new end time if the phone's clock was changed. */
+  fun followClock() {
+    synchronized(LockStore::class.java) {
+      val lock = load() ?: return
+      LockRules.followClock(lock, SystemClock.elapsedRealtime(), System.currentTimeMillis(), bootCount())?.let(::save)
+    }
+  }
+
+  /** Forgets lock [id] without an ending, because it could not start. */
+  fun cancelStart(id: String) {
+    synchronized(LockStore::class.java) {
+      if (load()?.id == id) prefs.edit().remove("id").commit()
+    }
+  }
+
   /** Time focused at the last check. Used after a force stop, when the real end is not known exactly. */
   var lastFocusedMs: Long
     get() = prefs.getLong("focusedMs", 0)

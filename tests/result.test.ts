@@ -1,7 +1,8 @@
+// The Lock screen and result: hold, parachute button, texts and lights.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createHold, HOLD_MS } from '@/lib/rules/hold';
-import { shortDate } from '@/lib/rules/parachutes';
+import { parachuteButton, shortDate } from '@/lib/rules/parachutes';
 import { litDots } from '@/lib/rules/ring';
 import { resultText } from '@/lib/rules/sessions';
 
@@ -83,4 +84,17 @@ it('puts the lights out one by one, the last at the very end', () => {
   expect(litDots(1_800_000, 3_600_000)).toBe(18);
   expect(litDots(1, 3_600_000)).toBe(1);
   expect(litDots(0, 3_600_000)).toBe(0);
+});
+
+it('switches the parachute button off when none is left, and shows the next refill', () => {
+  expect(parachuteButton({ held: 1, nextRefill: '2027-02-01' })).toEqual({
+    isOff: false,
+    label: 'Use parachute (1 left)',
+    note: 'There is no cancel button.',
+  });
+  expect(parachuteButton({ held: 0, nextRefill: '2027-02-01' })).toEqual({
+    isOff: true,
+    label: 'No parachute left',
+    note: 'Next refill: 1 February',
+  });
 });

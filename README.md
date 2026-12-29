@@ -8,4 +8,4 @@ An Android app, for personal use, that locks distracting apps for a set time.
 - Design: `design/`
 - Rules for AI agents: `AGENTS.md`
 
-The code is added in Batch 0.
+Start with `pnpm install`, then `pnpm test`. `pnpm build` makes the test version. It needs Android's build tools and Java 17.

@@ -1,3 +1,4 @@
+// What the lock module reports, and the countdown text.
 import { expect, it } from 'vitest';
 
 import { formatRemaining, parseEndings, parseLockStatus } from '@/lib/api/lock-status';

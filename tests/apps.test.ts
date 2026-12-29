@@ -1,3 +1,4 @@
+// The list of apps and the Suitcase.
 import { expect, it } from 'vitest';
 
 import { packedApps, parseApps, searchApps } from '@/lib/api/app-list';

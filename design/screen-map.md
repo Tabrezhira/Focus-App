@@ -12,7 +12,7 @@ Status at the end of each line is `planned`, `building` or `done`.
 
 Android app for the owner, used without an account. The bottom bar has Focus, Tower and Routines. Settings opens from the top bar.
 
-- Allow access (/): shows a checklist of the permissions blocking needs, each with a tick when it is on · user can open the phone setting for each step · goes to Suitcase · Batch 1 · building
+- Allow access (/, and /allow-access from Settings): shows a checklist of the permissions blocking needs, each with a tick when it is on · user can open the phone setting for each step · goes to Suitcase · Batch 1 · building
 - Focus dial (/): shows the chosen minutes, unlock time, dial and packed apps · user can turn the dial, use the step buttons and start the lock · goes to Suitcase, Lock screen or Settings · Batch 1 · building
 - Suitcase (/suitcase): shows the packed apps and a 0 to 4 counter · user can add or remove apps from a list of installed apps · goes to Focus dial · Batch 1 · building
 - Lock screen (/): shows the countdown, unlock time and parachutes left · user can open a packed app or Phone, or hold 1.5 s to use a parachute · goes to Session complete · Batch 1 · building

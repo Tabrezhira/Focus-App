@@ -37,3 +37,14 @@ export function shortDate(day: string): string {
   const [, month, date] = day.split('-').map(Number);
   return `${date} ${MONTHS[(month ?? 1) - 1]}`;
 }
+
+/** The parachute button on the Lock screen, and the line below it. */
+export function parachuteButton({ held, nextRefill }: { held: number; nextRefill: string }): {
+  isOff: boolean;
+  label: string;
+  note: string;
+} {
+  return held < 1
+    ? { isOff: true, label: 'No parachute left', note: `Next refill: ${shortDate(nextRefill)}` }
+    : { isOff: false, label: `Use parachute (${held} left)`, note: 'There is no cancel button.' };
+}

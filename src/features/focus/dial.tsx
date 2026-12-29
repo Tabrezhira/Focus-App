@@ -22,6 +22,8 @@ export function Dial({ minutes, onTurn }: DialProps) {
   const colors = useThemeColors();
   const strip = useRef<ScrollViewInstance>(null);
   const [width, setWidth] = useState(0);
+  // Only the first position. If this followed the length, the strip would jump under the finger.
+  const [start] = useState(() => ({ x: stepOf(minutes) * TICK_SPACE, y: 0 }));
   // The length the strip shows. If minutes differs, a button changed it and the strip must follow.
   const shown = useRef(minutes);
   // While a button moves the strip, the ticks passing by don't count.
@@ -62,7 +64,7 @@ export function Dial({ minutes, onTurn }: DialProps) {
       {width > 0 ? (
         <ScrollView
           contentContainerStyle={{ paddingHorizontal: (width - TICK_SPACE) / 2 - 1 }}
-          contentOffset={{ x: stepOf(minutes) * TICK_SPACE, y: 0 }}
+          contentOffset={start}
           horizontal
           // The dial around it speaks for the whole strip.
           importantForAccessibility="no-hide-descendants"

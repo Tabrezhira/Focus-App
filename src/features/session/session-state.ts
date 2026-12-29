@@ -17,9 +17,10 @@ const listeners = new Set<() => void>();
 function read(before?: SessionState): SessionState {
   const sessions = getSessions();
   const active = sessions.active();
+  // Not taken here if a lock is running: it may end at this very moment, and its result would be lost.
+  if (active) return { active, ended: null };
   // A result stays until Done is tapped, or until a new lock starts.
-  const ended = sessions.takeEnded() ?? before?.ended ?? null;
-  return { active, ended: active ? null : ended };
+  return { active, ended: sessions.takeEnded() ?? before?.ended ?? null };
 }
 
 const current = (): SessionState => (state ??= read());

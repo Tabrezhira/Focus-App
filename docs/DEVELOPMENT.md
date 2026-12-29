@@ -29,12 +29,24 @@ Batch 0 tests blocking first because it is the biggest risk. If it isn't reliabl
 - **After a restart, apps can be used for about 12 seconds** after the PIN is entered. It was 53 seconds. The lock now starts before the PIN, but the phone is so busy just after unlocking that one check took 9.5 seconds.
 - Now and then a check comes up to 2 seconds late while the phone is busy, so a blocked app can show for about 2 seconds.
 - Android 10 can't tell the app about a force stop. There, the lock continues when the app is opened. The owner's phone has Android 17.
+- In split screen next to Focus App, a blocked app that opens a second copy of its own page may be uncovered. Full screen is not affected. Not seen on the phone.
+- If the default phone app is changed during a lock, the new one is blocked until the lock ends. Emergency calls and the old one still open.
 
 **Fixed on 2026-12-29**
+- Found by the separate review of Batch 1:
+  - An app that was open before a restart could count as "on screen" for the whole lock, so that even the home screen was covered.
+  - The same could happen if an app was closed just before the screen was off for more than 10 seconds.
+  - Changing the clock and then restarting could end the lock early or make it longer.
+  - A lock that failed to start could come back later without a session.
+  - A packed app that became the default keyboard or phone app made the Suitcase impossible to change.
+  - Phone counted as open for a moment after it was closed, which could uncover the app next to it.
+  - A result could be skipped if the timer ended at the very moment the app opened.
 - Split screen got around the lock, because it only followed the last app touched. It now follows every app on screen.
 - Settings search was blocked. It is a separate app on this phone.
 
-**To check in Batch 1**
+**Not checked yet**
+- Apps in Secure Folder or Dual Messenger may not be covered, because Android treats them as another user's.
+- The Stop button in Android's list of active apps may end the lock.
 - A small floating video (picture in picture) from a blocked app may stay visible during a lock.
 
 ## Technical decisions
@@ -77,6 +89,9 @@ Batch 0 tests blocking first because it is the biggest risk. If it isn't reliabl
 | 2026-12-29 | Dial, Lock screen, result and Allow access share the start page `/` instead of having their own routes | A jump between pages can get lost while others are closing. This way the Lock screen always shows during a lock |
 | 2026-12-29 | The Lock screen also stays when a permission is turned off during a lock | A notification already leads to the setting. Before, Allow access would have hidden the countdown |
 | 2026-12-29 | The parachute is used when the finger lifts after a full 1.5 s, not at 1.5 s | A button that disappears under a finger made the app miss the next tap |
+| 2026-12-29 | If the clock changes during a lock, the saved end time moves with it | A restart uses the saved end time |
+| 2026-12-29 | All times are shown as 24-hour, also on the blocked app page | The app used two styles for the same lock |
+| 2026-12-29 | Muted text on the light theme is `#666661` | `#6B6B66` was too faint on the dial's grey |
 
 ## Batch 1 phone test, tasks 1 to 5
 Run over USB on 2026-12-29 with the test version.
@@ -172,4 +187,4 @@ Install the test version, turn on the 4 permissions, then:
 Checks 6 and 7 were run over USB on 2026-12-29, with the owner entering the PIN. Check 8 was done by the owner before the split screen fix.
 
 ## Open questions
-None.
+1. **Rule 21, "permission off for 1 minute":** the lock watches Usage access and Display over other apps, because blocking can't work without them. Turning off Notifications or Unrestricted battery during a lock gives no warning and doesn't end it. Is that what the owner wants? Recommended: yes, and the rule then names those two.
