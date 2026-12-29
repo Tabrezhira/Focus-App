@@ -18,7 +18,7 @@ Batch 0 showed that the app can block other apps on this phone. Batch 1 turns th
 1. **A notification when the lock ends**, so you know the phone is open again.
 2. **Floors are saved from Batch 1**, although the Tower only appears in Batch 2. Your first days will already be there.
 3. **Split screen:** if either app is blocked, the screen is covered.
-4. **A permission turned off during a lock** gives you 1 minute to turn it back on. After that the session ends as Interrupted. Its time counts, but it earns no floor.
+4. **Usage access or Display over other apps turned off during a lock** gives you 1 minute to turn it back on. After that the session ends as Interrupted. Its time counts, but it earns no floor.
 
 ## Not in this batch
 Tower page, streaks, charts, routines, templates.

@@ -1,6 +1,7 @@
-# Batch 1: rules
+# Lock and Settings: how it works now
 
-Every rule gets at least one test. **P** means it is also checked on the phone.
+From Batch 1, approved by the owner on 2026-12-29. **P** means the rule is also checked on the phone.
+The numbers are kept from the change folder, because tests and commits refer to them.
 
 ## Allow access
 1. **The dial opens only when all 4 permissions are on.** Example: Notifications is off → the app opens on Allow access, and Continue is switched off. P
@@ -31,7 +32,7 @@ Every rule gets at least one test. **P** means it is also checked on the phone.
 ## Ending
 19. **Timer ends → Completed.** All planned time counts, and today's floor is saved. A notification says the phone is open. P
 20. **Parachute → ended early.** Time so far counts, no floor. Example: 45 min lock, parachute after 20 → "Ended early after 20 min".
-21. **Permission off for 1 minute, or a force stop → Interrupted.** Time so far counts, no floor. Turned back on within the minute → the lock continues. P
+21. **Usage access or Display over other apps off for 1 minute, or a force stop → Interrupted.** Time so far counts, no floor. Turned back on within the minute → the lock continues. Turning off Notifications or Unrestricted battery changes nothing, because blocking still works. P
 22. **One floor a day.** Example: 3 finished sessions today → 1 floor.
 23. **A session counts for the day it started.** Example: 23:30 to 00:30 → the first day.
 24. **An ending is never lost or saved twice.** Example: the app is closed when the timer ends → it is saved once, at the next opening.
@@ -50,3 +51,8 @@ Every rule gets at least one test. **P** means it is also checked on the phone.
 ## Data
 32. **Updating the app keeps all data.** Table changes run in numbered steps, all or nothing.
 33. **The daily version has no internet permission.**
+
+## What can still get around the lock
+- Turning off a permission, force stopping or uninstalling the app in phone Settings.
+- Moving the phone's date to a new month to get a parachute early.
+- The gaps listed under known issues in `docs/DEVELOPMENT.md`.

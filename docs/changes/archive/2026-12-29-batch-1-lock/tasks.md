@@ -20,4 +20,4 @@ Each task starts with its failing test. Numbers are the rules in `specs.md`.
 - [x] 15. Large text, 360 dp width, dark theme and screen reader check
 - [x] 16. Full phone checklist in a release build, and an update over the previous version (all P rules, 32, 33)
 - [x] 17. Separate review, fixes and docs
-- [ ] 18. Install the test version, owner tries it and approves
+- [x] 18. Install the test version, owner tries it and approves

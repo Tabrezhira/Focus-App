@@ -7,7 +7,7 @@ Status: Draft 2 · 2026-12-29
 | Batch | What | Status | Change folder | Change folder approved | Owner approved |
 |---|---|---|---|---|---|
 | 0 | Setup, tests, first install, and a blocking test on the owner's phone | Done | None needed | n/a | Yes, 2026-12-29 |
-| 1 | Lock and Settings | Building | `docs/changes/batch-1-lock/` | Yes, 2026-12-29 | No |
+| 1 | Lock and Settings | Done | `docs/changes/archive/2026-12-29-batch-1-lock/` | Yes, 2026-12-29 | Yes, 2026-12-29 |
 | 2 | Tower | Not started | `docs/changes/batch-2-tower/` | No | No |
 | 3 | Routines | Not started | `docs/changes/batch-3-routines/` | No | No |
 
@@ -21,8 +21,7 @@ Batch 0 tests blocking first because it is the biggest risk. If it isn't reliabl
 - The owner has tried the test version and approved it.
 
 ## Features
-- **Completed:** none yet.
-- **Built, waiting for the owner's approval:** Lock, Settings.
+- **Completed:** Lock, Settings. Rules are in `docs/specs/lock.md`.
 - **Pending:** Tower, Routines.
 
 ## Known issues
@@ -45,6 +44,7 @@ Batch 0 tests blocking first because it is the biggest risk. If it isn't reliabl
 - Settings search was blocked. It is a separate app on this phone.
 
 **Not checked yet**
+- A restart during a lock on the final Batch 1 version, with a blocked app open. It passed on an earlier build, and the review fix for it has unit tests only.
 - Apps in Secure Folder or Dual Messenger may not be covered, because Android treats them as another user's.
 - The Stop button in Android's list of active apps may end the lock.
 - A small floating video (picture in picture) from a blocked app may stay visible during a lock.
@@ -92,6 +92,7 @@ Batch 0 tests blocking first because it is the biggest risk. If it isn't reliabl
 | 2026-12-29 | If the clock changes during a lock, the saved end time moves with it | A restart uses the saved end time |
 | 2026-12-29 | All times are shown as 24-hour, also on the blocked app page | The app used two styles for the same lock |
 | 2026-12-29 | Muted text on the light theme is `#666661` | `#6B6B66` was too faint on the dial's grey |
+| 2026-12-29 | Only Usage access and Display over other apps can end a lock when turned off | Owner. Blocking works without the other two |
 
 ## Batch 1 phone test, tasks 1 to 5
 Run over USB on 2026-12-29 with the test version.
@@ -187,4 +188,4 @@ Install the test version, turn on the 4 permissions, then:
 Checks 6 and 7 were run over USB on 2026-12-29, with the owner entering the PIN. Check 8 was done by the owner before the split screen fix.
 
 ## Open questions
-1. **Rule 21, "permission off for 1 minute":** the lock watches Usage access and Display over other apps, because blocking can't work without them. Turning off Notifications or Unrestricted battery during a lock gives no warning and doesn't end it. Is that what the owner wants? Recommended: yes, and the rule then names those two.
+None.
