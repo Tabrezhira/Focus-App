@@ -20,7 +20,7 @@ There is no cancel button.
 
 ## Why
 
-Many app blockers have a "just 5 more minutes" button. Focus App doesn't. Once a lock starts, you can use up to 4 apps you chose before, plus Phone and phone Settings. Everything else is covered until the timer ends.
+Many app blockers have a "just 5 more minutes" button. Focus App doesn't. Once a lock starts, you can use up to 4 apps you chose before, plus Phone, Clock and phone Settings. Everything else is covered until the timer ends.
 
 It's a personal project, made for one Android phone. It has no account, no server, no ads and no internet access.
 
@@ -38,11 +38,11 @@ It's a personal project, made for one Android phone. It has no account, no serve
   <tr>
     <td align="center" valign="top" width="33%"><b>4. Session complete</b><br><br><img src="docs/images/complete.png" width="230" alt="Session complete, 5 minutes, streak 1 day"><br>Finish to earn the day's floor</td>
     <td align="center" valign="top" width="33%"><b>5. Your Tower grows</b><br><br><img src="docs/images/tower.png" width="230" alt="The Tower with one floor, totals and a 7-day chart"><br>One floor for each day with a finished session</td>
-    <td align="center" valign="top" width="33%"><b>6. Routines <i>(in testing)</i></b><br><br><img src="docs/images/routines.png" width="230" alt="A routine called Deep Work Morning, 09:00 to 11:00, Monday to Friday"><br>The phone locks by itself on a schedule</td>
+    <td align="center" valign="top" width="33%"><b>6. Routines</b><br><br><img src="docs/images/routines.png" width="230" alt="A routine called Deep Work Morning, 09:00 to 11:00, Monday to Friday"><br>The phone locks by itself on a schedule</td>
   </tr>
 </table>
 
-<sub>The pictures come from the test version. Its "End test lock" button is not in the normal version, and version 0.2.0 doesn't have the Routines tab yet.</sub>
+<sub>The pictures come from the test version. Its "End test lock" button is not in the normal version.</sub>
 
 ## What's inside
 
@@ -53,7 +53,7 @@ Tap a part to open it.
 <br>
 
 - Pack up to 4 apps before you start. You can't change them during a lock.
-- Phone, emergency calls, the home screen, the keyboard and phone Settings always work, and don't use a space.
+- Phone, Clock, emergency calls, the home screen, the keyboard and phone Settings always work, and don't use a space.
 - An empty Suitcase is fine too.
 
 </details>
@@ -95,7 +95,7 @@ Tap a part to open it.
 </details>
 
 <details>
-<summary><b>📅 Routines:</b> locks that start by themselves (in testing)</summary>
+<summary><b>📅 Routines:</b> locks that start by themselves</summary>
 <br>
 
 <img src="docs/images/new-routine.png" width="230" align="right" alt="A new routine with templates, name, days and times">
@@ -105,7 +105,7 @@ Tap a part to open it.
 - Routines can run overnight, for example 22:30 to 07:00.
 - You can switch one off at any time, except during a lock.
 
-Routines are built and being tested. They are not in the download yet.
+Not every situation was tried on a phone yet. The list is in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 <br clear="right">
 </details>
@@ -145,7 +145,7 @@ While a lock runs, the app checks twice a second which app is open. If it isn't 
 | Usage access | To see which app is open |
 | Display over other apps | To cover a blocked app |
 | Notifications | To show that a lock is running or has ended |
-| Unrestricted battery | So Android doesn't stop the lock |
+| Unrestricted battery | So Android doesn't stop the lock, and routines start on time |
 
 ### Your data
 
@@ -155,7 +155,7 @@ Everything stays on your phone. The normal version doesn't have Android's intern
 
 You need a 64-bit ARM phone with Android 10 or newer.
 
-1. Open [Releases](https://github.com/Tabrezhira/Focus-App/releases) on your phone and download `focus-app-0.2.0.apk`.
+1. Open [Releases](https://github.com/Tabrezhira/Focus-App/releases) on your phone and download `focus-app-0.3.0.apk`.
 2. Open the file. Android warns you because it isn't from the Play Store, and asks if you want to allow it.
 3. Open Focus App and turn on the 4 permissions it shows you.
 4. Pack your apps, and try a **5-minute lock first**.
@@ -190,7 +190,7 @@ Yes, by someone who really wants to. In phone Settings you can turn off a permis
 
 - A blocked app can show for a second or two before it's covered.
 - Right after a restart, apps can be used for about 12 seconds after you enter your PIN.
-- In 0.2.0 the Clock app is covered during a lock. An alarm that rings can still be stopped.
+- A few parts of Routines have only been checked by automatic tests, for example a full night.
 
 The full list is in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
@@ -208,7 +208,7 @@ No, and none is planned.
 
 - [x] **Lock:** dial, Suitcase, parachutes and Settings
 - [x] **Tower:** floors, streak and the 7-day chart
-- [ ] **Routines:** built, now being tested
+- [x] **Routines:** locks that start by themselves
 
 ## For developers
 
