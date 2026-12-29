@@ -3,10 +3,18 @@ import type { ExpoConfig } from 'expo/config';
 
 const isDaily = process.env.APP_VARIANT === 'daily';
 
+const fontFamily = (name: string, folder: string, weights: Record<number, string>) => ({
+  fontFamily: name,
+  fontDefinitions: Object.entries(weights).map(([weight, style]) => ({
+    path: `./node_modules/@expo-google-fonts/${folder}/${weight}${style}/${name.replace(' ', '')}_${weight}${style}.ttf`,
+    weight: Number(weight),
+  })),
+});
+
 const config: ExpoConfig = {
   name: isDaily ? 'Focus App' : 'Focus App Test',
   slug: 'focus-app',
-  version: '0.1.0',
+  version: '0.2.0',
   orientation: 'portrait',
   icon: './assets/images/icon.png',
   scheme: isDaily ? 'focusapp' : 'focusapp-test',
@@ -15,9 +23,11 @@ const config: ExpoConfig = {
   android: {
     // Separate IDs let both versions sit side by side with separate data.
     package: isDaily ? 'app.focus.personal' : 'app.focus.personal.test',
-    versionCode: 1,
+    versionCode: 2,
     // Keeps focus history out of Google's cloud backup.
     allowBackup: false,
+    // The dial's light vibration.
+    permissions: ['android.permission.VIBRATE'],
     // Expo adds storage access by default. The test version keeps internet for the dev server.
     blockedPermissions: [
       'android.permission.READ_EXTERNAL_STORAGE',
@@ -32,8 +42,31 @@ const config: ExpoConfig = {
   },
   plugins: [
     'expo-router',
+    // Lets the page show behind the phone's buttons, so they match the theme.
+    ['expo-navigation-bar', { enforceContrast: false }],
     // Android 10 is the oldest version the lock module supports.
     ['expo-build-properties', { android: { minSdkVersion: 29 } }],
+    // The dial's clicks. Never the microphone or sound in the background.
+    [
+      'expo-audio',
+      { microphonePermission: false, recordAudioAndroid: false, enableBackgroundPlayback: false },
+    ],
+    // Built into the app, so text never waits for a font and nothing is downloaded.
+    [
+      'expo-font',
+      {
+        android: {
+          fonts: [
+            fontFamily('Space Grotesk', 'space-grotesk', {
+              400: 'Regular',
+              600: 'SemiBold',
+              700: 'Bold',
+            }),
+            fontFamily('JetBrains Mono', 'jetbrains-mono', { 700: 'Bold' }),
+          ],
+        },
+      },
+    ],
     [
       'expo-splash-screen',
       {

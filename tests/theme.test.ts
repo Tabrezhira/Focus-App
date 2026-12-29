@@ -1,3 +1,4 @@
+// Text is readable in both themes.
 import { describe, expect, it } from 'vitest';
 
 import { colors, textSizes } from '@/theme/tokens';
@@ -22,6 +23,7 @@ describe.each(['light', 'dark'] as const)('%s theme', (name) => {
     ['text on card', c.text, c.card],
     ['muted text on background', c.textMuted, c.background],
     ['muted text on card', c.textMuted, c.card],
+    ['muted text on quiet card', c.textMuted, c.cardAlt],
     ['text on accent', c.onAccent, c.accent],
   ])('%s is readable (4.5 to 1)', (_label, front, back) => {
     expect(contrast(front, back)).toBeGreaterThanOrEqual(4.5);

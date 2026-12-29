@@ -7,7 +7,15 @@ import android.content.Intent
 
 class RestartReceiver : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent) {
-    val expected = intent.action == Intent.ACTION_BOOT_COMPLETED || intent.action == Intent.ACTION_MY_PACKAGE_REPLACED
-    if (expected && LockStore(context).load() != null) LockService.start(context)
+    if (intent.action in EXPECTED) LockKeeper.resume(context)
+  }
+
+  private companion object {
+    // The first one arrives before the first unlock, the second up to a minute after it.
+    val EXPECTED = setOf(
+      Intent.ACTION_LOCKED_BOOT_COMPLETED,
+      Intent.ACTION_BOOT_COMPLETED,
+      Intent.ACTION_MY_PACKAGE_REPLACED,
+    )
   }
 }

@@ -1,20 +1,12 @@
 # Progress
-Current: Batch 0, setup
-Started: 2026-12-29 · Last update: 2026-12-29
+No task in progress. Next: Batch 3, Routines. Write its change folder and wait for the owner's approval.
+Last update: 2026-12-29
 
-- [x] Git, Expo app, folders (commit d8cb341)
-- [x] Theme tokens from `ui-theme/` (commit d8cb341)
-- [x] Vitest, TypeScript strict, ESLint, Prettier, Husky, Gitleaks (commit d8cb341)
-- [x] Test version and daily version with separate app IDs (both build)
-- [x] Kotlin lock module: small blocking test (19 Kotlin tests pass)
-- [x] Test version installed on the owner's Galaxy A17, Android 17
-- [x] Phone checks 1 to 5: cover, Close, Phone and Settings, end on time, app closed (all pass)
-- [x] Phone checks 8 to 10: clock, battery saver, split screen (gap found and fixed)
-- [x] Phone checks 6 and 7: screen off, restart (both pass)
-- [ ] Owner approves Batch 0   ← next
-- [x] Signing key in `../signing/`, daily version built and signed, no internet permission, not installed
-- [x] Batch 1 change folder written: `docs/changes/batch-1-lock/`. Approved by the owner on 2026-12-29
+- Batch 0 done, approved by the owner on 2026-12-29.
+- Batch 1 done, approved by the owner on 2026-12-29. Change folder: docs/changes/archive/2026-12-29-batch-1-lock/
+- Batch 2 done, approved by the owner on 2026-12-29, with rule 55 and the change to rule 48 from the review. Change folder: docs/changes/archive/2026-12-29-batch-2-tower/
 
-Next after that: Batch 1, task 1 in `docs/changes/batch-1-lock/tasks.md`.
-
-Notes: owner approved the plan and the tool installs on 2026-12-29. No emulator is needed, the phone is connected.
+Notes:
+- The daily version 0.2.0 is built (dist/focus-app.apk) and published on GitHub, but not installed. Ask the owner first. Never install 0.1.0: it has the double tap problem.
+- A restart during a lock with a blocked app open passed on the final version, 2026-12-29.
+- Batch 2 is on the branch feat/batch-2-tower, pushed on 2026-12-29. main still has only Batch 0. Push and publish only when the owner asks.

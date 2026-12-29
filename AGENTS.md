@@ -77,7 +77,7 @@ If a pack isn't installed, use the official docs and follow the same steps.
 ## Commands
 `pnpm dev` · `pnpm test` · `pnpm lint` · `pnpm typecheck` · `pnpm build`
 
-These work after Batch 0.
+`pnpm build` makes the test version, `pnpm build:daily` the daily one. Never install either while a lock is running on the phone.
 
 ## Folders
 ```
@@ -86,9 +86,11 @@ design/        flow, schema, screen map, wireframes
 ui-ref/        the owner's mockup
 ui-theme/      colors, fonts, logo, icon
 src/app/       screens (Expo Router)
+src/components/ shared parts: text, button, card, switch, sheet, page
 src/features/<feature>/
 src/lib/api/   the only way to reach data and the lock
 src/lib/db/    SQLite tables and migrations
+src/lib/rules/ the rules for the dial, Suitcase, parachutes and sessions
 modules/       the Kotlin lock module
 tests/
 ```

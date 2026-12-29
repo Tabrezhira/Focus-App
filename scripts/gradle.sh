@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs Android's build tool for the test version, with Java 17 and only the chip type modern phones use.
+# Runs Android's build tool with Java 17 and only the chip type modern phones use.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export APP_VARIANT="${APP_VARIANT:-test}"

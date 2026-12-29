@@ -1,0 +1,71 @@
+// The running session, and the ended one whose result is on the screen. Shared by all pages.
+import { useEffect, useSyncExternalStore } from 'react';
+
+import { getLockStatus } from '@/lib/api/lock';
+import type { EndedSession, Session } from '@/lib/api/session-store';
+import { getSessions } from '@/lib/api/sessions';
+import { useWhenOpened } from '@/lib/use-when-opened';
+
+interface SessionState {
+  active: Session | null;
+  ended: EndedSession | null;
+}
+
+let state: SessionState | undefined;
+const listeners = new Set<() => void>();
+
+function read(before?: SessionState): SessionState {
+  const sessions = getSessions();
+  const active = sessions.active();
+  // Not taken here if a lock is running: it may end at this very moment, and its result would be lost.
+  if (active) return { active, ended: null };
+  // A result stays until Done is tapped, or until a new lock starts.
+  return { active, ended: sessions.takeEnded() ?? before?.ended ?? null };
+}
+
+const current = (): SessionState => (state ??= read());
+
+function change(next: SessionState): void {
+  state = next;
+  listeners.forEach((onChange) => onChange());
+}
+
+function listen(onChange: () => void) {
+  listeners.add(onChange);
+  return () => listeners.delete(onChange);
+}
+
+/** The running session and the result to show. */
+export function useSessionState(): SessionState {
+  return useSyncExternalStore(listen, current);
+}
+
+/** Notices when the lock module ends the lock. Used once, in the root layout. */
+export function useWatchLock(): void {
+  const activeId = useSessionState().active?.id;
+  useWhenOpened(() => change(read(state)));
+  useEffect(() => {
+    if (!activeId) return;
+    const timer = setInterval(() => {
+      if (getLockStatus().id !== activeId) change(read(state));
+    }, 500);
+    return () => clearInterval(timer);
+  }, [activeId]);
+}
+
+/** Starts a lock. Throws if the phone refuses. */
+export function startSession(minutes: number, packedApps: number): void {
+  getSessions().start(minutes, packedApps);
+  change(read(state));
+}
+
+/** Ends the lock with a parachute. Throws if none is left. */
+export function endWithParachute(): void {
+  getSessions().useParachute();
+  change(read(state));
+}
+
+/** Closes the result. */
+export function closeResult(): void {
+  change({ ...current(), ended: null });
+}

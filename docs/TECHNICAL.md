@@ -90,7 +90,7 @@ The lock module keeps the Suitcase app list. Table changes use numbered migratio
 | `startSession`, `getActiveSession`, `finishSession` | The lock | 1 |
 | `useParachute`, `getParachuteBalance` | Early exit and refills | 1 |
 | `getSettings`, `updateSettings` | Theme and sound | 1 |
-| `getTower`, `getWeeklyMinutes`, `getStreak` | Progress | 2 |
+| `getTower().read()`, `getTower().after(id)` | The Tower page, and the floor on the result | 2 |
 | `listRoutines`, `saveRoutine`, `deleteRoutine`, `setRoutineActive` | Schedules | 3 |
 
 ## Rules that must always hold

@@ -6,9 +6,9 @@ Status: Draft 2 · 2026-12-29
 
 | Batch | What | Status | Change folder | Change folder approved | Owner approved |
 |---|---|---|---|---|---|
-| 0 | Setup, tests, first install, and a blocking test on the owner's phone | Done, waiting for the owner's approval | None needed | n/a | No |
-| 1 | Lock and Settings | Ready to build | `docs/changes/batch-1-lock/` | Yes, 2026-12-29 | No |
-| 2 | Tower | Not started | `docs/changes/batch-2-tower/` | No | No |
+| 0 | Setup, tests, first install, and a blocking test on the owner's phone | Done | None needed | n/a | Yes, 2026-12-29 |
+| 1 | Lock and Settings | Done | `docs/changes/archive/2026-12-29-batch-1-lock/` | Yes, 2026-12-29 | Yes, 2026-12-29 |
+| 2 | Tower | Done | `docs/changes/archive/2026-12-29-batch-2-tower/` | Yes, 2026-12-29 | Yes, 2026-12-29 |
 | 3 | Routines | Not started | `docs/changes/batch-3-routines/` | No | No |
 
 Batch 0 tests blocking first because it is the biggest risk. If it isn't reliable on the owner's phone, stop and show the owner the options before Batch 1.
@@ -21,17 +21,41 @@ Batch 0 tests blocking first because it is the biggest risk. If it isn't reliabl
 - The owner has tried the test version and approved it.
 
 ## Features
-- **Completed:** none yet.
-- **Pending:** Lock, Settings, Tower, Routines.
+- **Completed:** Lock, Settings and Tower. Rules are in `docs/specs/lock.md` and `docs/specs/tower.md`.
+- **Pending:** Routines.
 
 ## Known issues
-- **After a restart, apps can be used for about 53 seconds** before blocking comes back. Android tells apps late that the phone has started. Try to shorten this in Batch 1, task 3.
+- **After a restart, apps can be used for about 12 seconds** after the PIN is entered. It was 53 seconds. The lock now starts before the PIN, but the phone is so busy just after unlocking that one check took 9.5 seconds.
+- Now and then a check comes up to 2 seconds late while the phone is busy, so a blocked app can show for about 2 seconds.
+- Android 10 can't tell the app about a force stop. There, the lock continues when the app is opened. The owner's phone has Android 17.
+- In split screen next to Focus App, a blocked app that opens a second copy of its own page may be uncovered. Full screen is not affected. Not seen on the phone.
+- **Never install the daily version 0.1.0.** It has the double tap problem below. It was replaced by 0.2.0 on 2026-12-29 and its file was taken off GitHub.
+- The daily version 0.2.0 was built from the same code as the checked test version, but this exact file has not been installed yet.
+- If the phone's date was ahead when a session finished, that floor stays on top of the Tower until the date is reached. New floors appear below it.
+- If the app is first opened two or more days after a session ended, its result can show a new floor together with "Streak: 0 days".
+- If the default phone app is changed during a lock, the new one is blocked until the lock ends. Emergency calls and the old one still open.
 
 **Fixed on 2026-12-29**
+- Found by the separate review of Batch 2:
+  - A quick double tap on Done could also hit Start session on the dial and start a lock. It happened 3 out of 3 times on the phone, and Batch 1 had it too.
+  - A permission that was off for a moment during a lock led to Allow access afterwards, although everything was on.
+  - "See my Tower" did nothing while a permission was off. It is hidden then.
+  - The result kept saying "today" if it stayed open until the next day.
+  - Back closed the app if the Tower was opened by a link while the app was closed.
+- Found by the separate review of Batch 1:
+  - An app that was open before a restart could count as "on screen" for the whole lock, so that even the home screen was covered.
+  - The same could happen if an app was closed just before the screen was off for more than 10 seconds.
+  - Changing the clock and then restarting could end the lock early or make it longer.
+  - A lock that failed to start could come back later without a session.
+  - A packed app that became the default keyboard or phone app made the Suitcase impossible to change.
+  - Phone counted as open for a moment after it was closed, which could uncover the app next to it.
+  - A result could be skipped if the timer ended at the very moment the app opened.
 - Split screen got around the lock, because it only followed the last app touched. It now follows every app on screen.
 - Settings search was blocked. It is a separate app on this phone.
 
-**To check in Batch 1**
+**Not checked yet**
+- Apps in Secure Folder or Dual Messenger may not be covered, because Android treats them as another user's.
+- The Stop button in Android's list of active apps may end the lock.
 - A small floating video (picture in picture) from a blocked app may stay visible during a lock.
 
 ## Technical decisions
@@ -62,6 +86,135 @@ Batch 0 tests blocking first because it is the biggest risk. If it isn't reliabl
 | 2026-12-29 | Added `expo-build-properties` | Sets Android 10 as the oldest version |
 | 2026-12-29 | Daily version is signed with a key kept in `../signing/`, outside git | Updates need the same key |
 | 2026-12-29 | If Phone was the last app opened, the screen is never covered | Emergency calls matter more than a perfect lock |
+| 2026-12-29 | Added `expo-sqlite` | Tables on the phone, as approved in the Batch 1 design |
+| 2026-12-29 | A force stop is read from Android's own record of why the app stopped | Swiping the app away or updating it must not end a lock |
+| 2026-12-29 | After a force stop, the time counts up to the last save, at most 10 seconds earlier | The exact moment isn't known |
+| 2026-12-29 | A parachute pulled when the time is already up isn't used | The session is finished |
+| 2026-12-29 | The test screen from Batch 0 stays until task 14, with buttons for sessions and the Suitcase | Tries the new parts on the phone before the real screens exist |
+| 2026-12-29 | Added `@expo-google-fonts/space-grotesk` and `@expo-google-fonts/jetbrains-mono` | The approved fonts, built into the app |
+| 2026-12-29 | Added `expo-navigation-bar` | The phone's button bar stayed light in the dark theme |
+| 2026-12-29 | Added `react-native-svg` and `expo-audio` | Icons and the countdown ring, and the dial's click. The microphone is switched off in `app.config.ts` |
+| 2026-12-29 | Left out `expo-haptics`, `react-native-gesture-handler` and `react-native-reanimated` | This phone's motor ignores the ready-made tick effects, and Android's own scrolling and animation are enough for the dial and the hold button |
+| 2026-12-29 | Dial, Lock screen, result and Allow access share the start page `/` instead of having their own routes | A jump between pages can get lost while others are closing. This way the Lock screen always shows during a lock |
+| 2026-12-29 | The Lock screen also stays when a permission is turned off during a lock | A notification already leads to the setting. Before, Allow access would have hidden the countdown |
+| 2026-12-29 | The parachute is used when the finger lifts after a full 1.5 s, not at 1.5 s | A button that disappears under a finger made the app miss the next tap |
+| 2026-12-29 | If the clock changes during a lock, the saved end time moves with it | A restart uses the saved end time |
+| 2026-12-29 | All times are shown as 24-hour, also on the blocked app page | The app used two styles for the same lock |
+| 2026-12-29 | Muted text on the light theme is `#666661` | `#6B6B66` was too faint on the dial's grey |
+| 2026-12-29 | The chart shows the minutes above each bar | Owner. The height alone is only a guess |
+| 2026-12-29 | Start session and the bottom bar ignore taps in the first half second after their page appears | A double tap must never start a lock that can't be cancelled |
+| 2026-12-29 | The bottom bar is our own small part, not a library's tabs | The start page must keep deciding between Lock screen, result and dial |
+| 2026-12-29 | Only Usage access and Display over other apps can end a lock when turned off | Owner. Blocking works without the other two |
+
+## Batch 1 phone test, tasks 1 to 5
+Run over USB on 2026-12-29 with the test version.
+
+| Check | Result |
+|---|---|
+| 5-minute lock ends by itself | Pass. Saved as completed, 300 s |
+| App list | Pass. 41 apps, without Phone, Settings or home |
+| Packed YouTube opens, Chrome is covered | Pass. Covered 0.4 to 0.6 s after opening, once 2.1 s |
+| Open Phone during a lock | Pass |
+| Change the Suitcase during a lock | Pass. Refused |
+| Parachute after 18 s | Pass. Unlocked, 18 s saved, none left |
+| Second parachute | Pass. Refused, still locked |
+| Force stop after 13 s | Pass. Saved as interrupted, 10 s |
+| Permission off, then on again | Pass. Warning shown, then gone, and Chrome covered again |
+| Permission off for 1 minute | Pass. Ended after 60.5 s, saved as interrupted |
+| Swipe the app away | Pass. Still locked |
+| Chrome in split screen | Pass. Covered |
+| Restart during a lock | Pass. Lock running 3 minutes before the PIN was entered. Chrome covered about 12 s after unlocking, then in 0.8 s. End time still right, home and Phone open |
+
+## Batch 1 phone test, tasks 6 to 8
+Run over USB on 2026-12-29 with the test version.
+
+| Check | Result |
+|---|---|
+| Each of the 4 steps opens its own phone setting | Pass. Usage access opens the page for this app only |
+| Coming back from the setting | Pass. Tick shown for Notifications, switched on by hand-like taps |
+| Permission turned off while the app is open | Blank page at first, fixed. Allow access shows, Continue is off |
+| Choose 4 apps, tap a fifth | Pass. Message shown, not packed |
+| Search | Pass |
+| Dark theme, phone in light mode | Pass after closing the app. Two problems fixed: lost after a text size change, and a light button bar |
+| Text at 150% | Pass on both pages |
+| Suitcase during a lock | Pass. Buttons off, packed Chrome opens, YouTube covered |
+| Uninstall a packed app | Unit test only. No app of the owner's was uninstalled |
+
+## Batch 1 phone test, tasks 9 to 12
+Run over USB on 2026-12-29 with the test version.
+
+| Check | Result |
+|---|---|
+| Dial by finger and with the step buttons | Pass. Stops at 5 and 180, and the unlock time follows |
+| Dial click and vibration | Android's log shows both playing. How they feel is for the owner to judge |
+| Sound switched off | Pass. No vibration. No click is checked in code only |
+| Lock screen: packed app, Phone, back button | Pass. None of them ends the lock |
+| Usage access turned off for a few seconds during a lock | Pass. Countdown stays, warning shown, lock goes on |
+| Blocked app page on YouTube and Chrome | Pass. Icon and name shown after 0.6 s, Close goes home |
+| Parachute, let go after 1.1 s and 1.3 s | Pass. Still locked |
+| Parachute, full hold | The first tap on Done was missed, fixed |
+| No parachute left | Pass. Button off, "Next refill: 1 January" |
+| Timer ends in a covered app | Pass. Unlocked after 5 minutes, page gone, notification opens the result |
+| Dark theme and 150% text | Pass on the dial. 150% also on the Lock screen and blocked app page |
+| Screen reader | See tasks 13 to 16 |
+
+## Batch 1 phone test, tasks 13 to 16
+Run over USB on 2026-12-29 with the test version, which is a release build. These ran before the review fixes, except where noted.
+
+| Check | Result |
+|---|---|
+| Theme, and sound off | Pass. Applied at once, and kept after closing the app |
+| All pages at 360 dp wide with 150% text, light and dark | Pass after 2 fixes. The parachute sheet was not looked at in this size |
+| Screen reader (TalkBack) | Pass. Names, roles and states are right, the dial moves with up and down, and the parachute has a confirm step |
+| Update over the previous version during a lock | Pass. The lock came back by itself after 1.4 s. Suitcase, parachutes, theme, sound and length kept |
+| Usage access, Display over other apps or Unrestricted battery off | Pass. Allow access shows, and its button opens the right setting |
+| Packed app, Phone and phone Settings during a lock | Pass |
+| YouTube and Chrome during a lock | Pass. Covered |
+| Focus App and YouTube in split screen | Pass. Covered |
+| Swipe the app away | Pass. Still locked, Chrome covered |
+| Power saving on, set to run on battery | Pass. YouTube covered |
+| Timer ends while the app is not open | Pass. Notification shown, result shown once |
+| Usage access off for 1 minute | Pass. Warning shown, ended after 60.7 s as interrupted |
+| Force stop | Pass. Interrupted, and the parachute is kept |
+| Daily version, looked at but not installed | Pass. No internet permission, no test buttons, signed, no key or password inside |
+| After the review fixes: dial by finger and buttons, blocked app page, Close, packed app, Phone, parachute sheet | Pass. A slow drag of 10 ticks moves exactly 10 steps |
+| Final version: restart during a lock with YouTube open, owner enters the PIN | Pass. Android never reported YouTube as closed, which is the case the review found. Home, Settings, Phone and Focus App stayed open, YouTube was covered after 1.9 s and Chrome after 0.9 s, and the end time was still right. The first seconds after the PIN were not measured |
+
+Not repeated on the final version: screen off for a long time, and a changed clock. They passed on earlier builds. The review fixes that touch them have unit tests only.
+
+## Batch 2 phone test, tasks 1 to 4
+Run over USB on 2026-12-29 with the test version. Pages with many or no floors used a temporary build with made-up data.
+
+| Check | Result |
+|---|---|
+| Bottom bar between Focus and Tower | Pass. Back on the Tower goes to the dial, and a double tap opens it once |
+| Tower with the real test sessions | Pass. 1 floor, 32 min, 1 day, 3 of 22 sessions |
+| 400 floors | Pass. Opens without delay. Floor 1 can be reached by scrolling |
+| Very large numbers | 1234.5 h was cut off at first, fixed |
+| No floors | Pass. Message and "Start focusing", which goes to the dial |
+| Opening the Tower during a lock, through a direct link | Pass. The Lock screen stays |
+
+## Batch 2 phone test, tasks 5 to 9
+Run over USB on 2026-12-29 with the test version, which is a release build. Rows marked * used a temporary build with made-up data.
+
+| Check | Result |
+|---|---|
+| 5-minute lock ends by itself | Pass. Notification, then the result with "Today's floor is already built" and the streak. Total and chart went from 32 to 37 min |
+| Result after an interrupted session | Pass. No floor and no streak |
+| "See my Tower" and Done | Pass. The Tower opens, and back leads to the dial |
+| New floor drops into place * | Pass. About 0.4 s |
+| Same, with the phone's animations off * | Pass. No movement |
+| 360 dp wide, 150% text, light and dark * | Pass on the dial, Tower and result. "Sessions" broke into two lines, fixed |
+| Screen reader (TalkBack) * | Pass. Each floor, number and day is read as text, and the bar's parts are tabs |
+| Update from Batch 1 during a lock | Pass. The lock came back by itself after 0.6 s, Chrome and YouTube covered. Sessions, floor, parachute and settings kept |
+| Opening the Tower during that lock, through a direct link | Pass. The Lock screen stays |
+| Permission turned off while the Tower is open | Pass. Allow access shows |
+| After the review: double tap on Done, "See my Tower" and the Suitcase's Done | Pass. No lock starts, and the right page stays |
+| After the review: a permission off for a moment, or still off, during a lock | Pass. The dial or Allow access shows, and "See my Tower" only when it can open |
+| After the review: Tower opened by a link while the app was closed | Pass. Back leads to the dial |
+| Minutes above the bars, up to 1440, also at 360 dp with 150% text and in dark * | Pass. Nothing is cut off |
+
+Unit tests only: the first floor of a new day on the result page, "That day's floor", the parachute result, and the Tower after midnight. They need a new day, or the only parachute.
 
 ## Batch 0 phone test
 Install the test version, turn on the 4 permissions, then:
@@ -80,8 +233,6 @@ Install the test version, turn on the 4 permissions, then:
 | 10 | Open a blocked app in split screen or a pop-up window | Covered | Failed at first, fixed. Passes with Focus App, Settings and pop-up windows, in both orders |
 
 Checks 6 and 7 were run over USB on 2026-12-29, with the owner entering the PIN. Check 8 was done by the owner before the split screen fix.
-
-Afterwards, the test screen shows how often apps were covered, how often the service started and the longest gap between checks.
 
 ## Open questions
 None.

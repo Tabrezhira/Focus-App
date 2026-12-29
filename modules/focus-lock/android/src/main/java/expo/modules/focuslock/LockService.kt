@@ -1,10 +1,6 @@
 // Runs for as long as a lock does: checks the open app twice a second and covers blocked ones.
 package expo.modules.focuslock
 
-import android.app.Notification
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
@@ -15,9 +11,11 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
-import android.text.format.DateFormat
+import android.os.UserManager
 import android.util.Log
+import java.text.SimpleDateFormat
 import java.util.Date
+import java.util.Locale
 
 class LockService : Service() {
   private val handler = Handler(Looper.getMainLooper())
@@ -26,15 +24,22 @@ class LockService : Service() {
   private lateinit var cover: BlockedCover
   private var alwaysOpen = emptySet<String>()
   private var calls = emptySet<String>()
-  private var lastCheckWithScreenOn = 0L
+  private var lastSaved = 0L
+  private var lastStartId = 0
+  private val permissionLimit = PermissionLimit()
+  private lateinit var permissions: Permissions
+  private lateinit var notifications: LockNotifications
 
   private val check = object : Runnable {
     override fun run() {
-      if (store.remainingMs() == 0L) return finish()
+      val lock = store.load() ?: return finish()
+      if (store.remainingMs() == 0L) return finish(lock.id, EndReason.COMPLETED)
+      store.followClock()
+      if (!permissionsInTime()) return finish(lock.id, EndReason.INTERRUPTED)
       try {
-        coverIfBlocked()
+        coverIfBlocked(lock)
       } catch (e: RuntimeException) {
-        // A permission may have been turned off. Keep going, so the lock recovers if it is turned back on.
+        // A permission may have just been turned off. Keep going, so the lock recovers if it is turned back on.
         Log.w(TAG, "Check failed", e)
       }
       handler.postDelayed(this, CHECK_EVERY_MS)
@@ -43,17 +48,19 @@ class LockService : Service() {
 
   override fun onCreate() {
     super.onCreate()
+    isRunning = true
+    permissions = Permissions(this)
+    notifications = LockNotifications(this)
     store = LockStore(this)
     openApps = OpenApps(this)
     cover = BlockedCover(this)
-    alwaysOpen = openApps.alwaysOpen()
-    calls = openApps.calls()
   }
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+    lastStartId = startId
     store.reanchorAfterRestart()
+    LockKeeper.mark(this, store.load()?.id)
     startAsForeground()
-    store.countServiceStart()
     handler.removeCallbacks(check)
     handler.post(check)
     return START_STICKY
@@ -62,63 +69,91 @@ class LockService : Service() {
   override fun onDestroy() {
     handler.removeCallbacks(check)
     cover.hide()
+    isRunning = false
     super.onDestroy()
   }
 
   override fun onBind(intent: Intent?): IBinder? = null
 
-  private fun coverIfBlocked() {
-    if (!getSystemService(PowerManager::class.java).isInteractive) {
-      lastCheckWithScreenOn = 0
-      return
+  /** Warns while a permission is off. Returns false once the minute to turn it back on is over. */
+  private fun permissionsInTime(): Boolean {
+    val missing = permissions.missingForBlocking()
+    when (permissionLimit.check(missing == null, SystemClock.elapsedRealtime())) {
+      PermissionLimit.State.OK -> notifications.hideWarning()
+      PermissionLimit.State.WARN -> {
+        // Android removes the cover by itself, so forget it. It is shown again once the permission is back.
+        if (missing == Permissions.OVERLAY) cover.hide()
+        missing?.let(notifications::warn)
+      }
+      PermissionLimit.State.TOO_LATE -> return false
     }
-    val now = SystemClock.elapsedRealtime()
-    if (lastCheckWithScreenOn > 0) store.recordGap(now - lastCheckWithScreenOn)
-    lastCheckWithScreenOn = now
+    return true
+  }
 
-    val allowed = store.load()?.allowed.orEmpty()
+  /**
+   * Reads the apps that are always open. Before the first unlock after a restart, Android hides most apps,
+   * home and Phone included, so this waits for it. Nothing can be opened until then anyway.
+   */
+  private fun knowsAlwaysOpen(): Boolean {
+    if (alwaysOpen.isNotEmpty()) return true
+    if (!getSystemService(UserManager::class.java).isUserUnlocked) return false
+    calls = openApps.calls()
+    alwaysOpen = openApps.alwaysOpen()
+    startAsForeground() // Again, so that tapping the notification opens the app.
+    return true
+  }
+
+  private fun coverIfBlocked(lock: LockState) {
+    if (!knowsAlwaysOpen()) return
+    if (!getSystemService(PowerManager::class.java).isInteractive) return
+    val now = SystemClock.elapsedRealtime()
+    if (now - lastSaved >= SAVE_EVERY_MS) {
+      store.lastFocusedMs = LockRules.focusedMs(lock, store.remainingMs())
+      lastSaved = now
+    }
+
     val screen = openApps.read()
-    if (!LockRules.isBlocked(screen.visible(), screen.lastShown, allowed, alwaysOpen, calls)) return cover.hide()
-    if (cover.isShown) return
-    cover.show(endTimeText())
-    store.countBlock()
+    val app = LockRules.blockedApp(screen.visible(), screen.lastShown, lock.allowed, alwaysOpen, calls)
+      ?: return cover.hide()
+    if (cover.app == app) return
+    cover.show(app, endTimeText())
+  }
+
+  private fun finish(id: String, reason: EndReason) {
+    if (store.end(id, reason) && reason == EndReason.COMPLETED) notifications.showCompleted()
+    finish()
   }
 
   private fun finish() {
-    store.clear()
+    LockKeeper.mark(this, null)
+    notifications.hideWarning()
     cover.hide()
     stopForeground(STOP_FOREGROUND_REMOVE)
-    stopSelf()
+    // With the id, a lock that starts at this very moment isn't stopped along with this one.
+    stopSelf(lastStartId)
   }
 
+  // Always 24-hour, like the rest of the app.
   private fun endTimeText(): String =
-    DateFormat.getTimeFormat(this).format(Date(System.currentTimeMillis() + store.remainingMs()))
+    SimpleDateFormat("HH:mm", Locale.ROOT).format(Date(System.currentTimeMillis() + store.remainingMs()))
 
   private fun startAsForeground() {
-    val channel = NotificationChannel(CHANNEL, "Running lock", NotificationManager.IMPORTANCE_LOW)
-    getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
-    val openApp = packageManager.getLaunchIntentForPackage(packageName)?.let {
-      PendingIntent.getActivity(this, 0, it, PendingIntent.FLAG_IMMUTABLE)
-    }
-    val notification = Notification.Builder(this, CHANNEL)
-      .setSmallIcon(android.R.drawable.ic_lock_lock)
-      .setContentTitle("Phone locked")
-      .setContentText("Until ${endTimeText()}")
-      .setContentIntent(openApp)
-      .setOngoing(true)
-      .build()
+    val notification = notifications.running(endTimeText())
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-      startForeground(NOTIFICATION, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+      startForeground(LockNotifications.RUNNING, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
     } else {
-      startForeground(NOTIFICATION, notification)
+      startForeground(LockNotifications.RUNNING, notification)
     }
   }
 
   companion object {
     private const val TAG = "FocusLock"
-    private const val CHANNEL = "lock"
-    private const val NOTIFICATION = 1
     private const val CHECK_EVERY_MS = 500L
+    private const val SAVE_EVERY_MS = 10_000L
+
+    /** True while the service is alive in this process. */
+    @Volatile var isRunning = false
+      private set
 
     /** Starts the service, or wakes it so it notices a change. */
     fun start(context: Context) {

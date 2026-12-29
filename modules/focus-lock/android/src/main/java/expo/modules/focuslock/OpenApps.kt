@@ -11,17 +11,20 @@ import android.telecom.TelecomManager
 
 class OpenApps(private val context: Context) {
   private val screen = ScreenApps()
-  private var firstCheck = true
+  private var lastRead: Long? = null
 
   /** Reads what changed since the last check and returns the apps on screen. */
   fun read(): ScreenApps {
     val now = System.currentTimeMillis()
-    // Later checks look back a few seconds, because Android can report events a little late.
-    val from = now - if (firstCheck) 60 * 60_000L else 10_000L
-    firstCheck = false
-    val events = context.getSystemService(UsageStatsManager::class.java).queryEvents(from, now) ?: return screen
+    val events = context.getSystemService(UsageStatsManager::class.java)
+      .queryEvents(ScreenApps.readFrom(lastRead, now), now) ?: return screen
+    lastRead = now
     val event = UsageEvents.Event()
     while (events.getNextEvent(event)) {
+      if (event.eventType == UsageEvents.Event.DEVICE_SHUTDOWN || event.eventType == UsageEvents.Event.DEVICE_STARTUP) {
+        screen.clear()
+        continue
+      }
       val app = event.packageName ?: continue
       val page = event.className ?: continue
       when (event.eventType) {

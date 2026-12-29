@@ -1,14 +1,45 @@
 // Frame around every screen.
+import { NavigationBar } from 'expo-navigation-bar';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { usePermissions } from '@/features/allow-access/use-permissions';
+import { useSessionState, useWatchLock } from '@/features/session/session-state';
+import { allOn } from '@/lib/rules/setup';
+import { useIsDark, useThemeColors, useThemeOnAndroid } from '@/theme/use-theme-colors';
+
+/** Puts the start page below any page that is opened by a link, so the back button leads to it. */
+export const unstable_settings = { anchor: 'index' };
+
 /** Root layout. Screens draw their own titles. */
 export default function RootLayout() {
+  const colors = useThemeColors();
+  const isDark = useIsDark();
+  const { active, ended } = useSessionState();
+  const ready = allOn(usePermissions());
+  // The Lock screen is dark in both themes.
+  const barStyle = isDark || active ? 'light' : 'dark';
+  useThemeOnAndroid();
+  useWatchLock();
   return (
     <SafeAreaProvider>
-      <StatusBar style="auto" />
-      <Stack screenOptions={{ headerShown: false }} />
+      {/* The color of the icons in both phone bars, so the opposite of the page. */}
+      <StatusBar style={barStyle} />
+      <NavigationBar style={barStyle} />
+      <Stack
+        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}
+      >
+        <Stack.Screen name="index" />
+        {/* These close when a lock starts, a result shows or a phone setting is turned off. */}
+        <Stack.Protected guard={ready && !active && !ended}>
+          {/* No movement and never twice, because it is a tab and not a deeper page. */}
+          <Stack.Screen dangerouslySingular name="tower" options={{ animation: 'none' }} />
+          <Stack.Screen name="suitcase" />
+          <Stack.Screen name="settings" />
+          <Stack.Screen name="allow-access" />
+        </Stack.Protected>
+      </Stack>
     </SafeAreaProvider>
   );
 }

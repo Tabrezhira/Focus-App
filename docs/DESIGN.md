@@ -11,12 +11,12 @@ Status: Draft 2 · 2026-12-29
 
 | Page | Route | Batch | Wireframe |
 |---|---|---|---|
-| Allow access | `/allow-access` | 1 | `customer-allow-access` |
-| Focus dial | `/focus` | 1 | `customer-focus-dial` |
+| Allow access | `/`, and `/allow-access` from Settings | 1 | `customer-allow-access` |
+| Focus dial | `/` | 1 | `customer-focus-dial` |
 | Suitcase | `/suitcase` | 1 | `customer-suitcase` |
-| Lock screen | `/lock` | 1 | `customer-lock-screen` |
+| Lock screen | `/` | 1 | `customer-lock-screen` |
 | Blocked app | shown over the blocked app | 1 | `customer-blocked-app` |
-| Session complete | `/session/[id]` | 1 | `customer-session-complete` |
+| Session complete | `/` | 1 | `customer-session-complete` |
 | Settings | `/settings` | 1 | `customer-settings` |
 | Tower | `/tower` | 2 | `customer-tower` |
 | Routines | `/routines` | 3 | `customer-routines` |
@@ -35,7 +35,7 @@ There are no admin pages, web pages or `/dev` page. Progress is in `PROGRESS.md`
 
 ### Changes from the mockup, for readability
 - Text on orange is near-black, not white.
-- Muted text on the light theme is a little darker (`#6B6B66`).
+- Muted text on the light theme is a little darker (`#666661`).
 - The smallest text is 12, not 9 to 11.
 
 ## Rules

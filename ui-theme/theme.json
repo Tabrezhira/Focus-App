@@ -3,7 +3,7 @@
   "fonts": { "text": "Space Grotesk", "numbersAndLabels": "JetBrains Mono" },
   "light": {
     "background": "#F3F3EF", "card": "#FFFFFF", "cardAlt": "#E8E8E3", "border": "#D8D8D2",
-    "text": "#121212", "textMuted": "#6B6B66", "accent": "#FF4D00", "onAccent": "#121212",
+    "text": "#121212", "textMuted": "#666661", "accent": "#FF4D00", "onAccent": "#121212",
     "bezel": "#1A1A1A", "dialTick": "#A8A8A2", "dialTickMajor": "#121212"
   },
   "dark": {
