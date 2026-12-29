@@ -1,20 +1,26 @@
 # Progress
-Current: Batch 0, setup
+Current: Batch 1, Lock · branch feat/batch-1-lock · change docs/changes/batch-1-lock/
 Started: 2026-12-29 · Last update: 2026-12-29
 
-- [x] Git, Expo app, folders (commit d8cb341)
-- [x] Theme tokens from `ui-theme/` (commit d8cb341)
-- [x] Vitest, TypeScript strict, ESLint, Prettier, Husky, Gitleaks (commit d8cb341)
-- [x] Test version and daily version with separate app IDs (both build)
-- [x] Kotlin lock module: small blocking test (19 Kotlin tests pass)
-- [x] Test version installed on the owner's Galaxy A17, Android 17
-- [x] Phone checks 1 to 5: cover, Close, Phone and Settings, end on time, app closed (all pass)
-- [x] Phone checks 8 to 10: clock, battery saver, split screen (gap found and fixed)
-- [x] Phone checks 6 and 7: screen off, restart (both pass)
-- [ ] Owner approves Batch 0   ← next
-- [x] Signing key in `../signing/`, daily version built and signed, no internet permission, not installed
-- [x] Batch 1 change folder written: `docs/changes/batch-1-lock/`. Approved by the owner on 2026-12-29
+Batch 0 done, approved by the owner on 2026-12-29.
 
-Next after that: Batch 1, task 1 in `docs/changes/batch-1-lock/tasks.md`.
+- [x] 1. Tables and migrations (32)
+- [ ] 2. Rules for the dial, parachutes, refills, floors and days (3, 7 to 9, 19 to 23, 25, 26)   ← next
+- [ ] 3. Lock module: endings, permission limit, force stop, split screen (11 to 16, 18, 21, 24)
+- [ ] 4. Lock module: app list, Suitcase, open app, open Phone (3 to 6)
+- [ ] 5. Saving a session safely from start to end (11, 19 to 24, 29)
+- [ ] 6. Fonts, theme and shared parts: button, card, switch, sheet (30)
+- [ ] 7. Allow access (1, 2)
+- [ ] 8. Suitcase (3 to 6)
+- [ ] 9. Focus dial, with sound and vibration (7 to 10, 31)
+- [ ] 10. Lock screen and parachute (17, 18, 20, 27 to 29)
+- [ ] 11. Blocked app page, in the final design (12, 13)
+- [ ] 12. Session complete and the end notification (19 to 21)
+- [ ] 13. Settings (30, 31)
+- [ ] 14. Remove the Batch 0 test screen
+- [ ] 15. Large text, 360 dp width, dark theme and screen reader check
+- [ ] 16. Full phone checklist in a release build, and an update over the previous version (all P rules, 32, 33)
+- [ ] 17. Separate review, fixes and docs
+- [ ] 18. Install the test version, owner tries it and approves
 
-Notes: owner approved the plan and the tool installs on 2026-12-29. No emulator is needed, the phone is connected.
+Notes: the owner asked for tasks 1 to 5 in order, then stop.

@@ -6,8 +6,8 @@ Status: Draft 2 · 2026-12-29
 
 | Batch | What | Status | Change folder | Change folder approved | Owner approved |
 |---|---|---|---|---|---|
-| 0 | Setup, tests, first install, and a blocking test on the owner's phone | Done, waiting for the owner's approval | None needed | n/a | No |
-| 1 | Lock and Settings | Ready to build | `docs/changes/batch-1-lock/` | Yes, 2026-12-29 | No |
+| 0 | Setup, tests, first install, and a blocking test on the owner's phone | Done | None needed | n/a | Yes, 2026-12-29 |
+| 1 | Lock and Settings | Building | `docs/changes/batch-1-lock/` | Yes, 2026-12-29 | No |
 | 2 | Tower | Not started | `docs/changes/batch-2-tower/` | No | No |
 | 3 | Routines | Not started | `docs/changes/batch-3-routines/` | No | No |
 
@@ -62,6 +62,7 @@ Batch 0 tests blocking first because it is the biggest risk. If it isn't reliabl
 | 2026-12-29 | Added `expo-build-properties` | Sets Android 10 as the oldest version |
 | 2026-12-29 | Daily version is signed with a key kept in `../signing/`, outside git | Updates need the same key |
 | 2026-12-29 | If Phone was the last app opened, the screen is never covered | Emergency calls matter more than a perfect lock |
+| 2026-12-29 | Added `expo-sqlite` | Tables on the phone, as approved in the Batch 1 design |
 
 ## Batch 0 phone test
 Install the test version, turn on the 4 permissions, then:
