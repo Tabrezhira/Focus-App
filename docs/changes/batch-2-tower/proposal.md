@@ -1,6 +1,6 @@
 # Batch 2: Tower
 
-Status: Waiting for the owner's approval · 2026-12-29
+Status: Approved by the owner · 2026-12-29
 
 ## Why
 Focus habits don't last without visible progress. Batch 1 already saves every session and floor. Batch 2 shows them.
