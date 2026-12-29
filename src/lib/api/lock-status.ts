@@ -5,15 +5,9 @@ const lockStatusSchema = z.object({
   /** Session that is running, or null. */
   id: z.string().nullable(),
   remainingMs: z.number().nonnegative(),
-  /** Times a blocked app was covered. */
-  blocksShown: z.number().int().nonnegative(),
-  /** More than 1 means the phone stopped the service or was restarted. */
-  serviceStarts: z.number().int().nonnegative(),
-  /** Longest time between two checks while the screen was on. */
-  longestGapMs: z.number().nonnegative(),
 });
 
-/** State of the lock, plus the figures the blocking test needs. */
+/** State of the lock. */
 export type LockStatus = z.infer<typeof lockStatusSchema>;
 
 const endingSchema = z.object({

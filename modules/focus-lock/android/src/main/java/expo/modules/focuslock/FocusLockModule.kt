@@ -31,14 +31,7 @@ class FocusLockModule : Module() {
 
     Function("getStatus") {
       val store = LockStore(context)
-      val remaining = store.remainingMs()
-      mapOf(
-        "id" to store.load()?.id,
-        "remainingMs" to remaining,
-        "blocksShown" to store.blocksShown,
-        "serviceStarts" to store.serviceStarts,
-        "longestGapMs" to store.longestGapMs,
-      )
+      mapOf("id" to store.load()?.id, "remainingMs" to store.remainingMs())
     }
 
     // True if the lock really ended because of the parachute.

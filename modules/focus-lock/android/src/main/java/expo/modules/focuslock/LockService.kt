@@ -23,7 +23,6 @@ class LockService : Service() {
   private lateinit var cover: BlockedCover
   private var alwaysOpen = emptySet<String>()
   private var calls = emptySet<String>()
-  private var lastCheckWithScreenOn = 0L
   private var lastSaved = 0L
   private val permissionLimit = PermissionLimit()
   private lateinit var permissions: Permissions
@@ -58,7 +57,6 @@ class LockService : Service() {
     store.reanchorAfterRestart()
     LockKeeper.mark(this, store.load()?.id)
     startAsForeground()
-    store.countServiceStart()
     handler.removeCallbacks(check)
     handler.post(check)
     return START_STICKY
@@ -103,13 +101,8 @@ class LockService : Service() {
 
   private fun coverIfBlocked(lock: LockState) {
     if (!knowsAlwaysOpen()) return
-    if (!getSystemService(PowerManager::class.java).isInteractive) {
-      lastCheckWithScreenOn = 0
-      return
-    }
+    if (!getSystemService(PowerManager::class.java).isInteractive) return
     val now = SystemClock.elapsedRealtime()
-    if (lastCheckWithScreenOn > 0) store.recordGap(now - lastCheckWithScreenOn)
-    lastCheckWithScreenOn = now
     if (now - lastSaved >= SAVE_EVERY_MS) {
       store.lastFocusedMs = LockRules.focusedMs(lock, store.remainingMs())
       lastSaved = now
@@ -120,7 +113,6 @@ class LockService : Service() {
       ?: return cover.hide()
     if (cover.app == app) return
     cover.show(app, endTimeText())
-    store.countBlock()
   }
 
   private fun finish(id: String, reason: EndReason) {

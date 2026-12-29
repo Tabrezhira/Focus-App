@@ -28,7 +28,7 @@ class LockStore(private val context: Context) {
   /** Starts a new lock that ends after [durationMs]. Returns false if one is already saved. */
   fun create(id: String, durationMs: Long, allowed: Set<String>): Boolean = synchronized(LockStore::class.java) {
     if (load() != null) return false
-    prefs.edit().remove("blocksShown").remove("serviceStarts").remove("longestGapMs").remove("focusedMs").apply()
+    prefs.edit().remove("focusedMs").apply()
     val now = SystemClock.elapsedRealtime()
     save(
       LockState(id, durationMs, now, now + durationMs, System.currentTimeMillis() + durationMs, bootCount(), allowed),
@@ -85,23 +85,6 @@ class LockStore(private val context: Context) {
   var lastFocusedMs: Long
     get() = prefs.getLong("focusedMs", 0)
     set(value) = prefs.edit().putLong("focusedMs", value).apply()
-
-  /** How many times a blocked app was covered. */
-  val blocksShown get() = prefs.getInt("blocksShown", 0)
-
-  /** How many times the service started. More than 1 means the phone stopped it or was restarted. */
-  val serviceStarts get() = prefs.getInt("serviceStarts", 0)
-
-  /** Longest time between two checks while the screen was on. Large gaps mean the phone held the service back. */
-  val longestGapMs get() = prefs.getLong("longestGapMs", 0)
-
-  fun countBlock() = prefs.edit().putInt("blocksShown", blocksShown + 1).apply()
-
-  fun countServiceStart() = prefs.edit().putInt("serviceStarts", serviceStarts + 1).apply()
-
-  fun recordGap(ms: Long) {
-    if (ms > longestGapMs) prefs.edit().putLong("longestGapMs", ms).apply()
-  }
 
   // Written straight away, because the phone may be switched off at any moment.
   private fun save(lock: LockState) {

@@ -33,7 +33,6 @@ export default function RootLayout() {
           <Stack.Screen name="suitcase" />
           <Stack.Screen name="settings" />
           <Stack.Screen name="allow-access" />
-          <Stack.Screen name="test" />
         </Stack.Protected>
       </Stack>
     </SafeAreaProvider>

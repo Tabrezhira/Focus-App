@@ -2,13 +2,7 @@ import { expect, it } from 'vitest';
 
 import { formatRemaining, parseEndings, parseLockStatus } from '@/lib/api/lock-status';
 
-const status = {
-  id: 'a',
-  remainingMs: 1000,
-  blocksShown: 2,
-  serviceStarts: 1,
-  longestGapMs: 600,
-};
+const status = { id: 'a', remainingMs: 1000 };
 
 it('accepts a valid status from the lock module', () => {
   expect(parseLockStatus(status)).toEqual(status);

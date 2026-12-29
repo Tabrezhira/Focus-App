@@ -13,7 +13,6 @@ import { startSession } from '@/features/session/session-state';
 import { getSuitcase } from '@/lib/api/apps';
 import { getSessions } from '@/lib/api/sessions';
 import { getSettings } from '@/lib/api/settings';
-import { isTestVersion } from '@/lib/is-test-version';
 import { setMinutes, unlockTime } from '@/lib/rules/dial';
 import { MAX_APPS } from '@/lib/rules/suitcase';
 import { useWhenOpened } from '@/lib/use-when-opened';
@@ -173,10 +172,6 @@ export function FocusScreen() {
           <Icon color={colors.textMuted} name="next" />
         </Card>
       </Pressable>
-
-      {isTestVersion ? (
-        <Button label="Test screen" onPress={() => router.push('/test')} small />
-      ) : null}
     </Page>
   );
 }
