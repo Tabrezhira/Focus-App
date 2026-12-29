@@ -13,7 +13,7 @@ class LockRulesTest {
   private val alwaysOpen = setOf("home", "phone", "settings")
 
   private fun blocked(vararg onScreen: String, last: String? = onScreen.lastOrNull()) =
-    LockRules.isBlocked(onScreen.toSet(), last, lock.allowed, alwaysOpen, calls = setOf("phone"))
+    LockRules.blockedApp(onScreen.toSet(), last, lock.allowed, alwaysOpen, calls = setOf("phone")) != null
 
   @Test fun `blocks an app that is not allowed`() = assertTrue(blocked("video"))
 
@@ -71,5 +71,13 @@ class LockRulesTest {
   @Test fun `a parachute pulled when the time is up isn't used`() {
     assertEquals(EndReason.PARACHUTE, LockRules.reasonForParachute(remainingMs = 1))
     assertEquals(EndReason.COMPLETED, LockRules.reasonForParachute(remainingMs = 0))
+  }
+
+  @Test fun `names the blocked app, the last one opened first`() {
+    fun name(last: String) =
+      LockRules.blockedApp(linkedSetOf("video", "chat"), last, setOf("maps"), setOf("home"), calls = setOf("phone"))
+    assertEquals("chat", name(last = "chat"))
+    assertEquals("video", name(last = "maps"))
+    assertEquals(null, name(last = "phone"))
   }
 }

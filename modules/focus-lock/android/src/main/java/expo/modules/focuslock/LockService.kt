@@ -116,9 +116,10 @@ class LockService : Service() {
     }
 
     val screen = openApps.read()
-    if (!LockRules.isBlocked(screen.visible(), screen.lastShown, lock.allowed, alwaysOpen, calls)) return cover.hide()
-    if (cover.isShown) return
-    cover.show(endTimeText())
+    val app = LockRules.blockedApp(screen.visible(), screen.lastShown, lock.allowed, alwaysOpen, calls)
+      ?: return cover.hide()
+    if (cover.app == app) return
+    cover.show(app, endTimeText())
     store.countBlock()
   }
 

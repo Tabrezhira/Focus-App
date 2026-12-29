@@ -14,16 +14,20 @@ data class LockState(
 
 object LockRules {
   /**
-   * True if the screen must be covered, because at least one app on it is blocked.
+   * The blocked app on the screen, or null if the screen may stay open. The last one opened comes first.
    * A call is never covered, even next to a blocked app, so an emergency call always works.
    */
-  fun isBlocked(
+  fun blockedApp(
     onScreen: Set<String>,
     lastShown: String?,
     allowed: Set<String>,
     alwaysOpen: Set<String>,
     calls: Set<String>,
-  ): Boolean = lastShown !in calls && onScreen.any { it !in allowed && it !in alwaysOpen }
+  ): String? {
+    if (lastShown in calls) return null
+    val blocked = onScreen.filter { it !in allowed && it !in alwaysOpen }
+    return blocked.find { it == lastShown } ?: blocked.firstOrNull()
+  }
 
   /**
    * Time left in the lock. The internal timer can't be changed by the user but restarts
