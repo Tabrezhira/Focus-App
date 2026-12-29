@@ -57,18 +57,18 @@ None yet.
 ## Batch 0 phone test
 Install the test version, turn on the 4 permissions, then:
 
-| # | Do this | Should happen |
-|---|---|---|
-| 1 | Lock for 2 minutes, open a video app | Covered within about a second |
-| 2 | Tap Close | Home screen shows |
-| 3 | Open Phone and phone Settings | Both open normally |
-| 4 | Wait for the timer | Cover is gone and apps open |
-| 5 | Lock for 30 minutes, swipe the app away from recent apps | Apps still blocked |
-| 6 | Turn the screen off for 10 minutes, then open an app | Still blocked |
-| 7 | Restart the phone during a lock | Blocking comes back by itself |
-| 8 | Move the clock 1 hour forward | Lock does not end |
-| 9 | Turn on battery saver | Still blocked |
-| 10 | Open a blocked app in split screen or a pop-up window | Write down what happens |
+| # | Do this | Should happen | Result, 2026-12-29 |
+|---|---|---|---|
+| 1 | Lock for 2 minutes, open a video app | Covered within about a second | Pass. 0.1 to 0.8 s |
+| 2 | Tap Close | Home screen shows | Pass |
+| 3 | Open Phone and phone Settings | Both open normally | Pass. The Phone keypad was opened, no call was made |
+| 4 | Wait for the timer | Cover is gone and apps open | Pass. Ended after 120.5 s |
+| 5 | Lock for 30 minutes, swipe the app away from recent apps | Apps still blocked | Pass, in a 2-minute lock |
+| 6 | Turn the screen off for 10 minutes, then open an app | Still blocked | Not tested |
+| 7 | Restart the phone during a lock | Blocking comes back by itself | Not tested |
+| 8 | Move the clock 1 hour forward | Lock does not end | Not tested |
+| 9 | Turn on battery saver | Still blocked | Not tested |
+| 10 | Open a blocked app in split screen or a pop-up window | Write down what happens | Not tested |
 
 Afterwards, the test screen shows how often apps were covered, how often the service started and the longest gap between checks.
 
