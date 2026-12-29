@@ -11,10 +11,16 @@ export function NumberCard({ label, number }: { label: string; number: NumberTex
   const { value, unit } = number;
   return (
     <Card accessibilityLabel={`${label}: ${value} ${unit}`} accessible style={styles.card}>
-      <AppText maxFontSizeMultiplier={1.3} muted variant="label">
+      <AppText
+        adjustsFontSizeToFit
+        maxFontSizeMultiplier={1.3}
+        muted
+        numberOfLines={1}
+        variant="label"
+      >
         {label}
       </AppText>
-      {/* A large number, for example 1234.5, gets smaller instead of being cut off. */}
+      {/* A large number, for example 1234.5, gets smaller instead of being cut off. So does the label. */}
       <AppText
         adjustsFontSizeToFit
         maxFontSizeMultiplier={1.3}
