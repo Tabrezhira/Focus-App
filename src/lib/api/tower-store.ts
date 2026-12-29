@@ -30,6 +30,8 @@ export interface Tower {
 export interface TowerResult {
   title: string;
   streak: string;
+  /** The day whose floor this session built, or null if it was already there. */
+  newDay: string | null;
 }
 
 interface DayRow {
@@ -91,6 +93,7 @@ export function createTower({ db, sync, now }: Needs) {
     return {
       title: floorText(builtFloor ? { number } : null, session.local_date === today),
       streak: `Streak: ${value} ${unit}`,
+      newDay: builtFloor ? session.local_date : null,
     };
   }
 

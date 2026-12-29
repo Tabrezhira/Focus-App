@@ -85,6 +85,7 @@ it('tells the first finished session of a day which floor it built', () => {
   expect(tower().after('b')).toEqual({
     title: 'Floor 2 added to your Tower',
     streak: 'Streak: 2 days',
+    newDay: '2027-01-06',
   });
 });
 
@@ -94,6 +95,7 @@ it('tells a later one that the floor is already built', () => {
   expect(tower().after('b')).toEqual({
     title: "Today's floor is already built",
     streak: 'Streak: 1 day',
+    newDay: null,
   });
   now = new Date(2027, 0, 7, 0, 30);
   expect(tower().after('b')?.title).toBe("That day's floor is already built");

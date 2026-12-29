@@ -8,7 +8,7 @@ import { usePermissions } from '@/features/allow-access/use-permissions';
 import { FocusScreen } from '@/features/focus/focus-screen';
 import { LockScreen } from '@/features/lock/lock-screen';
 import { ResultScreen } from '@/features/session/result-screen';
-import { useSessionState } from '@/features/session/session-state';
+import { closeResult, useSessionState } from '@/features/session/session-state';
 import { getSuitcase } from '@/lib/api/apps';
 import { allOn, homePage } from '@/lib/rules/setup';
 import { AlwaysDark } from '@/theme/use-theme-colors';
@@ -28,6 +28,12 @@ export default function Home() {
     if (getSuitcase().length === 0) router.push('/suitcase');
   }
 
+  function seeTower() {
+    closeResult();
+    // The Tower can only open once the result is gone, so this waits until the pages have changed.
+    setTimeout(() => router.push('/tower'));
+  }
+
   const page = homePage({ isLocked: active !== null, hasResult: ended !== null, isAsking });
   if (page === 'lock' && active) {
     return (
@@ -36,7 +42,9 @@ export default function Home() {
       </AlwaysDark>
     );
   }
-  if (page === 'result' && ended) return <ResultScreen session={ended} />;
+  if (page === 'result' && ended) {
+    return <ResultScreen key={ended.id} onSeeTower={seeTower} session={ended} />;
+  }
   if (page === 'allow-access') return <AllowAccessScreen onContinue={continueFromAccess} />;
   return <FocusScreen />;
 }

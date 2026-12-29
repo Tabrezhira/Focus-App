@@ -1,23 +1,45 @@
 // How a session ended: complete, ended early or interrupted.
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
+import { Card } from '@/components/card';
 import { Icon } from '@/components/icon';
 import { Page } from '@/components/page';
+import { rememberNewFloor } from '@/features/tower/new-floor';
 import type { EndedSession } from '@/lib/api/session-store';
+import { getTower } from '@/lib/api/tower';
 import { resultText } from '@/lib/rules/sessions';
 import { fonts, textSizes } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
 import { closeResult } from './session-state';
 
-/** Shows the time focused. Done goes back to the dial. */
-export function ResultScreen({ session }: { session: EndedSession }) {
+interface ResultScreenProps {
+  session: EndedSession;
+  /** Closes the result and opens the Tower. */
+  onSeeTower: () => void;
+}
+
+/** Shows the time focused, and the floor of a finished session. Done goes back to the dial. */
+export function ResultScreen({ session, onSeeTower }: ResultScreenProps) {
   const colors = useThemeColors();
   const { title, time, detail } = resultText(session);
   const isComplete = session.status === 'completed';
+  const [tower] = useState(() => getTower().after(session.id));
+  const newDay = tower?.newDay;
+  useEffect(() => {
+    if (newDay) rememberNewFloor(newDay);
+  }, [newDay]);
   return (
-    <Page footer={<Button kind="main" label="Done" onPress={closeResult} />}>
+    <Page
+      footer={
+        <>
+          <Button kind="main" label="Done" onPress={closeResult} />
+          <Button label="See my Tower" onPress={onSeeTower} />
+        </>
+      }
+    >
       <View accessibilityLiveRegion="polite" style={styles.middle}>
         <View
           style={[
@@ -49,6 +71,16 @@ export function ResultScreen({ session }: { session: EndedSession }) {
         <AppText muted style={styles.center}>
           {detail}
         </AppText>
+        {tower ? (
+          <Card style={styles.tower}>
+            <AppText style={styles.center} variant="strong">
+              {tower.title}
+            </AppText>
+            <AppText muted style={styles.center}>
+              {tower.streak}
+            </AppText>
+          </Card>
+        ) : null}
       </View>
     </Page>
   );
@@ -65,6 +97,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
   },
   center: { textAlign: 'center' },
+  tower: { alignSelf: 'stretch', flexDirection: 'column', gap: 4, paddingVertical: 14 },
   time: { fontFamily: fonts.mono, fontSize: textSizes.timer, fontWeight: '700' },
   short: { fontFamily: fonts.mono, fontSize: 32, fontWeight: '700' },
 });
