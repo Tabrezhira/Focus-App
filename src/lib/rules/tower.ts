@@ -115,3 +115,9 @@ export function floorText(built: { number: number } | null, isToday: boolean): s
   if (built) return `Floor ${built.number} added to your Tower`;
   return `${isToday ? "Today's" : "That day's"} floor is already built`;
 }
+
+/** How tall each bar is, from 0 to 1. Compared with at least an hour, so one short session doesn't look huge. */
+export function barHeights(days: ChartDay[]): number[] {
+  const longest = Math.max(60, ...days.map(({ minutes }) => minutes));
+  return days.map(({ minutes }) => minutes / longest);
+}

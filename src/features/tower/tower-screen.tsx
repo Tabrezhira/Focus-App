@@ -13,17 +13,18 @@ import { daysText } from '@/lib/rules/tower';
 import { useWhenOpened } from '@/lib/use-when-opened';
 import { NumberCard } from './number-card';
 import { TowerStack } from './tower-stack';
+import { WeekChart } from './week-chart';
 
 const read = () => getTower().read();
 
-/** Shows the floors, total time, streak and sessions. */
+/** Shows the floors, total time, streak, sessions and the last 7 days. */
 export function TowerScreen() {
   const router = useRouter();
   const [tower, setTower] = useState(read);
   // Read again each time, because the day may have changed since.
   useFocusEffect(useCallback(() => setTower(read()), []));
   useWhenOpened(() => setTower(read()));
-  const { floors, todayDone, streak, total, sessions } = tower;
+  const { floors, todayDone, streak, total, sessions, days, average } = tower;
 
   return (
     <Page bar={<BottomBar current="tower" />}>
@@ -57,6 +58,8 @@ export function TowerScreen() {
         <NumberCard label="Streak" number={daysText(streak)} />
         <NumberCard label="Sessions" number={sessions} />
       </View>
+
+      <WeekChart average={average} days={days} />
     </Page>
   );
 }

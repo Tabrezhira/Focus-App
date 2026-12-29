@@ -1,7 +1,15 @@
 // The Tower's rules: floors, streak, totals, the last 7 days and the texts.
 import { describe, expect, it } from 'vitest';
 
-import { average, buildFloors, lastDays, sessionsText, streak, totalText } from '@/lib/rules/tower';
+import {
+  average,
+  barHeights,
+  buildFloors,
+  lastDays,
+  sessionsText,
+  streak,
+  totalText,
+} from '@/lib/rules/tower';
 
 const jan = (...days: number[]) => days.map((day) => `2027-01-${String(day).padStart(2, '0')}`);
 const day = (n: number) => jan(n)[0] ?? '';
@@ -94,4 +102,23 @@ describe('last 7 days', () => {
     // Possible if the phone's date was ahead for a while.
     expect(average(new Map([[day(9), 3600]]), day(6))).toBe(0);
   });
+});
+
+describe('chart bars', () => {
+  it('makes the longest day the tallest', () => {
+    const days = lastDays(
+      new Map([
+        [day(5), 60 * 60],
+        [day(6), 120 * 60],
+      ]),
+      day(6),
+    );
+    expect(barHeights(days)).toEqual([0, 0, 0, 0, 0, 0.5, 1]);
+  });
+
+  it('keeps a week of only short sessions low', () =>
+    expect(barHeights(lastDays(new Map([[day(6), 15 * 60]]), day(6))).at(-1)).toBe(0.25));
+
+  it('is flat without sessions', () =>
+    expect(barHeights(lastDays(new Map(), day(6)))).toEqual([0, 0, 0, 0, 0, 0, 0]));
 });

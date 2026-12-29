@@ -6,7 +6,7 @@ Each task starts with its failing test. Numbers are the rules in `specs.md`.
 - [x] 2. Reading the Tower from saved sessions, with a real test database (34, 40 to 43, 45 to 47, 51)
 - [x] 3. Bottom bar and moving between Focus and Tower (49, 50)
 - [x] 4. Tower page: floors, number cards, empty page (34 to 38, 40, 41)
-- [ ] 5. 7-day chart (42 to 44)
+- [x] 5. 7-day chart (42 to 44)
 - [ ] 6. Session complete: floor, streak and "See my Tower" (45 to 48)
 - [ ] 7. The new floor's movement (54)
 - [ ] 8. Large text, 360 dp width, dark theme and screen reader check (52, 53)
