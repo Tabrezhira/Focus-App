@@ -68,7 +68,7 @@ Install the test version, turn on the 4 permissions, then:
 | 6 | Turn the screen off for 10 minutes, then open an app | Still blocked | Not tested |
 | 7 | Restart the phone during a lock | Blocking comes back by itself | Not tested |
 | 8 | Move the clock 1 hour forward | Lock does not end | Not tested |
-| 9 | Turn on battery saver | Still blocked | Not tested |
+| 9 | Turn on battery saver | Still blocked | Pass. YouTube covered 1 s after opening, phone charging. Repeat on battery with check 6 |
 | 10 | Open a blocked app in split screen or a pop-up window | Write down what happens | Partly fails. Two blocked apps are covered, but with Focus App in the other half, the blocked app can be used (owner). Pop-up window not tested |
 
 On 2026-12-29 the owner reported checks 6 to 10 as passed, but the phone's log shows no lock after 13:00 that day and no restart since 17 December. They stay Not tested until they are run.
