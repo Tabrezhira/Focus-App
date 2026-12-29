@@ -229,6 +229,9 @@ Run over USB on 2026-12-29 with the test version, silent checks only.
 | 74 | One routine deleted and one switched off, both for the same time | Pass. Neither started |
 | 70 | The app is updated and opened again during the same time, after the lock was ended | Pass. No second start. The parachute itself was not tried |
 | 76 | Routines pages opened through a direct link during a lock | Pass. The Lock screen stays |
+| 65 | Battery saver on, screen off, app closed, USB power switched off in software | Pass. Locked by 19:05:00.4 |
+| 73 | Time zone moved one hour east and back | Pass. The next alarm moved from 20:25 to 19:25 and back, so it follows the local time |
+| 68, 73 | Clock moved from 18:58 to 19:35, routine from 19:20 to 23:30 | Pass. Locked 0.6 s later, until 23:30 |
 | 81 | Update from Batch 2 during a lock | Pass. The lock came back after 0.8 s, Chrome covered. Floors, total, streak, sessions and routines kept |
 
 **Still open.** These can make a sound, change a phone setting, or need the PIN:
@@ -238,8 +241,7 @@ Run over USB on 2026-12-29 with the test version, silent checks only.
 | 66, 72 | The notice 5 minutes before, and the message about a missing permission | Sound |
 | 69, 77 | A routine that waits for a dial session, and one that runs to its end with the app closed | Sound |
 | 79 | Stopping a ringing alarm during a lock | Sound |
-| 65 | Screen off, and battery saver on | PIN, unplugged phone |
-| 68, 73 | Late start and next start after a restart, and after a change of the clock or time zone | PIN, phone settings |
+| 68, 73 | Late start after a restart | PIN |
 | 70 | Parachute during a routine | The month's only parachute of the test version |
 | 65 to 68 | One overnight routine | Phone locked for the night, sound |
 
