@@ -8,7 +8,7 @@ Status: Draft 2 · 2026-12-29
 |---|---|---|---|---|---|
 | 0 | Setup, tests, first install, and a blocking test on the owner's phone | Done | None needed | n/a | Yes, 2026-12-29 |
 | 1 | Lock and Settings | Done | `docs/changes/archive/2026-12-29-batch-1-lock/` | Yes, 2026-12-29 | Yes, 2026-12-29 |
-| 2 | Tower | Building | `docs/changes/batch-2-tower/` | Yes, 2026-12-29 | No |
+| 2 | Tower | Done | `docs/changes/archive/2026-12-29-batch-2-tower/` | Yes, 2026-12-29 | Yes, 2026-12-29 |
 | 3 | Routines | Not started | `docs/changes/batch-3-routines/` | No | No |
 
 Batch 0 tests blocking first because it is the biggest risk. If it isn't reliable on the owner's phone, stop and show the owner the options before Batch 1.
@@ -21,8 +21,8 @@ Batch 0 tests blocking first because it is the biggest risk. If it isn't reliabl
 - The owner has tried the test version and approved it.
 
 ## Features
-- **Completed:** Lock, Settings. Rules are in `docs/specs/lock.md`.
-- **Pending:** Tower, Routines.
+- **Completed:** Lock, Settings and Tower. Rules are in `docs/specs/lock.md` and `docs/specs/tower.md`.
+- **Pending:** Routines.
 
 ## Known issues
 - **After a restart, apps can be used for about 12 seconds** after the PIN is entered. It was 53 seconds. The lock now starts before the PIN, but the phone is so busy just after unlocking that one check took 9.5 seconds.
@@ -100,6 +100,7 @@ Batch 0 tests blocking first because it is the biggest risk. If it isn't reliabl
 | 2026-12-29 | If the clock changes during a lock, the saved end time moves with it | A restart uses the saved end time |
 | 2026-12-29 | All times are shown as 24-hour, also on the blocked app page | The app used two styles for the same lock |
 | 2026-12-29 | Muted text on the light theme is `#666661` | `#6B6B66` was too faint on the dial's grey |
+| 2026-12-29 | The chart shows the minutes above each bar | Owner. The height alone is only a guess |
 | 2026-12-29 | Start session and the bottom bar ignore taps in the first half second after their page appears | A double tap must never start a lock that can't be cancelled |
 | 2026-12-29 | The bottom bar is our own small part, not a library's tabs | The start page must keep deciding between Lock screen, result and dial |
 | 2026-12-29 | Only Usage access and Display over other apps can end a lock when turned off | Owner. Blocking works without the other two |
@@ -210,6 +211,7 @@ Run over USB on 2026-12-29 with the test version, which is a release build. Rows
 | After the review: double tap on Done, "See my Tower" and the Suitcase's Done | Pass. No lock starts, and the right page stays |
 | After the review: a permission off for a moment, or still off, during a lock | Pass. The dial or Allow access shows, and "See my Tower" only when it can open |
 | After the review: Tower opened by a link while the app was closed | Pass. Back leads to the dial |
+| Minutes above the bars, up to 1440, also at 360 dp with 150% text and in dark * | Pass. Nothing is cut off |
 
 Unit tests only: the first floor of a new day on the result page, "That day's floor", the parachute result, and the Tower after midnight. They need a new day, or the only parachute.
 
@@ -232,4 +234,4 @@ Install the test version, turn on the 4 permissions, then:
 Checks 6 and 7 were run over USB on 2026-12-29, with the owner entering the PIN. Check 8 was done by the owner before the split screen fix.
 
 ## Open questions
-1. **Should the chart show the number of minutes above each bar?** Now only a screen reader gives the exact numbers. The approved wireframe has none. Recommended: yes, small numbers above the bars.
+None.

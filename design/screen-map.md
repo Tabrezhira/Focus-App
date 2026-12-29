@@ -19,7 +19,7 @@ Android app for the owner, used without an account. The bottom bar has Focus, To
 - Blocked app (shown over the blocked app): shows that the app is blocked · user can close it · goes to Lock screen · Batch 1 · done
 - Session complete (/): shows the time focused and how the session ended · user can finish, and from Batch 2 see the new floor · goes to Focus dial or Tower · Batch 1 · done
 - Settings (/settings): shows parachutes left, next refill, permission status, theme, sound and app version · user can change theme and sound, and open Allow access · goes to Focus dial or Allow access · Batch 1 · done
-- Tower (/tower): shows floors, streak, total hours, session count and a 7-day chart · user can scroll through the floors · goes to Focus dial · Batch 2 · building
+- Tower (/tower): shows floors, streak, total hours, session count and a 7-day chart · user can scroll through the floors · goes to Focus dial · Batch 2 · done
 - Routines (/routines): shows each schedule with its days, times and switch · user can switch a routine on or off unless it is running · goes to Edit routine · Batch 3 · planned
 - Edit routine (/routines/[id]): shows built-in templates, name, days, start and end time · user can create, change or delete a routine · goes to Routines · Batch 3 · planned
 

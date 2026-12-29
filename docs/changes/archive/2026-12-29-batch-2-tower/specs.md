@@ -15,7 +15,7 @@ Every rule gets at least one test. **P** means it is also checked on the phone. 
 41. **Sessions shows finished and all.** Example: 19 finished and 2 ended early → "19 of 21". A running session is not counted.
 
 ## Last 7 days
-42. **The chart shows today and the 6 days before it, today on the right.** Each bar is the time focused that day, and the longest day has the tallest bar.
+42. **The chart shows today and the 6 days before it, today on the right.** Each bar is the time focused that day, with the minutes above it, and the longest day has the tallest bar. P
 43. **A session counts for the day it started,** as in rule 23. Example: 23:30 to 00:30 → 60 min on the first day.
 44. **The average covers the last 7 days, or the days since the first session if that is shorter.** A day without a session counts as 0. Example: first session yesterday with 60 min, none today → 30.
 
@@ -29,7 +29,6 @@ Every rule gets at least one test. **P** means it is also checked on the phone. 
 49. **The bottom bar has Focus and Tower,** on those two pages only. The back button on the Tower goes to the dial. P
 50. **The Tower can't be opened during a lock.** If a lock starts, the Lock screen shows. P
 51. **The Tower is up to date each time it opens,** also after midnight with the app still open.
-
 55. **A quick double tap never starts a lock.** Added after the review. Taps in the first half second after a page appears do nothing on "Start session" and the bottom bar. Example: double tap "Done" on a result → the dial shows, and no lock starts. P
 
 ## Everywhere

@@ -8,7 +8,7 @@ import { useThemeColors } from '@/theme/use-theme-colors';
 
 const BAR_SPACE = 90;
 
-/** Seven bars. A screen reader reads the average and every day as one text. */
+/** Seven bars with their minutes. A screen reader reads the average and every day as one text. */
 export function WeekChart({ days, average }: { days: ChartDay[]; average: number }) {
   const colors = useThemeColors();
   const heights = barHeights(days);
@@ -22,10 +22,19 @@ export function WeekChart({ days, average }: { days: ChartDay[]; average: number
         <AppText variant="label">Average {average}</AppText>
       </View>
       <View style={styles.bars}>
-        {days.map(({ day, letter }, index) => {
+        {days.map(({ day, letter, minutes }, index) => {
           const isToday = index === days.length - 1;
           return (
             <View key={day} style={styles.day}>
+              <AppText
+                adjustsFontSizeToFit
+                maxFontSizeMultiplier={1.3}
+                muted={!isToday}
+                numberOfLines={1}
+                variant="label"
+              >
+                {minutes}
+              </AppText>
               <View
                 style={[
                   styles.bar,
