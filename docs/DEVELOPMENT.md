@@ -25,7 +25,7 @@ Batch 0 tests blocking first because it is the biggest risk. If it isn't reliabl
 - **Pending:** Lock, Settings, Tower, Routines.
 
 ## Known issues
-- **After a restart, apps can be used for about 53 seconds** before blocking comes back. Android tells apps late that the phone has started. A fix is built: the lock now starts before the PIN is entered. **It still needs a restart test.**
+- **After a restart, apps can be used for about 12 seconds** after the PIN is entered. It was 53 seconds. The lock now starts before the PIN, but the phone is so busy just after unlocking that one check took 9.5 seconds.
 - Now and then a check comes up to 2 seconds late while the phone is busy, so a blocked app can show for about 2 seconds.
 - Android 10 can't tell the app about a force stop. There, the lock continues when the app is opened. The owner's phone has Android 17.
 
@@ -87,7 +87,7 @@ Run over USB on 2026-12-29 with the test version.
 | Permission off for 1 minute | Pass. Ended after 60.5 s, saved as interrupted |
 | Swipe the app away | Pass. Still locked |
 | Chrome in split screen | Pass. Covered |
-| Restart during a lock | **Not tested yet** |
+| Restart during a lock | Pass. Lock running 3 minutes before the PIN was entered. Chrome covered about 12 s after unlocking, then in 0.8 s. End time still right, home and Phone open |
 
 ## Batch 0 phone test
 Install the test version, turn on the 4 permissions, then:

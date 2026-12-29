@@ -24,4 +24,4 @@ Batch 0 done, approved by the owner on 2026-12-29.
 - [ ] 18. Install the test version, owner tries it and approves
 
 Notes: the owner asked for tasks 1 to 5 in order, then stop. They are done and tried on the phone.
-Still to test: a restart during a lock (task 3). The owner has to enter the PIN.
+The restart test passed on 2026-12-29: about 12 s without blocking after the PIN, down from 53 s.
