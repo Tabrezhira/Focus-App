@@ -233,6 +233,7 @@ Run over USB on 2026-12-29 with the test version, silent checks only.
 | 73 | Time zone moved one hour east and back | Pass. The next alarm moved from 20:25 to 19:25 and back, so it follows the local time |
 | 68, 73 | Clock moved from 18:58 to 19:35, routine from 19:20 to 23:30 | Pass. Locked 0.6 s later, until 23:30 |
 | 68, 73 | Phone restarted 20 s before the start at 19:20 | Pass. Screen back at 19:20:22, locked at 19:20:32, before the PIN at 19:22:59, until 23:30. Chrome, opened a few seconds after the PIN, was covered only after 4.6 s, while the phone was still busy starting. Not measured again |
+| 65, 67 | After the review's fixes: app closed, start at 19:40 with 4 apps packed | Pass. Locked by 19:40:00.3. The packed Play Store stayed open, Chrome was covered 1.8 s after opening (0.6 s before, measured once each) |
 | 64, 80 | Empty text, third tab, and back from Routines | Pass, seen in task 10. Back leads to the dial |
 | 81 | Update from Batch 2 during a lock | Pass. The lock came back after 0.8 s, Chrome covered. Floors, total, streak, sessions and routines kept |
 
@@ -243,18 +244,17 @@ Run over USB on 2026-12-29 with the test version, silent checks only.
 | 66, 72 | The notice 5 minutes before, and the message about a missing permission | Sound |
 | 69, 77 | A routine that waits for a dial session, and one that runs to its end with the app closed | Sound |
 | 79 | Stopping a ringing alarm during a lock | Sound |
-| 67 | A routine uses the apps packed at that moment. All test routines ran with an empty Suitcase | Nothing |
 | 83 | The message when Android refuses a start | Sound, Unrestricted battery off for a moment |
 | 70 | Parachute during a routine | The month's only parachute of the test version |
 | 65 to 68 | One overnight routine | Phone locked for the night, sound |
 
 ### Batch 3 review, task 12
-A separate reviewer read all changes since Batch 2 on 2026-12-29. No way was found for a routine to start twice, or while it is off or deleted. Fixed afterwards, with unit tests for the clock rules only. The others need Android and were not tried on the phone yet:
+A separate reviewer read all changes since Batch 2 on 2026-12-29. No way was found for a routine to start twice, or while it is off or deleted. Fixed afterwards, with unit tests for the clock rules only. The others need Android. Of those, only the double tap was tried on the phone:
 
 | Finding | Fix |
 |---|---|
 | With Unrestricted battery off, Android can refuse a start, and nothing said so | A message, new rule 83 |
-| A double tap on "+ New" or a card could open the edit page twice, with an old copy below | Each page opens only once |
+| A double tap on "+ New" or a card could open the edit page twice, with an old copy below | Each page opens only once. Tried on both: one page. The second tap can select the Name field, so the keyboard opens |
 | Clock moved back a little: a routine saved in the middle of its time could start at once (71) | Only a clock that was more than a day ahead gets the exception |
 | Clock moved 8 days forward and back: a turn could start again (70) | Turns are remembered for 60 days |
 | The 5-minute notice could stay too long, or go away when another routine was changed (66) | Each routine has its own message, which goes away by itself |

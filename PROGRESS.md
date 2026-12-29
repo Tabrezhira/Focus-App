@@ -21,13 +21,13 @@ Last update: 2026-12-29
 - [ ] 13. Install the test version, owner tries it and approves
 
 Notes:
-- Task 12: 8 findings, all fixed (docs/DEVELOPMENT.md, Batch 3 review). **The phone still has the version from before the review.** Install the new one before going on with task 11. Rule 83 is new and needs the owner's approval.
+- Task 12: 8 findings, all fixed (docs/DEVELOPMENT.md, Batch 3 review). The fixed version is on the phone since 2026-12-29 and passed the silent checks. Of the fixes, the messages (66, 72, 83) are not tried yet: they make a sound. Rule 83 is new and needs the owner's approval.
 - Task 11: the silent checks passed (docs/DEVELOPMENT.md, Phone checklist). **Still open there:** everything with sound, the parachute, and the overnight routine. Ask the owner first. No test lock or routine is left on the phone. After a restart its USB answers only once the PIN is entered.
 - Task 10 is done, results in docs/DEVELOPMENT.md. TalkBack itself was not turned on, because it speaks. Do that in task 11 if the owner allows sound.
 - A routine that already ran today and is then changed to a later time today starts again today (rule 71). Without a change it starts once a day (rule 70).
 - Task 1, measured so far: exact alarms need no new permission, and in deep sleep a lock started 0.06 s late (docs/DEVELOPMENT.md). With the app closed it started on time (task 11). It also did with battery saver on and the screen off, so task 1 only misses a night of real sleep.
 - Task 2: the code is written. Clock opened during a lock on the phone. Still to do: stop a ringing alarm on this version. **No alarm, sound or vibration tests on the phone until the owner says so** (owner, 2026-12-29). A lock that finishes by itself also sends a notification that can sound, so end test locks by hand.
-- The phone has the test version of task 10. Switched-off test alarms named FocusTest are still in its Clock app: delete only those. The 06:00 alarm is the owner's.
+- The phone has the test version of task 12, without routines. Switched-off test alarms named FocusTest are still in its Clock app: delete only those. The 06:00 alarm is the owner's.
 - The daily version 0.2.0 is built (dist/focus-app.apk) and published on GitHub, but not installed. Ask the owner first. Never install 0.1.0: it has the double tap problem.
 - A restart during a lock with a blocked app open passed on the final version, 2026-12-29.
 - main has Batches 0, 1 and 2, merged on 2026-12-29 (pull request 1). Batch 3 goes on the branch feat/batch-3-routines. Push and publish only when the owner asks.
