@@ -55,7 +55,10 @@ class FocusLockModule : Module() {
       }
     }
 
-    Function("clearEnding") { id: String -> LockStore(context).clearEnding(id) }
+    Function("clearEnding") { id: String ->
+      LockStore(context).clearEnding(id)
+      LockNotifications(context).hideCompleted()
+    }
 
     AsyncFunction("listApps") {
       InstalledApps(context).choices().map { (id, name) -> mapOf("id" to id, "name" to name) }

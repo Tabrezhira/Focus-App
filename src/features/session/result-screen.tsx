@@ -1,0 +1,70 @@
+// How a session ended: complete, ended early or interrupted.
+import { StyleSheet, View } from 'react-native';
+
+import { AppText } from '@/components/app-text';
+import { Button } from '@/components/button';
+import { Icon } from '@/components/icon';
+import { Page } from '@/components/page';
+import type { EndedSession } from '@/lib/api/session-store';
+import { resultText } from '@/lib/rules/sessions';
+import { fonts, textSizes } from '@/theme/tokens';
+import { useThemeColors } from '@/theme/use-theme-colors';
+import { closeResult } from './session-state';
+
+/** Shows the time focused. Done goes back to the dial. */
+export function ResultScreen({ session }: { session: EndedSession }) {
+  const colors = useThemeColors();
+  const { title, time, detail } = resultText(session);
+  const isComplete = session.status === 'completed';
+  return (
+    <Page footer={<Button kind="main" label="Done" onPress={closeResult} />}>
+      <View accessibilityLiveRegion="polite" style={styles.middle}>
+        <View
+          style={[
+            styles.circle,
+            isComplete
+              ? { backgroundColor: colors.accent, borderColor: colors.accent }
+              : { borderColor: colors.textMuted },
+          ]}
+        >
+          {isComplete ? (
+            <Icon color={colors.onAccent} name="tick" size={48} />
+          ) : (
+            <Icon
+              color={colors.textMuted}
+              name={session.status === 'parachute' ? 'parachute' : 'broken'}
+              size={44}
+            />
+          )}
+        </View>
+        <AppText accessibilityRole="header" style={styles.center} variant="title">
+          {title}
+        </AppText>
+        <AppText
+          maxFontSizeMultiplier={1.3}
+          style={session.focusedSeconds < 60 ? styles.short : styles.time}
+        >
+          {time}
+        </AppText>
+        <AppText muted style={styles.center}>
+          {detail}
+        </AppText>
+      </View>
+    </Page>
+  );
+}
+
+const styles = StyleSheet.create({
+  middle: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: 16 },
+  circle: {
+    width: 100,
+    height: 100,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 50,
+    borderWidth: 2,
+  },
+  center: { textAlign: 'center' },
+  time: { fontFamily: fonts.mono, fontSize: textSizes.timer, fontWeight: '700' },
+  short: { fontFamily: fonts.mono, fontSize: 32, fontWeight: '700' },
+});

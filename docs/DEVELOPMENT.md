@@ -111,6 +111,24 @@ Run over USB on 2026-12-29 with the test version.
 | Suitcase during a lock | Pass. Buttons off, packed Chrome opens, YouTube covered |
 | Uninstall a packed app | Unit test only. No app of the owner's was uninstalled |
 
+## Batch 1 phone test, tasks 9 to 12
+Run over USB on 2026-12-29 with the test version.
+
+| Check | Result |
+|---|---|
+| Dial by finger and with the step buttons | Pass. Stops at 5 and 180, and the unlock time follows |
+| Dial click and vibration | Android's log shows both playing. How they feel is for the owner to judge |
+| Sound switched off | Pass. No vibration. No click is checked in code only |
+| Lock screen: packed app, Phone, back button | Pass. None of them ends the lock |
+| Usage access turned off for a few seconds during a lock | Pass. Countdown stays, warning shown, lock goes on |
+| Blocked app page on YouTube and Chrome | Pass. Icon and name shown after 0.6 s, Close goes home |
+| Parachute, let go after 1.1 s and 1.3 s | Pass. Still locked |
+| Parachute, full hold | The first tap on Done was missed, fixed |
+| No parachute left | Pass. Button off, "Next refill: 1 January" |
+| Timer ends in a covered app | Pass. Unlocked after 5 minutes, page gone, notification opens the result |
+| Dark theme and 150% text | Pass on the dial. 150% also on the Lock screen and blocked app page |
+| Screen reader | Not tried yet, planned in task 15 |
+
 ## Batch 0 phone test
 Install the test version, turn on the 4 permissions, then:
 

@@ -124,7 +124,7 @@ class LockService : Service() {
   }
 
   private fun finish(id: String, reason: EndReason) {
-    store.end(id, reason)
+    if (store.end(id, reason) && reason == EndReason.COMPLETED) notifications.showCompleted()
     finish()
   }
 

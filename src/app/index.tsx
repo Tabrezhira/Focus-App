@@ -7,6 +7,7 @@ import { AllowAccessScreen } from '@/features/allow-access/allow-access-screen';
 import { usePermissions } from '@/features/allow-access/use-permissions';
 import { FocusScreen } from '@/features/focus/focus-screen';
 import { LockScreen } from '@/features/lock/lock-screen';
+import { ResultScreen } from '@/features/session/result-screen';
 import { useSessionState } from '@/features/session/session-state';
 import { getSuitcase } from '@/lib/api/apps';
 import { allOn, homePage } from '@/lib/rules/setup';
@@ -35,6 +36,7 @@ export default function Home() {
       </AlwaysDark>
     );
   }
+  if (page === 'result' && ended) return <ResultScreen session={ended} />;
   if (page === 'allow-access') return <AllowAccessScreen onContinue={continueFromAccess} />;
   return <FocusScreen />;
 }

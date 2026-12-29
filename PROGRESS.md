@@ -14,9 +14,9 @@ Batch 0 done, approved by the owner on 2026-12-29.
 - [x] 8. Suitcase (3 to 6) · commit "add Allow access and Suitcase"
 - [x] 9. Focus dial, with sound and vibration (7 to 10, 31) · commit 2373ec3
 - [x] 10. Lock screen and parachute (17, 18, 20, 27 to 29) · commit 30bb72c
-- [x] 11. Blocked app page, in the final design (12, 13)
-- [ ] 12. Session complete and the end notification (19 to 21)   ← next
-- [ ] 13. Settings (30, 31)
+- [x] 11. Blocked app page, in the final design (12, 13) · commit 6e2090e
+- [x] 12. Session complete and the end notification (19 to 21)
+- [ ] 13. Settings (30, 31)   ← next
 - [ ] 14. Remove the Batch 0 test screen
 - [ ] 15. Large text, 360 dp width, dark theme and screen reader check
 - [ ] 16. Full phone checklist in a release build, and an update over the previous version (all P rules, 32, 33)

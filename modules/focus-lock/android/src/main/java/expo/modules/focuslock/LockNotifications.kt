@@ -45,6 +45,21 @@ class LockNotifications(private val context: Context) {
     warnedAbout = null
   }
 
+  /** Says that the timer ended. Tapping it opens the app, which shows the result. */
+  fun showCompleted() {
+    manager.createNotificationChannel(
+      NotificationChannel("completed", "Session complete", NotificationManager.IMPORTANCE_DEFAULT),
+    )
+    val message = builder("completed", "Session complete", "Your phone is open again.")
+      .setContentIntent(context.packageManager.getLaunchIntentForPackage(context.packageName)?.let(::open))
+      .setAutoCancel(true)
+      .build()
+    manager.notify(COMPLETED, message)
+  }
+
+  /** Removes the message, once the app has shown the result. */
+  fun hideCompleted() = manager.cancel(COMPLETED)
+
   private fun builder(channel: String, title: String, text: String) = Notification.Builder(context, channel)
     .setSmallIcon(android.R.drawable.ic_lock_lock)
     .setContentTitle(title)
@@ -56,5 +71,6 @@ class LockNotifications(private val context: Context) {
   companion object {
     const val RUNNING = 1
     private const val WARNING = 2
+    private const val COMPLETED = 3
   }
 }

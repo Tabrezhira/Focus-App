@@ -15,7 +15,11 @@ object LockKeeper {
     val forceStopped = wasForceStopped(context, lock.id)
     when (val reason = LockRules.endingAfterStop(store.remainingMs(), forceStopped)) {
       null -> LockService.start(context)
-      else -> store.end(lock.id, reason, if (forceStopped) store.lastFocusedMs else null)
+      else -> {
+        store.end(lock.id, reason, if (forceStopped) store.lastFocusedMs else null)
+        // The timer ended while the phone was off. If the app is open, it shows the result and removes this.
+        if (reason == EndReason.COMPLETED) LockNotifications(context).showCompleted()
+      }
     }
   }
 
