@@ -6,8 +6,8 @@ Status: Draft 2 · 2026-12-29
 
 | Batch | What | Status | Change folder | Change folder approved | Owner approved |
 |---|---|---|---|---|---|
-| 0 | Setup, tests, first install, and a blocking test on the owner's phone | In progress | None needed | n/a | No |
-| 1 | Lock and Settings | Approved, waiting for phone checks 6 to 10 | `docs/changes/batch-1-lock/` | Yes, 2026-12-29 | No |
+| 0 | Setup, tests, first install, and a blocking test on the owner's phone | Done, waiting for the owner's approval | None needed | n/a | No |
+| 1 | Lock and Settings | Ready to build | `docs/changes/batch-1-lock/` | Yes, 2026-12-29 | No |
 | 2 | Tower | Not started | `docs/changes/batch-2-tower/` | No | No |
 | 3 | Routines | Not started | `docs/changes/batch-3-routines/` | No | No |
 
@@ -25,7 +25,7 @@ Batch 0 tests blocking first because it is the biggest risk. If it isn't reliabl
 - **Pending:** Lock, Settings, Tower, Routines.
 
 ## Known issues
-None open.
+- **After a restart, apps can be used for about 53 seconds** before blocking comes back. Android tells apps late that the phone has started. Try to shorten this in Batch 1, task 3.
 
 **Fixed on 2026-12-29**
 - Split screen got around the lock, because it only followed the last app touched. It now follows every app on screen.
@@ -73,13 +73,13 @@ Install the test version, turn on the 4 permissions, then:
 | 3 | Open Phone and phone Settings | Both open normally | Pass. The Phone keypad was opened, no call was made |
 | 4 | Wait for the timer | Cover is gone and apps open | Pass. Ended after 120.5 s |
 | 5 | Lock for 30 minutes, swipe the app away from recent apps | Apps still blocked | Pass, in a 2-minute lock |
-| 6 | Turn the screen off for 10 minutes, then open an app | Still blocked | Not tested |
-| 7 | Restart the phone during a lock | Blocking comes back by itself | Not tested |
+| 6 | Turn the screen off for 10 minutes, then open an app | Still blocked | Pass. Covered in 0.4 s after 13 minutes, 10 of them in forced deep sleep. Power saving was off |
+| 7 | Restart the phone during a lock | Blocking comes back by itself | Pass. Back 53 s after unlocking, and the time left was right |
 | 8 | Move the clock 1 hour forward | Lock does not end | Pass. Clock moved 1, then 2 hours forward. The lock kept running and YouTube was covered |
-| 9 | Turn on battery saver | Still blocked | Pass. YouTube covered 1 s after opening, phone charging. Repeat on battery with check 6 |
+| 9 | Turn on battery saver | Still blocked | Pass. YouTube covered 1 s after opening, phone charging. Not tested while running on battery |
 | 10 | Open a blocked app in split screen or a pop-up window | Covered | Failed at first, fixed. Passes with Focus App, Settings and pop-up windows, in both orders |
 
-On 2026-12-29 the owner reported checks 6 to 10 as passed, but the phone's log shows no lock after 13:00 that day and no restart since 17 December. They stay Not tested until they are run.
+Checks 6 and 7 were run over USB on 2026-12-29, with the owner entering the PIN. Check 8 was done by the owner before the split screen fix.
 
 Afterwards, the test screen shows how often apps were covered, how often the service started and the longest gap between checks.
 

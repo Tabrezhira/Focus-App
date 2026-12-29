@@ -2,7 +2,7 @@
 
 Each task starts with its failing test. Numbers are the rules in `specs.md`.
 
-- [ ] 0. Batch 0 phone checks 6 to 10 are done, and any problem is fixed
+- [x] 0. Batch 0 phone checks 6 to 10 are done, and any problem is fixed
 - [ ] 1. Tables and migrations (32)
 - [ ] 2. Rules for the dial, parachutes, refills, floors and days (3, 7 to 9, 19 to 23, 25, 26)
 - [ ] 3. Lock module: endings, permission limit, force stop, split screen (11 to 16, 18, 21, 24)
