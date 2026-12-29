@@ -5,9 +5,9 @@ Last update: 2026-12-29
 - Batch 0 done, approved by the owner on 2026-12-29.
 - Batch 1 done, approved by the owner on 2026-12-29. Change folder: docs/changes/archive/2026-12-29-batch-1-lock/
 
-- [x] 1. Tower rules: floors, streak, totals, last 7 days, average (34, 35, 37, 39 to 44)
-- [ ] 2. Reading the Tower from saved sessions, with a real test database (34, 40 to 43, 45 to 47, 51)   ← next
-- [ ] 3. Bottom bar and moving between Focus and Tower (49, 50)
+- [x] 1. Tower rules: floors, streak, totals, last 7 days, average (34, 35, 37, 39 to 44) · commit 7d794ec
+- [x] 2. Reading the Tower from saved sessions, with a real test database (34, 40 to 43, 45 to 47, 51)
+- [ ] 3. Bottom bar and moving between Focus and Tower (49, 50)   ← next
 - [ ] 4. Tower page: floors, number cards, empty page (34 to 38, 40, 41)
 - [ ] 5. 7-day chart (42 to 44)
 - [ ] 6. Session complete: floor, streak and "See my Tower" (45 to 48)
