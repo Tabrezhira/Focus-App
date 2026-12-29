@@ -1,5 +1,5 @@
 # Progress
-No task in progress. Next: Batch 3, Routines. Write its change folder and wait for the owner's approval.
+No task in progress. The Batch 3 change folder, docs/changes/batch-3-routines/, waits for the owner's approval. No code before that.
 Last update: 2026-12-29
 
 - Batch 0 done, approved by the owner on 2026-12-29.
