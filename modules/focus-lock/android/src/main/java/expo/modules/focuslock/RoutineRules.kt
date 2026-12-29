@@ -66,7 +66,8 @@ sealed interface Step {
 
 object RoutineRules {
   private const val MINUTE_MS = 60_000L
-  private const val DAYS_REMEMBERED = 8L
+  private const val DAY_MS = 24 * 60 * MINUTE_MS
+  private const val DAYS_REMEMBERED = 60L
   private const val NOTICE_MS = 5 * MINUTE_MS
 
   // As short as the dial's shortest session.
@@ -89,7 +90,7 @@ object RoutineRules {
     }
   }
 
-  /** The [keys] still worth remembering. An overnight turn can be from the day before, and the clock can be moved a little. */
+  /** The [keys] still worth remembering. Long, so moving the clock forward and back doesn't start one again. */
   fun recent(keys: Set<String>, today: LocalDate): Set<String> = keys.filter {
     val date = runCatching { LocalDate.parse(it.substringAfterLast('|')) }.getOrNull()
     date != null && date >= today.minusDays(DAYS_REMEMBERED)
@@ -124,8 +125,10 @@ object RoutineRules {
 
   private fun hasNotice(turn: Turn, now: Long): Boolean = wasSavedBy(turn.start - NOTICE_MS, turn.routine, now)
 
-  // Saved in the future means the clock was ahead then. Such a routine would otherwise wait until that date.
-  private fun wasSavedBy(time: Long, routine: Routine, now: Long): Boolean = routine.since <= time || routine.since > now
+  // Saved more than a day in the future means the clock was far ahead then. Such a routine would otherwise wait until that
+  // date. A smaller difference is ignored, or a clock that goes back a little would start a turn in the middle.
+  private fun wasSavedBy(time: Long, routine: Routine, now: Long): Boolean =
+    routine.since <= time || routine.since > now + DAY_MS
 
   /** All turns from yesterday, which may still be going on, to the same weekday next week. */
   private fun turns(routines: List<Routine>, now: Long, zone: ZoneId): List<Turn> {

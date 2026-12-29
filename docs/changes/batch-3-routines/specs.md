@@ -40,3 +40,8 @@ Every rule gets at least one test. **P** means it is also checked on the phone. 
 ## What can still get around a routine
 - Switching it off before it starts.
 - Moving the phone's clock past it, turning off a permission, or a force stop.
+
+## Added by the review
+The owner has not approved this rule yet. That is part of task 13.
+
+83. **If Android refuses to start a routine, a notification says so.** This happens when Unrestricted battery is off. Example: "Deep Work Morning didn't start. Open Focus App to start it." Opening the app starts the rest under rule 68. P

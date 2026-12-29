@@ -39,8 +39,8 @@ class FocusLockModule : Module() {
     Function("setRoutines") { routines: List<RoutineRecord> ->
       val store = LockStore(context)
       val changed = routines.map { it.toRoutine() }
-      // An old message may be about a routine that was just switched off.
-      if (changed.toSet() != store.routines.toSet()) LockNotifications(context).hideRoutine()
+      // A message about a routine that was changed or switched off is no longer true.
+      (store.routines - changed.toSet()).forEach { LockNotifications(context).hideRoutine(it.id) }
       store.routines = changed
       RoutineKeeper.suitcase(context, store) // Keeps a copy for a start right after a restart.
       RoutineKeeper.check(context)

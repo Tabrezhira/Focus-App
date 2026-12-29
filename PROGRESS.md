@@ -17,13 +17,13 @@ Last update: 2026-12-29
 - [x] 9. Lock screen with the routine's name, and a lock that starts while the app is open (75, 76)
 - [x] 10. Large text, 360 dp width, dark theme and screen reader check (82)
 - [ ] 11. Phone checklist in a release build: all P rules, one overnight routine, an update over Batch 2 during a lock (81). The owner enters the PIN after a restart   ← next
-- [ ] 12. Separate review, fixes and docs
+- [x] 12. Separate review, fixes and docs
 - [ ] 13. Install the test version, owner tries it and approves
 
 Notes:
+- Task 12: 8 findings, all fixed (docs/DEVELOPMENT.md, Batch 3 review). **The phone still has the version from before the review.** Install the new one before going on with task 11. Rule 83 is new and needs the owner's approval.
 - Task 11: the silent checks passed (docs/DEVELOPMENT.md, Phone checklist). **Still open there:** everything with sound, the parachute, and the overnight routine. Ask the owner first. No test lock or routine is left on the phone. After a restart its USB answers only once the PIN is entered.
 - Task 10 is done, results in docs/DEVELOPMENT.md. TalkBack itself was not turned on, because it speaks. Do that in task 11 if the owner allows sound.
-- Tasks 4 to 6 have unit tests only. The alarm, notices, restart and permissions (65, 66, 68 to 70, 72 to 74) were not tried on the phone. That needs the Routines page or the phone checks of task 11.
 - A routine that already ran today and is then changed to a later time today starts again today (rule 71). Without a change it starts once a day (rule 70).
 - Task 1, measured so far: exact alarms need no new permission, and in deep sleep a lock started 0.06 s late (docs/DEVELOPMENT.md). With the app closed it started on time (task 11). It also did with battery saver on and the screen off, so task 1 only misses a night of real sleep.
 - Task 2: the code is written. Clock opened during a lock on the phone. Still to do: stop a ringing alarm on this version. **No alarm, sound or vibration tests on the phone until the owner says so** (owner, 2026-12-29). A lock that finishes by itself also sends a notification that can sound, so end test locks by hand.

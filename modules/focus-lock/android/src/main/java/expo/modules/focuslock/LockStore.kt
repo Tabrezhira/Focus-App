@@ -114,11 +114,11 @@ class LockStore(private val context: Context) {
 
   /** Forgets a start once the app has saved it. */
   fun clearStart(id: String) {
-    synchronized(LockStore::class.java) {
-      val others = texts("starts").filterNot { RoutineStart.fromText(it)?.id == id }.toSet()
-      prefs.edit().putStringSet("starts", others).commit()
-    }
+    synchronized(LockStore::class.java) { prefs.edit().putStringSet("starts", startsWithout(id)).commit() }
   }
+
+  private fun startsWithout(id: String): Set<String> =
+    texts("starts").filterNot { RoutineStart.fromText(it)?.id == id }.toSet()
 
   /** Endings the app has not saved in the database yet. */
   fun endings(): List<Ending> = texts("endings").mapNotNull(Ending::fromText).sortedBy { it.endedAt }
@@ -158,8 +158,12 @@ class LockStore(private val context: Context) {
   fun cancelStart(id: String, turn: String? = null) {
     synchronized(LockStore::class.java) {
       if (load()?.id != id) return
-      clearStart(id)
-      prefs.edit().remove("id").putStringSet("handled", texts("handled") - setOfNotNull(turn)).commit()
+      // In one write. A lock without its start would run without the app knowing about it.
+      prefs.edit()
+        .remove("id")
+        .putStringSet("starts", startsWithout(id))
+        .putStringSet("handled", texts("handled") - setOfNotNull(turn))
+        .commit()
     }
   }
 

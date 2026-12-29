@@ -26,7 +26,7 @@ object RoutineKeeper {
       is Step.Start -> start(context, store, step, now, today)
       is Step.Missing -> {
         showOnce(store, "missing:${step.turn.key}") {
-          missing?.let { LockNotifications(context).showMissing(step.turn.routine.name, it) }
+          missing?.let { LockNotifications(context).showMissing(step.turn, it) }
         }
         false
       }
@@ -45,19 +45,20 @@ object RoutineKeeper {
     if (!store.create(id, step.durationMs, allowed, start, turn.key)) return false
     return try {
       LockService.start(context)
-      LockNotifications(context).hideRoutine()
+      LockNotifications(context).hideRoutine(turn.routine.id)
       true
     } catch (e: RuntimeException) {
-      // Android refused. The next check, at the latest when the app opens, tries again.
+      // Android refused, for example because Unrestricted battery is off. Opening the app tries again.
       Log.w("FocusLock", "A routine could not start", e)
       store.cancelStart(id, turn.key)
+      showOnce(store, "failed:${turn.key}") { LockNotifications(context).showFailed(turn) }
       false
     }
   }
 
   private fun announce(context: Context, store: LockStore, now: Long, zone: ZoneId) {
     val turn = RoutineRules.toAnnounce(store.routines, store.shownMessages, now, zone) ?: return
-    showOnce(store, turn.key) { LockNotifications(context).announce(turn.routine.name, TIME.format(turn.routine.start)) }
+    showOnce(store, turn.key) { LockNotifications(context).announce(turn, TIME.format(turn.routine.start)) }
   }
 
   private fun showOnce(store: LockStore, key: String, show: () -> Unit) {

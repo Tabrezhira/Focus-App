@@ -25,8 +25,8 @@ class RoutineSavingTest {
     assertNull(RoutineStart.fromText("s1|r1|1|2|3|monday"))
   }
 
-  @Test fun `forgets turns of more than a week ago, but not the newest ones`() {
-    val keys = setOf("a|2027-01-01", "a|2027-01-12", "b|2027-01-20", "missing:a|2027-01-02", "damaged")
-    assertEquals(setOf("a|2027-01-12", "b|2027-01-20"), RoutineRules.recent(keys, LocalDate.of(2027, 1, 20)))
+  @Test fun `remembers turns for 60 days, so moving the clock doesn't bring one back`() {
+    val keys = setOf("a|2027-01-01", "a|2027-01-12", "b|2027-03-10", "missing:a|2027-01-02", "damaged")
+    assertEquals(setOf("a|2027-01-12", "b|2027-03-10"), RoutineRules.recent(keys, LocalDate.of(2027, 3, 10)))
   }
 }

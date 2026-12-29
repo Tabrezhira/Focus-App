@@ -79,6 +79,13 @@ class RoutineRulesTest {
     assertEquals(at("2027-01-04T08:55"), next(listOf(saved), at("2027-01-04T08:00")))
   }
 
+  @Test fun `a routine saved in the middle stays closed if the clock then goes back a little`() {
+    // Saved at a shown 09:30, but the clock was 20 minutes ahead.
+    val saved = work.copy(since = at("2027-01-04T09:30"))
+    assertNull(due(saved, at("2027-01-04T09:10")))
+    assertEquals("work", due(saved, at("2027-01-05T09:00"))?.routine?.id)
+  }
+
   @Test fun `the next check is the notice, then the start`() {
     assertEquals(at("2027-01-04T08:55"), next(listOf(work), at("2027-01-04T08:00")))
     assertEquals(at("2027-01-04T09:00"), next(listOf(work), at("2027-01-04T08:55")))

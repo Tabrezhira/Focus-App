@@ -31,7 +31,8 @@ A routine must start while the app is closed, and only the lock module runs then
 | Part | What |
 |---|---|
 | `RoutineRules.kt` | Next start, late start, once a day. No Android code, so every rule is unit tested |
-| `RoutineStore.kt` | The module's list, handled starts and waiting starts |
+| `LockStore.kt` | Also keeps the module's list, handled starts and waiting starts |
+| `RoutineKeeper.kt` | Does what is due: starts, announces, sets the next alarm |
 | `RoutineAlarm.kt` | Sets the alarm and receives it |
 | `LockService`, `LockKeeper`, `RestartReceiver` | Run the check at the end of a lock and after a restart |
 | `TimeWindow.kt` | Android's clock window for choosing times |

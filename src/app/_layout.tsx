@@ -36,8 +36,9 @@ export default function RootLayout() {
           {/* No movement and never twice, because these are tabs and not deeper pages. */}
           <Stack.Screen dangerouslySingular name="tower" options={{ animation: 'none' }} />
           <Stack.Screen dangerouslySingular name="routines/index" options={{ animation: 'none' }} />
-          <Stack.Screen name="routines/new" />
-          <Stack.Screen name="routines/[id]" />
+          {/* Never twice, or a double tap leaves an old copy below the page. */}
+          <Stack.Screen dangerouslySingular name="routines/new" />
+          <Stack.Screen dangerouslySingular name="routines/[id]" />
           <Stack.Screen name="suitcase" />
           <Stack.Screen name="settings" />
           <Stack.Screen name="allow-access" />
