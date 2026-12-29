@@ -22,7 +22,8 @@ Batch 0 tests blocking first because it is the biggest risk. If it isn't reliabl
 
 ## Features
 - **Completed:** none yet.
-- **Pending:** Lock, Settings, Tower, Routines.
+- **Built, waiting for the owner's approval:** Lock, Settings.
+- **Pending:** Tower, Routines.
 
 ## Known issues
 - **After a restart, apps can be used for about 12 seconds** after the PIN is entered. It was 53 seconds. The lock now starts before the PIN, but the phone is so busy just after unlocking that one check took 9.5 seconds.
@@ -127,7 +128,30 @@ Run over USB on 2026-12-29 with the test version.
 | No parachute left | Pass. Button off, "Next refill: 1 January" |
 | Timer ends in a covered app | Pass. Unlocked after 5 minutes, page gone, notification opens the result |
 | Dark theme and 150% text | Pass on the dial. 150% also on the Lock screen and blocked app page |
-| Screen reader | Not tried yet, planned in task 15 |
+| Screen reader | See tasks 13 to 16 |
+
+## Batch 1 phone test, tasks 13 to 16
+Run over USB on 2026-12-29 with the test version, which is a release build. These ran before the review fixes, except where noted.
+
+| Check | Result |
+|---|---|
+| Theme, and sound off | Pass. Applied at once, and kept after closing the app |
+| All pages at 360 dp wide with 150% text, light and dark | Pass after 2 fixes. The parachute sheet was not looked at in this size |
+| Screen reader (TalkBack) | Pass. Names, roles and states are right, the dial moves with up and down, and the parachute has a confirm step |
+| Update over the previous version during a lock | Pass. The lock came back by itself after 1.4 s. Suitcase, parachutes, theme, sound and length kept |
+| Usage access, Display over other apps or Unrestricted battery off | Pass. Allow access shows, and its button opens the right setting |
+| Packed app, Phone and phone Settings during a lock | Pass |
+| YouTube and Chrome during a lock | Pass. Covered |
+| Focus App and YouTube in split screen | Pass. Covered |
+| Swipe the app away | Pass. Still locked, Chrome covered |
+| Power saving on, set to run on battery | Pass. YouTube covered |
+| Timer ends while the app is not open | Pass. Notification shown, result shown once |
+| Usage access off for 1 minute | Pass. Warning shown, ended after 60.7 s as interrupted |
+| Force stop | Pass. Interrupted, and the parachute is kept |
+| Daily version, looked at but not installed | Pass. No internet permission, no test buttons, signed, no key or password inside |
+| After the review fixes: dial by finger and buttons, blocked app page, Close, packed app, Phone, parachute sheet | Pass. A slow drag of 10 ticks moves exactly 10 steps |
+
+Not repeated on this build, because they need the owner's PIN or the clock: restart during a lock, screen off for a long time, and a changed clock. They passed on earlier builds. The review fixes that touch them have unit tests only.
 
 ## Batch 0 phone test
 Install the test version, turn on the 4 permissions, then:
@@ -146,8 +170,6 @@ Install the test version, turn on the 4 permissions, then:
 | 10 | Open a blocked app in split screen or a pop-up window | Covered | Failed at first, fixed. Passes with Focus App, Settings and pop-up windows, in both orders |
 
 Checks 6 and 7 were run over USB on 2026-12-29, with the owner entering the PIN. Check 8 was done by the owner before the split screen fix.
-
-Afterwards, the test screen shows how often apps were covered, how often the service started and the longest gap between checks.
 
 ## Open questions
 None.

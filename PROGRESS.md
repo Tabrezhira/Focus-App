@@ -18,10 +18,10 @@ Batch 0 done, approved by the owner on 2026-12-29.
 - [x] 12. Session complete and the end notification (19 to 21) · commit 9bef8c9
 - [x] 13. Settings (30, 31) · commit 89ba150
 - [x] 14. Remove the Batch 0 test screen · commit 047ec82
-- [x] 15. Large text, 360 dp width, dark theme and screen reader check
-- [ ] 16. Full phone checklist in a release build, and an update over the previous version (all P rules, 32, 33)   ← next
-- [ ] 17. Separate review, fixes and docs
+- [x] 15. Large text, 360 dp width, dark theme and screen reader check · commit 10c6116
+- [x] 16. Full phone checklist in a release build, and an update over the previous version (all P rules, 32, 33)
+- [ ] 17. Separate review, fixes and docs   ← next
 - [ ] 18. Install the test version, owner tries it and approves
 
-Notes: tasks 1 to 8 are done and tried on the phone. The owner asked to stop after 8. Until task 9, `/focus` shows the test screen.
-The restart test passed on 2026-12-29: about 12 s without blocking after the PIN, down from 53 s.
+Notes: the restart test passed on 2026-12-29: about 12 s without blocking after the PIN, down from 53 s.
+The daily version is built but not installed. It needs the owner's approval of Batch 1 first.

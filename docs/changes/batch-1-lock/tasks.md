@@ -18,6 +18,6 @@ Each task starts with its failing test. Numbers are the rules in `specs.md`.
 - [x] 13. Settings (30, 31)
 - [x] 14. Remove the Batch 0 test screen
 - [x] 15. Large text, 360 dp width, dark theme and screen reader check
-- [ ] 16. Full phone checklist in a release build, and an update over the previous version (all P rules, 32, 33)
+- [x] 16. Full phone checklist in a release build, and an update over the previous version (all P rules, 32, 33)
 - [ ] 17. Separate review, fixes and docs
 - [ ] 18. Install the test version, owner tries it and approves
