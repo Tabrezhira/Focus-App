@@ -16,13 +16,13 @@ Last update: 2026-12-29
 - [x] 8. Edit routine page with templates, days, times and delete (56 to 63)
 - [x] 9. Lock screen with the routine's name, and a lock that starts while the app is open (75, 76)
 - [x] 10. Large text, 360 dp width, dark theme and screen reader check (82)
-- [ ] 11. Phone checklist in a release build: all P rules, one overnight routine, an update over Batch 2 during a lock (81). The owner enters the PIN after a restart   ← next
+- [x] 11. Phone checklist in a release build: all P rules, one overnight routine, an update over Batch 2 during a lock (81). The owner enters the PIN after a restart (silent checks passed, the rest skipped by the owner)
 - [x] 12. Separate review, fixes and docs
-- [ ] 13. Install the test version, owner tries it and approves
+- [ ] 13. Install the test version, owner tries it and approves   ← next
 
 Notes:
 - **The owner skipped the remaining sound checks** on 2026-12-29 (66, 69, 72, 77, 79, 83). They are listed as not seen on a phone in docs/DEVELOPMENT.md. Never run sound tests yourself.
-- Next: one overnight routine on a night the owner chooses, then the owner's approval (task 13).
+- The owner also skipped the overnight routine. Next: the owner tries Routines and approves, including rule 83 (task 13).
 - Task 12: 8 findings, all fixed (docs/DEVELOPMENT.md, Batch 3 review). The fixed version is on the phone since 2026-12-29 and passed the silent checks. Of the fixes, the messages (66, 72, 83) are not tried yet: they make a sound. Rule 83 is new and needs the owner's approval.
 - Task 11: the silent checks passed (docs/DEVELOPMENT.md, Phone checklist). **Still open there:** everything with sound, the parachute, and the overnight routine. Ask the owner first. No test lock or routine is left on the phone. After a restart its USB answers only once the PIN is entered.
 - Task 10 is done, results in docs/DEVELOPMENT.md. TalkBack itself was not turned on, because it speaks. Do that in task 11 if the owner allows sound.

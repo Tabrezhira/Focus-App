@@ -245,13 +245,8 @@ Run over USB on 2026-12-29 with the test version, silent checks only.
 | 69, 77 | A routine that waits for a dial session, and one that runs to its end with the app closed |
 | 79 | Stopping a ringing alarm during a lock, on this version. The Clock app itself opened during a lock |
 | 83 | The message when Android refuses a start |
-
-**Still open:**
-
-| Rule | Check | Needs |
-|---|---|---|
-| 65 to 68 | One overnight routine | The owner chooses the night |
-| 70 | Parachute during a routine | The test version's only parachute until 1 January. Only if the owner asks |
+| 65 to 68 | One overnight routine. The rules for midnight have unit tests |
+| 70 | Parachute during a routine. It would use the test version's only one until 1 January |
 
 ### Batch 3 review, task 12
 A separate reviewer read all changes since Batch 2 on 2026-12-29. No way was found for a routine to start twice, or while it is off or deleted. Fixed afterwards, with unit tests for the clock rules only. The others need Android. Of those, only the double tap was tried on the phone:
