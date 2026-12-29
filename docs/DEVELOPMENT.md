@@ -195,6 +195,18 @@ Run over USB on 2026-12-29 with the test version. Pages with many or no floors u
 | No floors | Pass. Message and "Start focusing", which goes to the dial |
 | Opening the Tower during a lock, through a direct link | Pass. The Lock screen stays |
 
+## Batch 3, task 1: starting on time
+Measured on the owner's phone on 2026-12-29 with temporary code, `setExactAndAllowWhileIdle`, and Unrestricted battery on.
+
+| Check | Result |
+|---|---|
+| Exact alarms without a new permission | Allowed |
+| Screen on | 12 ms late |
+| Forced deep sleep, screen off: after 1 min, 1 min later, and 5 min later | 21, 23 and 59 ms late. No 15-minute delay |
+| The last of those starts a lock | Pass. The lock started and was still running 20 s later |
+| App closed | Not measured. Android kept the app in memory |
+| Battery saver, a night of real sleep | Not measured. The phone was plugged in and the sleep was forced |
+
 ## Batch 2 phone test, tasks 5 to 9
 Run over USB on 2026-12-29 with the test version, which is a release build. Rows marked * used a temporary build with made-up data.
 

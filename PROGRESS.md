@@ -21,7 +21,7 @@ Last update: 2026-12-29
 - [ ] 13. Install the test version, owner tries it and approves
 
 Notes:
-- Task 1, measured so far: an exact alarm is allowed without a new permission, and one with the screen on came 12 ms late. **Still to do:** the screen off in deep sleep, two alarms 5 minutes apart, battery saver, and starting the lock from the alarm.
+- Task 1, measured so far: exact alarms need no new permission, and in deep sleep a lock started 0.06 s late (docs/DEVELOPMENT.md). **Still to do:** the same with the app closed, because Android kept it in memory, and with battery saver on.
 - Task 2: the code is written. Clock opened during a lock on the phone. Still to do: stop a ringing alarm on this version. **No alarm, sound or vibration tests on the phone until the owner says so** (owner, 2026-12-29). A lock that finishes by itself also sends a notification that can sound, so end test locks by hand.
 - The owner's phone has a temporary measuring version (version code 2) with test alarms named FocusTest in the Clock app. Replace the version and delete only those alarms. The 06:00 alarm is the owner's.
 - The daily version 0.2.0 is built (dist/focus-app.apk) and published on GitHub, but not installed. Ask the owner first. Never install 0.1.0: it has the double tap problem.
