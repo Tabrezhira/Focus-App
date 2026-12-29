@@ -1,6 +1,6 @@
 # Batch 1: Lock
 
-Status: Waiting for owner approval · 2026-12-29
+Status: Approved by the owner · 2026-12-29
 
 ## Why
 Batch 0 showed that the app can block other apps on this phone. Batch 1 turns that test into the real app, with your design.

@@ -7,7 +7,7 @@ Status: Draft 2 · 2026-12-29
 | Batch | What | Status | Change folder | Change folder approved | Owner approved |
 |---|---|---|---|---|---|
 | 0 | Setup, tests, first install, and a blocking test on the owner's phone | In progress | None needed | n/a | No |
-| 1 | Lock and Settings | Change folder written | `docs/changes/batch-1-lock/` | No | No |
+| 1 | Lock and Settings | Approved, waiting for phone checks 6 to 10 | `docs/changes/batch-1-lock/` | Yes, 2026-12-29 | No |
 | 2 | Tower | Not started | `docs/changes/batch-2-tower/` | No | No |
 | 3 | Routines | Not started | `docs/changes/batch-3-routines/` | No | No |
 
