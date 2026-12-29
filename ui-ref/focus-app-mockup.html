@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>blockit — Tactile Focus UI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-app: #F3F3EF;
+      --bg-card: #FFFFFF;
+      --bg-card-alt: #E8E8E3;
+      --border-hairline: #D8D8D2;
+      --text-primary: #121212;
+      --text-muted: #787873;
+      --accent: #FF4D00;
+      --accent-soft: rgba(255, 77, 0, 0.12);
+      --bezel: #1A1A1A;
+      --dial-tick: #A8A8A2;
+      --dial-tick-major: #121212;
+      --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.04);
+      --dot-bg: rgba(18, 18, 18, 0.06);
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #0E0E0E;
+      --bg-card: #18181A;
+      --bg-card-alt: #222225;
+      --border-hairline: #2A2A2E;
+      --text-primary: #F4F4F2;
+      --text-muted: #8E8E93;
+      --accent: #FF4D00;
+      --accent-soft: rgba(255, 77, 0, 0.16);
+      --bezel: #242426;
+      --dial-tick: #48484D;
+      --dial-tick-major: #F4F4F2;
+      --shadow-card: 0 4px 14px rgba(0, 0, 0, 0.35);
+      --dot-bg: rgba(255, 255, 255, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #DCDCD6;
+      background-image: radial-gradient(rgba(0, 0, 0, 0.09) 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: var(--text-primary);
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.3s ease;
+    }
+
+    [data-theme="dark"] body,
+    html[data-theme="dark"] body {
+      background-color: #060607;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .micro-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* Mobile Device Shell */
+    .device-shell {
+      width: 100%;
+      max-width: 400px;
+      height: 844px;
+      max-height: 94dvh;
+      background-color: var(--bg-app);
+      border-radius: 46px;
+      box-shadow:
+        0 0 0 10px var(--bezel),
+        0 0 0 12px rgba(255, 255, 255, 0.08),
+        0 30px 70px -12px rgba(0, 0, 0, 0.45);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        background: var(--bg-app);
+        background-image: none;
+      }
+      .device-shell {
+        max-width: 100%;
+        height: 100dvh;
+        max-height: 100dvh;
+        border-radius: 0;
+        box-shadow: none;
+      }
+    }
+
+    /* Tactile Cards */
+    .te-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 20px;
+      box-shadow: var(--shadow-card);
+      transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.15s ease;
+    }
+
+    .te-card-alt {
+      background-color: var(--bg-card-alt);
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
+    }
+
+    /* Tactile Hardware Button */
+    .te-btn {
+      position: relative;
+      transition: transform 0.1s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.15s ease, background-color 0.2s ease;
+    }
+    .te-btn:active {
+      transform: scale(0.97) translateY(1px);
+    }
+
+    /* Hide Scrollbars */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Analog Wheel Dial */
+    .dial-viewport {
+      position: relative;
+      width: 100%;
+      height: 112px;
+      overflow: hidden;
+      cursor: grab;
+      touch-action: pan-y;
+      background-color: var(--bg-card-alt);
+      border: 1px solid var(--border-hairline);
+      border-radius: 20px;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+    .dial-viewport:active {
+      cursor: grabbing;
+    }
+    .dial-track {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      display: flex;
+      align-items: flex-end;
+      will-change: transform;
+    }
+    .dial-fade-left,
+    .dial-fade-right {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 48px;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .dial-fade-left {
+      left: 0;
+      background: linear-gradient(to right, var(--bg-card-alt) 15%, transparent);
+    }
+    .dial-fade-right {
+      right: 0;
+      background: linear-gradient(to left, var(--bg-card-alt) 15%, transparent);
+    }
+    .dial-needle {
+      position: absolute;
+      top: 10px;
+      bottom: 10px;
+      left: 50%;
+      width: 2.5px;
+      transform: translateX(-50%);
+      background-color: var(--accent);
+      border-radius: 2px;
+      z-index: 20;
+      pointer-events: none;
+      box-shadow: 0 0 10px rgba(255, 77, 0, 0.55);
+    }
+    .dial-needle::before {
+      content: '';
+      position: absolute;
+      top: -3px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 7px;
+      height: 7px;
+      background-color: var(--accent);
+      border-radius: 50%;
+    }
+
+    /* Hardware Toggle Switch */
+    .te-switch {
+      width: 46px;
+      height: 26px;
+      border-radius: 999px;
+      background-color: var(--bg-card-alt);
+      border: 1px solid var(--border-hairline);
+      position: relative;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .te-switch[data-checked="true"] {
+      background-color: var(--accent);
+      border-color: var(--accent);
+    }
+    .te-switch-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background-color: #FFFFFF;
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+    .te-switch[data-checked="true"] .te-switch-thumb {
+      transform: translateX(20px);
+    }
+
+    /* Bottom Sheet Animations */
+    .sheet-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .sheet-panel {
+      transform: translateY(100%);
+      transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .sheet-backdrop.open .sheet-panel {
+      transform: translateY(0);
+    }
+
+    /* Shake Animation for Blocked App Test */
+    @keyframes te-shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake {
+      animation: te-shake 0.38s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    /* Tower Floor Drop Animation */
+    @keyframes floor-drop {
+      0% { opacity: 0; transform: translateY(-22px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .floor-new {
+      animation: floor-drop 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Parachute Float Animation */
+    @keyframes parachute-float {
+      0% { transform: translateY(-40px) rotate(-6deg); opacity: 0; }
+      25% { opacity: 1; }
+      65% { transform: translateY(10px) rotate(5deg); opacity: 1; }
+      100% { transform: translateY(45px) rotate(-3deg); opacity: 0; }
+    }
+    .animate-parachute {
+      animation: parachute-float 1.3s ease-in-out forwards;
+    }
+
+    /* Pulse LED */
+    @keyframes led-pulse {
+      0%, 100% { opacity: 1; box-shadow: 0 0 8px #FF4D00; }
+      50% { opacity: 0.45; box-shadow: 0 0 2px #FF4D00; }
+    }
+    .led-dot {
+      animation: led-pulse 2s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Centered Mobile Device Shell -->
+  <div id="device-shell" class="device-shell">
+
+    <!-- Status Bar -->
+    <div id="status-bar" class="px-6 pt-3.5 pb-1.5 flex items-center justify-between text-[12px] font-mono-tech font-semibold shrink-0 z-20">
+      <span id="status-time">18:01</span>
+      <!-- Subtle Speaker Pill -->
+      <div class="w-16 h-1.5 rounded-full bg-current opacity-15"></div>
+      <div class="flex items-center gap-1.5">
+        <!-- Signal -->
+        <svg width="14" height="10" viewBox="0 0 14 10" fill="currentColor" class="opacity-80">
+          <rect x="0" y="6" width="2.2" height="4" rx="0.6"/>
+          <rect x="3.5" y="4" width="2.2" height="6" rx="0.6"/>
+          <rect x="7" y="2" width="2.2" height="8" rx="0.6"/>
+          <rect x="10.5" y="0" width="2.2" height="10" rx="0.6" opacity="0.35"/>
+        </svg>
+        <!-- Battery -->
+        <div class="flex items-center gap-0.5">
+          <div class="w-5 h-2.5 border border-current rounded-[3px] p-[1.5px] flex items-center opacity-85">
+            <div class="w-3/4 h-full bg-current rounded-[1px]"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top App Header -->
+    <header class="px-5 py-2.5 flex items-center justify-between shrink-0 z-20">
+      <div class="flex items-center gap-1.5">
+        <span class="text-[20px] font-bold tracking-tight lowercase leading-none">blockit</span>
+        <span class="w-2 h-2 rounded-full bg-[#FF4D00] inline-block mt-0.5"></span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Parachute Count Pill -->
+        <button id="btn-parachute-pill" onclick="openParachuteInfo()" class="te-btn h-8 px-2.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-card)] flex items-center gap-1.5 text-[12px] font-mono-tech font-semibold" title="Emergency Parachutes">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FF4D00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 12a10 10 0 0 0-20 0Z"/>
+            <path d="M12 2v20"/>
+            <path d="M4 12l8 10 8-10"/>
+          </svg>
+          <span id="header-parachute-count">1</span>
+        </button>
+
+        <!-- Sound / Haptics Toggle -->
+        <button id="btn-sound-toggle" onclick="toggleSound()" class="te-btn w-8 h-8 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-card)] flex items-center justify-center" title="Toggle Mechanical Sound">
+          <svg id="icon-sound-on" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <svg id="icon-sound-off" class="hidden opacity-45" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <line x1="23" y1="9" x2="17" y2="15"/>
+            <line x1="17" y1="9" x2="23" y2="15"/>
+          </svg>
+        </button>
+
+        <!-- Light / Dark Theme Toggle -->
+        <button id="btn-theme-toggle" onclick="toggleTheme()" class="te-btn w-8 h-8 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-card)] flex items-center justify-center" title="Switch Theme">
+          <svg id="icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg id="icon-sun" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1" x2="12" y2="3"/>
+            <line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/>
+            <line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Viewport -->
+    <main class="flex-1 overflow-y-auto no-scrollbar px-5 pb-24 pt-2 relative">
+
+      <!-- ================= TAB 1: FOCUS ================= -->
+      <section id="tab-focus" class="space-y-4">
+
+        <!-- Digital Readout Card -->
+        <div class="te-card p-5 flex flex-col items-center text-center relative overflow-hidden">
+          <div class="w-full flex items-center justify-between mb-2">
+            <span class="micro-label">SESSION DURATION</span>
+            <span id="unlocks-at-badge" class="font-mono-tech text-[11px] font-medium px-2 py-0.5 rounded-md bg-[var(--bg-card-alt)] text-[var(--text-muted)]">
+              UNLOCKS AT 18:46
+            </span>
+          </div>
+
+          <div id="duration-display" class="font-mono-tech text-[52px] font-bold tracking-tight leading-none my-2 text-[var(--text-primary)]">
+            45 <span class="text-[22px] font-medium text-[var(--text-muted)]">MIN</span>
+          </div>
+
+          <!-- Quick +/- Step Controls -->
+          <div class="flex items-center gap-2 mt-1">
+            <button onclick="stepDuration(-15)" class="te-btn px-2.5 py-1 rounded-lg bg-[var(--bg-card-alt)] border border-[var(--border-hairline)] font-mono-tech text-[11px] font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)]">-15M</button>
+            <button onclick="stepDuration(-5)" class="te-btn px-3 py-1 rounded-lg bg-[var(--bg-card-alt)] border border-[var(--border-hairline)] font-mono-tech text-[11px] font-semibold">-5M</button>
+            <button onclick="stepDuration(5)" class="te-btn px-3 py-1 rounded-lg bg-[var(--bg-card-alt)] border border-[var(--border-hairline)] font-mono-tech text-[11px] font-semibold">+5M</button>
+            <button onclick="stepDuration(15)" class="te-btn px-2.5 py-1 rounded-lg bg-[var(--bg-card-alt)] border border-[var(--border-hairline)] font-mono-tech text-[11px] font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)]">+15M</button>
+          </div>
+        </div>
+
+        <!-- Tactile Analog Wheel Selector -->
+        <div>
+          <div class="flex items-center justify-between px-1 mb-1.5">
+            <span class="micro-label">ANALOG DIAL · DRAG OR SCROLL</span>
+            <span class="micro-label text-[#FF4D00]">5M – 180M</span>
+          </div>
+          <div id="dial-viewport" class="dial-viewport" aria-label="Duration analog dial">
+            <div class="dial-fade-left"></div>
+            <div class="dial-fade-right"></div>
+            <div class="dial-needle"></div>
+            <div id="dial-track" class="dial-track"></div>
+          </div>
+        </div>
+
+        <!-- The Suitcase Card -->
+        <button onclick="openSuitcaseSheet()" class="te-card te-btn w-full p-4 text-left flex items-center justify-between group">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="micro-label text-[var(--text-primary)]">THE SUITCASE</span>
+              <span id="suitcase-count-badge" class="font-mono-tech text-[10px] font-bold px-1.5 py-0.5 rounded bg-[var(--accent-soft)] text-[#FF4D00]">2/4</span>
+            </div>
+            <p class="text-[12px] text-[var(--text-muted)] mt-0.5">Essential apps allowed while locked</p>
+            <div id="suitcase-preview-icons" class="flex items-center gap-2 mt-2.5">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+          <div class="w-8 h-8 rounded-full bg-[var(--bg-card-alt)] border border-[var(--border-hairline)] flex items-center justify-center shrink-0">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"/>
+            </svg>
+          </div>
+        </button>
+
+        <!-- Primary CTA -->
+        <button onclick="startSession()" class="te-btn w-full py-4 rounded-2xl bg-[#FF4D00] text-white font-mono-tech text-[14px] font-bold tracking-widest uppercase shadow-[0_6px_20px_rgba(255,77,0,0.32)] flex items-center justify-center gap-2.5">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          START SESSION
+        </button>
+
+      </section>
+
+      <!-- ================= TAB 2: THE TOWER ================= -->
+      <section id="tab-tower" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="micro-label">ARCHITECTURAL STREAK</span>
+            <h2 class="text-[20px] font-bold tracking-tight leading-tight">The Tower</h2>
+          </div>
+          <button onclick="simulateCompletedDay()" class="te-btn px-3 py-1.5 rounded-xl bg-[var(--bg-card)] border border-[var(--border-hairline)] font-mono-tech text-[10px] font-bold uppercase tracking-wider flex items-center gap-1.5 hover:border-[#FF4D00]">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#FF4D00]"></span>
+            + Simulate Day
+          </button>
+        </div>
+
+        <!-- Tower Visualization Card -->
+        <div class="te-card p-5 relative overflow-hidden flex flex-col items-center">
+          <div class="w-full flex items-center justify-between mb-3">
+            <span id="tower-height-label" class="font-mono-tech text-[11px] font-semibold text-[var(--text-muted)]">FLOOR 06 · 18M HIGH</span>
+            <span class="micro-label text-[#FF4D00]">TODAY ACTIVE</span>
+          </div>
+
+          <!-- Isometric / Stacked Geometric Tower -->
+          <div id="tower-stack" class="w-full min-h-[210px] flex flex-col-reverse items-center justify-start gap-1.5 py-2">
+            <!-- Floors rendered by JS -->
+          </div>
+
+          <!-- Ground Baseplate -->
+          <div class="w-4/5 h-1.5 rounded-full bg-[var(--border-hairline)] mt-1"></div>
+        </div>
+
+        <!-- Technical Stat Cards -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="te-card p-3">
+            <span class="micro-label block">TOTAL</span>
+            <div id="stat-total-time" class="font-mono-tech text-[18px] font-bold mt-1">14.5H</div>
+          </div>
+          <div class="te-card p-3">
+            <span class="micro-label block">STREAK</span>
+            <div id="stat-streak" class="font-mono-tech text-[18px] font-bold mt-1 text-[#FF4D00]">6D</div>
+          </div>
+          <div class="te-card p-3">
+            <span class="micro-label block">SESSIONS</span>
+            <div id="stat-sessions" class="font-mono-tech text-[18px] font-bold mt-1">19</div>
+          </div>
+        </div>
+
+        <!-- 7-Day Minimal Bar Chart -->
+        <div class="te-card p-4">
+          <div class="flex items-center justify-between mb-3">
+            <span class="micro-label">LAST 7 DAYS (MINS)</span>
+            <span class="font-mono-tech text-[11px] text-[var(--text-muted)]">AVG 62M</span>
+          </div>
+          <div id="weekly-chart" class="h-24 flex items-end justify-between gap-2 pt-2">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 3: ROUTINES ================= -->
+      <section id="tab-routines" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="micro-label">AUTOMATIC SCHEDULES</span>
+            <h2 class="text-[20px] font-bold tracking-tight leading-tight">Routines</h2>
+          </div>
+          <button onclick="openRoutineSheet()" class="te-btn px-3 py-1.5 rounded-xl bg-[#FF4D00] text-white font-mono-tech text-[11px] font-bold uppercase tracking-wider">
+            + New
+          </button>
+        </div>
+
+        <div id="routines-list" class="space-y-3">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="absolute bottom-0 left-0 right-0 h-[72px] bg-[var(--bg-card)] border-t border-[var(--border-hairline)] px-6 flex items-center justify-around z-20">
+      <button onclick="switchTab('focus')" id="nav-focus" class="flex flex-col items-center gap-1 py-1 px-4 text-[#FF4D00] transition-colors">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"/>
+          <polyline points="12 7 12 12 15 14"/>
+        </svg>
+        <span class="font-mono-tech text-[10px] font-bold uppercase tracking-wider">Focus</span>
+        <span class="nav-dot w-1.5 h-1.5 rounded-full bg-[#FF4D00]"></span>
+      </button>
+
+      <button onclick="switchTab('tower')" id="nav-tower" class="flex flex-col items-center gap-1 py-1 px-4 text-[var(--text-muted)] transition-colors">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="6" y="16" width="12" height="5" rx="1"/>
+          <rect x="7" y="10" width="10" height="5" rx="1"/>
+          <rect x="8" y="4" width="8" height="5" rx="1"/>
+        </svg>
+        <span class="font-mono-tech text-[10px] font-bold uppercase tracking-wider">Tower</span>
+        <span class="nav-dot w-1.5 h-1.5 rounded-full bg-transparent"></span>
+      </button>
+
+      <button onclick="switchTab('routines')" id="nav-routines" class="flex flex-col items-center gap-1 py-1 px-4 text-[var(--text-muted)] transition-colors">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+          <line x1="16" y1="2" x2="16" y2="6"/>
+          <line x1="8" y1="2" x2="8" y2="6"/>
+          <line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+        <span class="font-mono-tech text-[10px] font-bold uppercase tracking-wider">Routines</span>
+        <span class="nav-dot w-1.5 h-1.5 rounded-full bg-transparent"></span>
+      </button>
+    </nav>
+
+    <!-- ================= ACTIVE LOCKDOWN SESSION OVERLAY ================= -->
+    <div id="lockdown-screen" class="hidden absolute inset-0 bg-[#0A0A0B] text-[#F4F4F2] z-40 flex flex-col justify-between p-6 pt-12">
+      <!-- Top Lock Status -->
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#161618] border border-[#2A2A2E]">
+          <span class="w-2 h-2 rounded-full bg-[#FF4D00] led-dot"></span>
+          <span class="font-mono-tech text-[10px] font-bold tracking-widest uppercase">PHONE LOCKED</span>
+        </div>
+        <span id="lockdown-unlocks-at" class="font-mono-tech text-[11px] text-[#8E8E93]">UNTIL 18:46</span>
+      </div>
+
+      <!-- Center Glyph LED Progress Ring + Countdown -->
+      <div class="flex flex-col items-center justify-center my-auto relative">
+        <div class="relative w-[256px] h-[256px] flex items-center justify-center">
+          <svg id="glyph-ring" viewBox="0 0 240 240" class="w-full h-full -rotate-90">
+            <!-- 36 Nothing-style LED dot segments generated by JS -->
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+            <span class="font-mono-tech text-[10px] tracking-[0.2em] text-[#8E8E93] uppercase mb-1">REMAINING</span>
+            <div id="lockdown-timer" class="font-mono-tech text-[46px] font-bold tracking-tight leading-none text-white">
+              45:00
+            </div>
+            <span class="font-mono-tech text-[10px] text-[#FF4D00] mt-2 tracking-widest uppercase">DEEP FOCUS</span>
+          </div>
+        </div>
+
+        <!-- Interactive Demo Controls -->
+        <div class="flex items-center gap-2.5 mt-6">
+          <button onclick="openLockedSuitcase()" class="te-btn px-4 py-2.5 rounded-xl bg-[#18181A] border border-[#2A2A2E] font-mono-tech text-[11px] font-semibold flex items-center gap-2 hover:border-[#4A4A50]">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="7" width="20" height="14" rx="2"/>
+              <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
+            </svg>
+            SUITCASE APPS
+          </button>
+
+          <button id="btn-test-blocked" onclick="testBlockedApp()" class="te-btn px-3.5 py-2.5 rounded-xl bg-[#18181A] border border-[#2A2A2E] font-mono-tech text-[11px] font-semibold text-[#8E8E93] hover:text-white">
+            TEST BLOCKED APP
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Parachute Emergency Exit -->
+      <div class="flex flex-col items-center gap-2 pb-2">
+        <button id="btn-use-parachute" onclick="openParachuteConfirm()" class="te-btn w-full py-3.5 rounded-2xl bg-[#161618] border border-[#2A2A2E] font-mono-tech text-[12px] font-semibold tracking-wider text-[#A0A0A6] hover:text-white hover:border-[#FF4D00] flex items-center justify-center gap-2">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FF4D00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 12a10 10 0 0 0-20 0Z"/>
+            <path d="M12 2v20"/>
+            <path d="M4 12l8 10 8-10"/>
+          </svg>
+          <span id="lockdown-parachute-label">USE PARACHUTE (1 LEFT)</span>
+        </button>
+        <span class="font-mono-tech text-[9px] text-[#58585E] tracking-widest uppercase">NO CANCEL BUTTON · STAY PRESENT</span>
+      </div>
+    </div>
+
+    <!-- Parachute Deployment Animation Overlay -->
+    <div id="parachute-anim-overlay" class="hidden absolute inset-0 bg-black/90 z-50 flex flex-col items-center justify-center text-white">
+      <div class="animate-parachute flex flex-col items-center">
+        <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="#FF4D00" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 12a10 10 0 0 0-20 0Z"/>
+          <path d="M12 2v20"/>
+          <path d="M4 12l8 10 8-10"/>
+        </svg>
+        <span class="font-mono-tech text-[12px] tracking-widest uppercase mt-4 text-[#FF4D00]">PARACHUTE DEPLOYED</span>
+      </div>
+    </div>
+
+    <!-- ================= BOTTOM SHEETS ================= -->
+
+    <!-- 1. Suitcase Picker Sheet -->
+    <div id="sheet-suitcase" class="sheet-backdrop absolute inset-0 bg-black/50 z-50 flex items-end">
+      <div class="sheet-panel w-full bg-[var(--bg-card)] rounded-t-[28px] border-t border-[var(--border-hairline)] p-5 pb-7">
+        <div class="w-10 h-1 rounded-full bg-[var(--border-hairline)] mx-auto mb-4"></div>
+        <div class="flex items-center justify-between mb-1">
+          <h3 class="text-[17px] font-bold">The Suitcase</h3>
+          <span id="sheet-suitcase-counter" class="font-mono-tech text-[12px] font-bold text-[#FF4D00]">2 / 4 PACKED</span>
+        </div>
+        <p class="text-[12px] text-[var(--text-muted)] mb-4">Select up to 4 essential apps accessible during a block.</p>
+
+        <div id="suitcase-app-grid" class="grid grid-cols-2 gap-2.5 mb-5">
+          <!-- Rendered by JS -->
+        </div>
+
+        <button onclick="closeSheet('sheet-suitcase')" class="te-btn w-full py-3.5 rounded-xl bg-[var(--text-primary)] text-[var(--bg-card)] font-mono-tech text-[12px] font-bold uppercase tracking-widest">
+          DONE
+        </button>
+      </div>
+    </div>
+
+    <!-- 2. Locked Suitcase Access Sheet -->
+    <div id="sheet-locked-suitcase" class="sheet-backdrop absolute inset-0 bg-black/70 z-50 flex items-end">
+      <div class="sheet-panel w-full bg-[#161618] text-white rounded-t-[28px] border-t border-[#2A2A2E] p-5 pb-7">
+        <div class="w-10 h-1 rounded-full bg-[#3A3A40] mx-auto mb-4"></div>
+        <span class="font-mono-tech text-[10px] tracking-widest text-[#8E8E93] uppercase">ALLOWED IN SUITCASE</span>
+        <h3 class="text-[17px] font-bold mt-0.5 mb-4">Essential Apps</h3>
+        <div id="locked-suitcase-list" class="grid grid-cols-2 gap-2.5 mb-5">
+          <!-- Rendered by JS -->
+        </div>
+        <button onclick="closeSheet('sheet-locked-suitcase')" class="te-btn w-full py-3 rounded-xl bg-[#26262A] text-white font-mono-tech text-[12px] font-bold uppercase tracking-widest">
+          RETURN TO LOCK
+        </button>
+      </div>
+    </div>
+
+    <!-- 3. Parachute High-Friction Confirmation Sheet -->
+    <div id="sheet-parachute-confirm" class="sheet-backdrop absolute inset-0 bg-black/75 z-50 flex items-end">
+      <div class="sheet-panel w-full bg-[#161618] text-white rounded-t-[28px] border-t border-[#2A2A2E] p-5 pb-7">
+        <div class="w-10 h-1 rounded-full bg-[#3A3A40] mx-auto mb-4"></div>
+        <div class="flex items-center gap-2 text-[#FF4D00] mb-1">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M22 12a10 10 0 0 0-20 0Z"/>
+            <path d="M12 2v20"/>
+            <path d="M4 12l8 10 8-10"/>
+          </svg>
+          <span class="font-mono-tech text-[11px] font-bold tracking-widest uppercase">EMERGENCY EXIT</span>
+        </div>
+        <h3 class="text-[19px] font-bold mb-1.5">Pull the Parachute?</h3>
+        <p class="text-[13px] text-[#9A9AA0] mb-5">This will consume 1 parachute and end your focus session early. Hold the button below to confirm.</p>
+
+        <!-- Press & Hold Button -->
+        <button id="btn-hold-parachute" class="relative w-full py-4 rounded-2xl bg-[#242428] border border-[#3A3A40] overflow-hidden font-mono-tech text-[12px] font-bold tracking-widest uppercase text-white mb-2.5 select-none">
+          <div id="hold-progress-bar" class="absolute inset-y-0 left-0 bg-[#FF4D00] w-0 transition-none"></div>
+          <span class="relative z-10">HOLD 1.5S TO DEPLOY</span>
+        </button>
+
+        <button onclick="closeSheet('sheet-parachute-confirm')" class="te-btn w-full py-3 rounded-xl text-[#8E8E93] font-mono-tech text-[11px] font-bold uppercase tracking-widest">
+          NEVERMIND, STAY FOCUSED
+        </button>
+      </div>
+    </div>
+
+    <!-- 4. New Routine Sheet -->
+    <div id="sheet-new-routine" class="sheet-backdrop absolute inset-0 bg-black/50 z-50 flex items-end">
+      <div class="sheet-panel w-full bg-[var(--bg-card)] rounded-t-[28px] border-t border-[var(--border-hairline)] p-5 pb-7">
+        <div class="w-10 h-1 rounded-full bg-[var(--border-hairline)] mx-auto mb-4"></div>
+        <h3 class="text-[17px] font-bold mb-3">New Routine</h3>
+
+        <div class="space-y-3 mb-5">
+          <div>
+            <label class="micro-label block mb-1">ROUTINE NAME</label>
+            <input id="input-routine-name" type="text" placeholder="e.g. Evening Reading" class="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-card-alt)] border border-[var(--border-hairline)] text-[14px] outline-none focus:border-[#FF4D00]" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="micro-label block mb-1">START TIME</label>
+              <input id="input-routine-start" type="time" value="20:00" class="w-full px-3 py-2 rounded-xl bg-[var(--bg-card-alt)] border border-[var(--border-hairline)] font-mono-tech text-[13px] outline-none focus:border-[#FF4D00]" />
+            </div>
+            <div>
+              <label class="micro-label block mb-1">END TIME</label>
+              <input id="input-routine-end" type="time" value="21:30" class="w-full px-3 py-2 rounded-xl bg-[var(--bg-card-alt)] border border-[var(--border-hairline)] font-mono-tech text-[13px] outline-none focus:border-[#FF4D00]" />
+            </div>
+          </div>
+        </div>
+
+        <div class="flex gap-2">
+          <button onclick="closeSheet('sheet-new-routine')" class="te-btn flex-1 py-3 rounded-xl bg-[var(--bg-card-alt)] font-mono-tech text-[11px] font-bold uppercase">CANCEL</button>
+          <button onclick="saveNewRoutine()" class="te-btn flex-1 py-3 rounded-xl bg-[#FF4D00] text-white font-mono-tech text-[11px] font-bold uppercase tracking-wider">SAVE ROUTINE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. Parachute Info / Refill Sheet -->
+    <div id="sheet-parachute-info" class="sheet-backdrop absolute inset-0 bg-black/50 z-50 flex items-end">
+      <div class="sheet-panel w-full bg-[var(--bg-card)] rounded-t-[28px] border-t border-[var(--border-hairline)] p-5 pb-7">
+        <div class="w-10 h-1 rounded-full bg-[var(--border-hairline)] mx-auto mb-4"></div>
+        <div class="flex items-center justify-between mb-1">
+          <h3 class="text-[17px] font-bold">Parachutes</h3>
+          <span id="info-parachute-count" class="font-mono-tech text-[13px] font-bold text-[#FF4D00]">1 AVAILABLE</span>
+        </div>
+        <p class="text-[13px] text-[var(--text-muted)] mb-4">Parachutes are your only emergency exit during an active blockit session. Use them wisely.</p>
+        <div class="flex gap-2">
+          <button onclick="refillParachute()" class="te-btn flex-1 py-3 rounded-xl bg-[var(--bg-card-alt)] border border-[var(--border-hairline)] font-mono-tech text-[11px] font-bold uppercase tracking-wider">+ Refill Parachute</button>
+          <button onclick="closeSheet('sheet-parachute-info')" class="te-btn flex-1 py-3 rounded-xl bg-[var(--text-primary)] text-[var(--bg-card)] font-mono-tech text-[11px] font-bold uppercase tracking-wider">CLOSE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="pointer-events-none opacity-0 transition-all duration-200 absolute top-14 left-1/2 -translate-x-1/2 translate-y-[-8px] z-[60] px-4 py-2 rounded-full bg-[#121212] text-white border border-white/15 font-mono-tech text-[11px] font-medium whitespace-nowrap shadow-xl">
+      Toast message
+    </div>
+
+  </div>
+
+  <script>
+    // ==================== STATE ====================
+    const state = {
+      theme: 'light',
+      soundEnabled: true,
+      durationMins: 45,
+      minMins: 5,
+      maxMins: 180,
+      stepMins: 5,
+      parachutes: 1,
+      activeTab: 'focus',
+      isLocked: false,
+      remainingSeconds: 0,
+      totalSessionSeconds: 0,
+      timerInterval: null,
+      suitcaseApps: [
+        { id: 'phone', name: 'Phone', packed: true, icon: 'M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z' },
+        { id: 'maps', name: 'Maps', packed: true, icon: 'M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z M12 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6z' },
+        { id: 'music', name: 'Music', packed: false, icon: 'M9 18V5l12-2v13 M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0z M21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z' },
+        { id: 'messages', name: 'Messages', packed: false, icon: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z' },
+        { id: 'camera', name: 'Camera', packed: false, icon: 'M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z M12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z' },
+        { id: 'notes', name: 'Notes', packed: false, icon: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M16 13H8 M16 17H8' }
+      ],
+      towerFloors: 6,
+      totalFocusHours: 14.5,
+      completedSessions: 19,
+      weeklyMins: [45, 70, 55, 90, 40, 80, 60],
+      routines: [
+        { id: 1, name: 'Deep Work Morning', time: '09:00 – 11:00', days: ['M','T','W','T','F'], active: true },
+        { id: 2, name: 'Digital Sunset', time: '22:30 – 07:00', days: ['M','T','W','T','F','S','S'], active: true },
+        { id: 3, name: 'Study Sprint', time: '15:00 – 16:30', days: ['M','W','F'], active: false }
+      ]
+    };
+
+    // ==================== WEB AUDIO SYNTHESIZER ====================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playMechanicalTick(isMajor = false) {
+      if (!state.soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(isMajor ? 1400 : 950, now);
+        osc.frequency.exponentialRampToValueAtTime(180, now + 0.018);
+        gain.gain.setValueAtTime(isMajor ? 0.14 : 0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.02);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.022);
+      } catch (e) {}
+    }
+
+    function playBlockedBuzz() {
+      if (!state.soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(135, now);
+        osc.frequency.linearRampToValueAtTime(95, now + 0.14);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.16);
+      } catch (e) {}
+    }
+
+    // ==================== TOAST ====================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-[-8px]');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-[-8px]');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    // ==================== HEADER & THEME ====================
+    function toggleTheme() {
+      state.theme = state.theme === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.getElementById('icon-moon').classList.toggle('hidden', state.theme === 'dark');
+      document.getElementById('icon-sun').classList.toggle('hidden', state.theme === 'light');
+      playMechanicalTick(true);
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById('icon-sound-on').classList.toggle('hidden', !state.soundEnabled);
+      document.getElementById('icon-sound-off').classList.toggle('hidden', state.soundEnabled);
+      if (state.soundEnabled) playMechanicalTick(true);
+      showToast(state.soundEnabled ? 'Mechanical haptics ON' : 'Sound muted');
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('status-time').textContent = `${hh}:${mm}`;
+      updateDurationUI();
+    }
+
+    // ==================== TABS ====================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ['focus', 'tower', 'routines'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+        const navBtn = document.getElementById(`nav-${t}`);
+        const dot = navBtn.querySelector('.nav-dot');
+        if (t === tab) {
+          navBtn.classList.add('text-[#FF4D00]');
+          navBtn.classList.remove('text-[var(--text-muted)]');
+          dot.classList.add('bg-[#FF4D00]');
+          dot.classList.remove('bg-transparent');
+        } else {
+          navBtn.classList.remove('text-[#FF4D00]');
+          navBtn.classList.add('text-[var(--text-muted)]');
+          dot.classList.remove('bg-[#FF4D00]');
+          dot.classList.add('bg-transparent');
+        }
+      });
+      playMechanicalTick(false);
+    }
+
+    // ==================== ANALOG WHEEL DIAL ====================
+    const TICK_SPACING = 18; // px per 5-minute step
+    const totalSteps = (state.maxMins - state.minMins) / state.stepMins; // 35 steps
+    let dialOffset = 0;
+    let isDragging = false;
+    let dragStartX = 0;
+    let dragStartOffset = 0;
+
+    function initDial() {
+      const track = document.getElementById('dial-track');
+      track.innerHTML = '';
+      for (let i = 0; i <= totalSteps; i++) {
+        const mins = state.minMins + i * state.stepMins;
+        const isMajor = mins % 30 === 0;
+        const isMid = mins % 15 === 0 && !isMajor;
+
+        const tickWrap = document.createElement('div');
+        tickWrap.style.width = `${TICK_SPACING}px`;
+        tickWrap.className = 'flex flex-col items-center justify-end h-full pb-3 shrink-0 relative';
+
+        if (isMajor || mins === 5) {
+          const label = document.createElement('span');
+          label.className = 'font-mono-tech text-[10px] font-semibold text-[var(--text-muted)] mb-2';
+          label.textContent = mins >= 60 ? `${mins / 60}H` : `${mins}`;
+          tickWrap.appendChild(label);
+        }
+
+        const line = document.createElement('div');
+        line.style.width = isMajor ? '2px' : '1.5px';
+        line.style.height = isMajor ? '34px' : isMid ? '24px' : '15px';
+        line.style.backgroundColor = isMajor ? 'var(--dial-tick-major)' : 'var(--dial-tick)';
+        line.className = 'rounded-full';
+        tickWrap.appendChild(line);
+
+        track.appendChild(tickWrap);
+      }
+
+      setDialToDuration(state.durationMins, false);
+
+      const vp = document.getElementById('dial-viewport');
+
+      const onStart = (clientX) => {
+        isDragging = true;
+        dragStartX = clientX;
+        dragStartOffset = dialOffset;
+      };
+      const onMove = (clientX) => {
+        if (!isDragging) return;
+        const dx = clientX - dragStartX;
+        updateDialFromOffset(dragStartOffset + dx);
+      };
+      const onEnd = () => {
+        if (!isDragging) return;
+        isDragging = false;
+        setDialToDuration(state.durationMins, true);
+      };
+
+      vp.addEventListener('mousedown', (e) => onStart(e.clientX));
+      window.addEventListener('mousemove', (e) => onMove(e.clientX));
+      window.addEventListener('mouseup', onEnd);
+
+      vp.addEventListener('touchstart', (e) => onStart(e.touches[0].clientX), { passive: true });
+      window.addEventListener('touchmove', (e) => {
+        if (isDragging) onMove(e.touches[0].clientX);
+      }, { passive: true });
+      window.addEventListener('touchend', onEnd);
+
+      vp.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+        stepDuration(delta > 0 ? 5 : -5);
+      }, { passive: false });
+
+      window.addEventListener('resize', () => setDialToDuration(state.durationMins, false));
+    }
+
+    function setDialToDuration(mins, animate = true) {
+      const vp = document.getElementById('dial-viewport');
+      const track = document.getElementById('dial-track');
+      const stepIndex = (mins - state.minMins) / state.stepMins;
+      const center = vp.clientWidth / 2;
+      dialOffset = center - (stepIndex * TICK_SPACING + TICK_SPACING / 2);
+      track.style.transition = animate ? 'transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1)' : 'none';
+      track.style.transform = `translateX(${dialOffset}px)`;
+      updateDurationUI();
+    }
+
+    function updateDialFromOffset(newOffset) {
+      const vp = document.getElementById('dial-viewport');
+      const track = document.getElementById('dial-track');
+      const center = vp.clientWidth / 2;
+      const minOffset = center - (totalSteps * TICK_SPACING + TICK_SPACING / 2);
+      const maxOffset = center - TICK_SPACING / 2;
+      dialOffset = Math.max(minOffset, Math.min(maxOffset, newOffset));
+      track.style.transition = 'none';
+      track.style.transform = `translateX(${dialOffset}px)`;
+
+      const rawStep = Math.round((center - dialOffset - TICK_SPACING / 2) / TICK_SPACING);
+      const clampedStep = Math.max(0, Math.min(totalSteps, rawStep));
+      const newMins = state.minMins + clampedStep * state.stepMins;
+      if (newMins !== state.durationMins) {
+        state.durationMins = newMins;
+        playMechanicalTick(newMins % 30 === 0);
+        updateDurationUI();
+      }
+    }
+
+    function stepDuration(delta) {
+      const next = Math.max(state.minMins, Math.min(state.maxMins, state.durationMins + delta));
+      if (next !== state.durationMins) {
+        state.durationMins = next;
+        playMechanicalTick(next % 30 === 0);
+        setDialToDuration(next, true);
+      }
+    }
+
+    function updateDurationUI() {
+      const mins = state.durationMins;
+      const display = document.getElementById('duration-display');
+      if (mins >= 60) {
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        display.innerHTML = m > 0
+          ? `${h}<span class="text-[22px] font-medium text-[var(--text-muted)]">H</span> ${String(m).padStart(2,'0')}<span class="text-[22px] font-medium text-[var(--text-muted)]">M</span>`
+          : `${h} <span class="text-[22px] font-medium text-[var(--text-muted)]">HOUR${h > 1 ? 'S' : ''}</span>`;
+      } else {
+        display.innerHTML = `${mins} <span class="text-[22px] font-medium text-[var(--text-muted)]">MIN</span>`;
+      }
+
+      const end = new Date(Date.now() + mins * 60000);
+      const eh = String(end.getHours()).padStart(2, '0');
+      const em = String(end.getMinutes()).padStart(2, '0');
+      document.getElementById('unlocks-at-badge').textContent = `UNLOCKS AT ${eh}:${em}`;
+      document.getElementById('lockdown-unlocks-at').textContent = `UNTIL ${eh}:${em}`;
+    }
+
+    // ==================== SUITCASE ====================
+    function renderSuitcase() {
+      const packed = state.suitcaseApps.filter(a => a.packed);
+      document.getElementById('suitcase-count-badge').textContent = `${packed.length}/4`;
+      document.getElementById('sheet-suitcase-counter').textContent = `${packed.length} / 4 PACKED`;
+
+      const preview = document.getElementById('suitcase-preview-icons');
+      preview.innerHTML = packed.length
+        ? packed.map(app => `
+            <div class="px-2 py-1 rounded-lg bg-[var(--bg-card-alt)] border border-[var(--border-hairline)] flex items-center gap-1.5 text-[11px] font-medium">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${app.icon}"/></svg>
+              ${app.name}
+            </div>
+          `).join('')
+        : `<span class="text-[11px] font-mono-tech text-[var(--text-muted)]">EMPTY · STRICT LOCKDOWN</span>`;
+
+      const grid = document.getElementById('suitcase-app-grid');
+      grid.innerHTML = state.suitcaseApps.map(app => `
+        <button onclick="toggleSuitcaseApp('${app.id}')" class="te-btn p-3 rounded-xl border text-left flex items-center justify-between ${app.packed ? 'border-[#FF4D00] bg-[var(--accent-soft)]' : 'border-[var(--border-hairline)] bg-[var(--bg-card-alt)]'}">
+          <div class="flex items-center gap-2.5">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${app.packed ? '#FF4D00' : 'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${app.icon}"/></svg>
+            <span class="text-[13px] font-semibold">${app.name}</span>
+          </div>
+          <span class="w-4 h-4 rounded-full border flex items-center justify-center ${app.packed ? 'border-[#FF4D00] bg-[#FF4D00]' : 'border-[var(--text-muted)]'}">
+            ${app.packed ? '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+          </span>
+        </button>
+      `).join('');
+    }
+
+    function toggleSuitcaseApp(id) {
+      const app = state.suitcaseApps.find(a => a.id === id);
+      const packedCount = state.suitcaseApps.filter(a => a.packed).length;
+      if (!app.packed && packedCount >= 4) {
+        playBlockedBuzz();
+        showToast('Suitcase full (max 4 apps)');
+        return;
+      }
+      app.packed = !app.packed;
+      playMechanicalTick(app.packed);
+      renderSuitcase();
+    }
+
+    function openSuitcaseSheet() {
+      playMechanicalTick(false);
+      document.getElementById('sheet-suitcase').classList.add('open');
+    }
+
+    function closeSheet(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    // ==================== ACTIVE LOCKDOWN SESSION ====================
+    const GLYPH_SEGMENTS = 36;
+    function buildGlyphRing() {
+      const svg = document.getElementById('glyph-ring');
+      svg.innerHTML = '';
+      const cx = 120, cy = 120, r = 104;
+      for (let i = 0; i < GLYPH_SEGMENTS; i++) {
+        const angle = (i / GLYPH_SEGMENTS) * Math.PI * 2;
+        const x = cx + r * Math.cos(angle);
+        const y = cy + r * Math.sin(angle);
+        const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        dot.setAttribute('cx', x);
+        dot.setAttribute('cy', y);
+        dot.setAttribute('r', i % 9 === 0 ? '3.5' : '2.4');
+        dot.setAttribute('id', `glyph-dot-${i}`);
+        dot.setAttribute('fill', '#FF4D00');
+        svg.appendChild(dot);
+      }
+    }
+
+    function updateGlyphRing(progress) {
+      const activeCount = Math.ceil(progress * GLYPH_SEGMENTS);
+      for (let i = 0; i < GLYPH_SEGMENTS; i++) {
+        const dot = document.getElementById(`glyph-dot-${i}`);
+        if (!dot) continue;
+        if (i < activeCount) {
+          dot.setAttribute('fill', '#FF4D00');
+          dot.setAttribute('opacity', '1');
+        } else {
+          dot.setAttribute('fill', '#2A2A2E');
+          dot.setAttribute('opacity', '0.6');
+        }
+      }
+    }
+
+    function startSession() {
+      playMechanicalTick(true);
+      state.isLocked = true;
+      state.totalSessionSeconds = state.durationMins * 60;
+      state.remainingSeconds = state.totalSessionSeconds;
+      buildGlyphRing();
+      updateLockdownUI();
+      document.getElementById('lockdown-screen').classList.remove('hidden');
+
+      clearInterval(state.timerInterval);
+      state.timerInterval = setInterval(() => {
+        state.remainingSeconds--;
+        if (state.remainingSeconds <= 0) {
+          completeSession();
+        } else {
+          updateLockdownUI();
+        }
+      }, 1000);
+    }
+
+    function updateLockdownUI() {
+      const mins = Math.floor(state.remainingSeconds / 60);
+      const secs = state.remainingSeconds % 60;
+      document.getElementById('lockdown-timer').textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      updateGlyphRing(state.remainingSeconds / state.totalSessionSeconds);
+      document.getElementById('lockdown-parachute-label').textContent =
+        state.parachutes > 0 ? `USE PARACHUTE (${state.parachutes} LEFT)` : 'NO PARACHUTES LEFT';
+    }
+
+    function completeSession() {
+      clearInterval(state.timerInterval);
+      state.isLocked = false;
+      document.getElementById('lockdown-screen').classList.add('hidden');
+      state.completedSessions++;
+      state.totalFocusHours = +(state.totalFocusHours + state.durationMins / 60).toFixed(1);
+      simulateCompletedDay();
+      showToast('Session complete! +1 Floor added');
+    }
+
+    function openLockedSuitcase() {
+      playMechanicalTick(false);
+      const packed = state.suitcaseApps.filter(a => a.packed);
+      const list = document.getElementById('locked-suitcase-list');
+      list.innerHTML = packed.length
+        ? packed.map(app => `
+            <button onclick="launchAllowedApp('${app.name}')" class="te-btn p-3.5 rounded-xl bg-[#222226] border border-[#323238] flex items-center gap-2.5 text-left">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF4D00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${app.icon}"/></svg>
+              <span class="text-[13px] font-semibold">${app.name}</span>
+            </button>
+          `).join('')
+        : `<p class="col-span-2 text-[12px] text-[#8E8E93] font-mono-tech">No apps packed in Suitcase.</p>`;
+      document.getElementById('sheet-locked-suitcase').classList.add('open');
+    }
+
+    function launchAllowedApp(name) {
+      playMechanicalTick(true);
+      closeSheet('sheet-locked-suitcase');
+      showToast(`Opened ${name} (Allowed in Suitcase)`);
+    }
+
+    function testBlockedApp() {
+      playBlockedBuzz();
+      const btn = document.getElementById('btn-test-blocked');
+      btn.classList.remove('animate-shake');
+      void btn.offsetWidth;
+      btn.classList.add('animate-shake');
+      showToast('Instagram blocked until timer ends');
+    }
+
+    // ==================== PARACHUTE EXIT ====================
+    function updateParachuteBadges() {
+      document.getElementById('header-parachute-count').textContent = state.parachutes;
+      document.getElementById('info-parachute-count').textContent = `${state.parachutes} AVAILABLE`;
+    }
+
+    function openParachuteInfo() {
+      playMechanicalTick(false);
+      updateParachuteBadges();
+      document.getElementById('sheet-parachute-info').classList.add('open');
+    }
+
+    function refillParachute() {
+      state.parachutes++;
+      playMechanicalTick(true);
+      updateParachuteBadges();
+      showToast('+1 Parachute refilled');
+    }
+
+    function openParachuteConfirm() {
+      if (state.parachutes <= 0) {
+        playBlockedBuzz();
+        showToast('No parachutes left! Wait for timer.');
+        return;
+      }
+      playMechanicalTick(false);
+      document.getElementById('sheet-parachute-confirm').classList.add('open');
+    }
+
+    // Press & Hold 1.5s Logic
+    let holdAnimFrame = null;
+    let holdStart = 0;
+    const HOLD_MS = 1500;
+
+    function initHoldButton() {
+      const btn = document.getElementById('btn-hold-parachute');
+      const bar = document.getElementById('hold-progress-bar');
+
+      const startHold = (e) => {
+        e.preventDefault();
+        holdStart = performance.now();
+        const step = (now) => {
+          const pct = Math.min(1, (now - holdStart) / HOLD_MS);
+          bar.style.width = `${pct * 100}%`;
+          if (pct >= 1) {
+            deployParachute();
+          } else {
+            holdAnimFrame = requestAnimationFrame(step);
+          }
+        };
+        holdAnimFrame = requestAnimationFrame(step);
+      };
+
+      const cancelHold = () => {
+        cancelAnimationFrame(holdAnimFrame);
+        bar.style.width = '0%';
+      };
+
+      btn.addEventListener('mousedown', startHold);
+      btn.addEventListener('touchstart', startHold, { passive: false });
+      window.addEventListener('mouseup', cancelHold);
+      window.addEventListener('touchend', cancelHold);
+      btn.addEventListener('mouseleave', cancelHold);
+    }
+
+    function deployParachute() {
+      cancelAnimationFrame(holdAnimFrame);
+      document.getElementById('hold-progress-bar').style.width = '0%';
+      closeSheet('sheet-parachute-confirm');
+      playMechanicalTick(true);
+
+      const overlay = document.getElementById('parachute-anim-overlay');
+      overlay.classList.remove('hidden');
+
+      setTimeout(() => {
+        overlay.classList.add('hidden');
+        clearInterval(state.timerInterval);
+        state.isLocked = false;
+        state.parachutes = Math.max(0, state.parachutes - 1);
+        updateParachuteBadges();
+        document.getElementById('lockdown-screen').classList.add('hidden');
+        showToast('Session ended via Parachute');
+      }, 1250);
+    }
+
+    // ==================== THE TOWER ====================
+    function renderTower(animateTop = false) {
+      const stack = document.getElementById('tower-stack');
+      stack.innerHTML = '';
+      const maxVisible = Math.min(state.towerFloors, 10);
+      for (let i = 0; i < maxVisible; i++) {
+        const isToday = i === maxVisible - 1;
+        const floor = document.createElement('div');
+        const widthPct = 78 - i * 3.5;
+        floor.style.width = `${Math.max(42, widthPct)}%`;
+        floor.className = `h-5 rounded-[6px] border flex items-center justify-between px-2.5 transition-all ${
+          isToday
+            ? 'bg-[#FF4D00] border-[#FF4D00] text-white shadow-[0_0_14px_rgba(255,77,0,0.4)]'
+            : 'bg-[var(--bg-card-alt)] border-[var(--border-hairline)] text-[var(--text-muted)]'
+        } ${animateTop && isToday ? 'floor-new' : ''}`;
+
+        floor.innerHTML = `
+          <span class="font-mono-tech text-[9px] font-bold">F${String(state.towerFloors - maxVisible + i + 1).padStart(2, '0')}</span>
+          <div class="flex gap-1">
+            <span class="w-1.5 h-1.5 rounded-[1px] ${isToday ? 'bg-white/80' : 'bg-current opacity-35'}"></span>
+            <span class="w-1.5 h-1.5 rounded-[1px] ${isToday ? 'bg-white/80' : 'bg-current opacity-35'}"></span>
+          </div>
+        `;
+        stack.appendChild(floor);
+      }
+
+      document.getElementById('tower-height-label').textContent = `FLOOR ${String(state.towerFloors).padStart(2, '0')} · ${state.towerFloors * 3}M HIGH`;
+      document.getElementById('stat-total-time').textContent = `${state.totalFocusHours}H`;
+      document.getElementById('stat-streak').textContent = `${state.towerFloors}D`;
+      document.getElementById('stat-sessions').textContent = state.completedSessions;
+
+      // 7-Day Bar Chart
+      const days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+      const maxVal = Math.max(...state.weeklyMins, 60);
+      const chart = document.getElementById('weekly-chart');
+      chart.innerHTML = state.weeklyMins.map((val, idx) => {
+        const hPct = Math.max(14, Math.round((val / maxVal) * 100));
+        const isLast = idx === state.weeklyMins.length - 1;
+        return `
+          <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+            <div style="height: ${hPct}%" class="w-full max-w-[26px] rounded-t-md ${isLast ? 'bg-[#FF4D00]' : 'bg-[var(--bg-card-alt)] border border-[var(--border-hairline)]'}"></div>
+            <span class="font-mono-tech text-[10px] ${isLast ? 'text-[#FF4D00] font-bold' : 'text-[var(--text-muted)]'}">${days[idx]}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function simulateCompletedDay() {
+      state.towerFloors++;
+      state.completedSessions++;
+      state.totalFocusHours = +(state.totalFocusHours + 1.0).toFixed(1);
+      state.weeklyMins.shift();
+      state.weeklyMins.push(60 + Math.floor(Math.random() * 45));
+      playMechanicalTick(true);
+      renderTower(true);
+      showToast(`Floor ${state.towerFloors} built!`);
+    }
+
+    // ==================== ROUTINES ====================
+    function renderRoutines() {
+      const list = document.getElementById('routines-list');
+      list.innerHTML = state.routines.map(r => `
+        <div class="te-card p-4 flex items-center justify-between gap-3">
+          <div>
+            <div class="font-semibold text-[15px] leading-tight">${r.name}</div>
+            <div class="font-mono-tech text-[12px] text-[var(--text-muted)] mt-0.5">${r.time}</div>
+            <div class="flex items-center gap-1 mt-2">
+              ${r.days.map(d => `<span class="w-5 h-5 rounded-md bg-[var(--bg-card-alt)] border border-[var(--border-hairline)] font-mono-tech text-[9px] font-bold flex items-center justify-center ${r.active ? 'text-[var(--text-primary)]' : 'text-[var(--text-muted)] opacity-60'}">${d}</span>`).join('')}
+            </div>
+          </div>
+          <button onclick="toggleRoutine(${r.id})" class="te-switch" data-checked="${r.active}" aria-label="Toggle ${r.name}">
+            <div class="te-switch-thumb"></div>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function toggleRoutine(id) {
+      const r = state.routines.find(x => x.id === id);
+      r.active = !r.active;
+      playMechanicalTick(r.active);
+      renderRoutines();
+    }
+
+    function openRoutineSheet() {
+      playMechanicalTick(false);
+      document.getElementById('sheet-new-routine').classList.add('open');
+    }
+
+    function saveNewRoutine() {
+      const name = document.getElementById('input-routine-name').value.trim() || 'Focus Block';
+      const start = document.getElementById('input-routine-start').value || '20:00';
+      const end = document.getElementById('input-routine-end').value || '21:30';
+      state.routines.unshift({
+        id: Date.now(),
+        name,
+        time: `${start} – ${end}`,
+        days: ['M','T','W','T','F'],
+        active: true
+      });
+      document.getElementById('input-routine-name').value = '';
+      closeSheet('sheet-new-routine');
+      playMechanicalTick(true);
+      renderRoutines();
+      showToast(`Routine "${name}" added`);
+    }
+
+    // ==================== INIT ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      updateClock();
+      setInterval(updateClock, 30000);
+      initDial();
+      renderSuitcase();
+      renderTower(false);
+      renderRoutines();
+      updateParachuteBadges();
+      initHoldButton();
+    });
+  </script>
+</body>
+</html>

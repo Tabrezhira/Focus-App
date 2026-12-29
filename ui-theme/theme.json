@@ -1,0 +1,17 @@
+{
+  "source": "ui-ref/focus-app-mockup.html, with muted text darkened for contrast",
+  "fonts": { "text": "Space Grotesk", "numbersAndLabels": "JetBrains Mono" },
+  "light": {
+    "background": "#F3F3EF", "card": "#FFFFFF", "cardAlt": "#E8E8E3", "border": "#D8D8D2",
+    "text": "#121212", "textMuted": "#6B6B66", "accent": "#FF4D00", "onAccent": "#121212",
+    "bezel": "#1A1A1A", "dialTick": "#A8A8A2", "dialTickMajor": "#121212"
+  },
+  "dark": {
+    "background": "#0E0E0E", "card": "#18181A", "cardAlt": "#222225", "border": "#2A2A2E",
+    "text": "#F4F4F2", "textMuted": "#8E8E93", "accent": "#FF4D00", "onAccent": "#121212",
+    "bezel": "#242426", "dialTick": "#48484D", "dialTickMajor": "#F4F4F2"
+  },
+  "radius": { "small": 8, "button": 12, "card": 16, "sheetTop": 28, "pill": 999 },
+  "spacing": [4, 8, 12, 16, 20, 24, 32, 48],
+  "textSizes": { "label": 12, "body": 14, "bodyLarge": 16, "title": 22, "timer": 52 }
+}

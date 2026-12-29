@@ -1,0 +1,62 @@
+-- Focus App database schema (SQLite, stored on the phone)
+-- Status: Draft 3, 2026-12-29, personal use on one Android phone
+-- There is no server database. Nothing in these tables leaves the phone.
+-- The Suitcase app list is saved by the lock module, which needs it while the app is closed.
+-- Dates and times are saved as text in ISO format. Yes and no values are saved as 1 and 0.
+
+-- settings: always one row, the choices made on this phone
+CREATE TABLE settings (
+  id INTEGER PRIMARY KEY CHECK (id = 1), -- always 1, so there is only one row
+  theme TEXT NOT NULL DEFAULT 'system' CHECK (theme IN ('light', 'dark', 'system')), -- light, dark or system
+  sound_enabled INTEGER NOT NULL DEFAULT 1, -- dial clicks and vibration, 1 is on
+  last_dial_minutes INTEGER NOT NULL DEFAULT 45, -- dial position to show next time
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP -- last change
+);
+
+-- routines: automatic schedules, built-in templates are part of the app and not stored here
+CREATE TABLE routines (
+  id TEXT PRIMARY KEY, -- random routine id
+  name TEXT NOT NULL, -- for example Deep Work Morning
+  days TEXT NOT NULL, -- weekdays as numbers, 1 is Monday, for example 12345
+  start_time TEXT NOT NULL, -- local start time, for example 09:00
+  end_time TEXT NOT NULL, -- local end time, earlier than start means the next day
+  is_active INTEGER NOT NULL DEFAULT 1, -- the on and off switch, 1 is on
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, -- when it was added
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP -- last change
+);
+
+-- focus_sessions: every lock that was started, by the dial or by a routine
+CREATE TABLE focus_sessions (
+  id TEXT PRIMARY KEY, -- random session id
+  routine_id TEXT REFERENCES routines(id) ON DELETE SET NULL, -- routine that started it, if any
+  source TEXT NOT NULL CHECK (source IN ('dial', 'routine')), -- what started the lock
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'completed', 'parachute', 'interrupted')), -- how it ended
+  planned_minutes INTEGER NOT NULL, -- chosen length, 5 to 180 from the dial
+  focused_seconds INTEGER NOT NULL DEFAULT 0, -- time really focused
+  suitcase_count INTEGER NOT NULL DEFAULT 0 CHECK (suitcase_count BETWEEN 0 AND 4), -- how many apps were allowed
+  started_at TEXT NOT NULL, -- lock start
+  planned_end_at TEXT NOT NULL, -- when the timer should end
+  ended_at TEXT, -- real end, empty while active
+  local_date TEXT NOT NULL, -- the day it counts for
+  CHECK (source = 'routine' OR planned_minutes BETWEEN 5 AND 180)
+);
+
+-- tower_floors: one floor per focus day, the streak is counted from these rows
+CREATE TABLE tower_floors (
+  floor_date TEXT PRIMARY KEY, -- the day, so only one floor a day is possible
+  session_id TEXT REFERENCES focus_sessions(id) ON DELETE SET NULL, -- session that earned it
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP -- when the floor was added
+);
+
+-- parachute_events: every parachute given or used, the balance is the sum of change
+CREATE TABLE parachute_events (
+  id TEXT PRIMARY KEY, -- random event id
+  change INTEGER NOT NULL, -- plus 1 when given, minus 1 when used
+  reason TEXT NOT NULL CHECK (reason IN ('starting', 'refill', 'used')), -- why it changed
+  session_id TEXT REFERENCES focus_sessions(id) ON DELETE SET NULL, -- session it ended, one per session
+  refill_month TEXT UNIQUE, -- month of the refill, for example 2027-02, empty for other reasons
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, -- when it happened
+  UNIQUE (session_id)
+);
+
+CREATE INDEX focus_sessions_date ON focus_sessions (local_date);
