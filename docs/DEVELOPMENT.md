@@ -7,7 +7,7 @@ Status: Draft 2 · 2026-12-29
 | Batch | What | Status | Change folder | Change folder approved | Owner approved |
 |---|---|---|---|---|---|
 | 0 | Setup, tests, first install, and a blocking test on the owner's phone | In progress | None needed | n/a | No |
-| 1 | Lock and Settings | Not started | `docs/changes/batch-1-lock/` | No | No |
+| 1 | Lock and Settings | Change folder written | `docs/changes/batch-1-lock/` | No | No |
 | 2 | Tower | Not started | `docs/changes/batch-2-tower/` | No | No |
 | 3 | Routines | Not started | `docs/changes/batch-3-routines/` | No | No |
 
@@ -53,6 +53,7 @@ None yet.
 | 2026-12-29 | Test phone: Samsung Galaxy A17 (SM-A176B), Android 17 | Owner's phone, read over USB |
 | 2026-12-29 | Helper packages (Worklets, Reanimated and others) pinned in `package.json` | pnpm picked versions newer than Expo 58 supports, and the build failed |
 | 2026-12-29 | Added `expo-build-properties` | Sets Android 10 as the oldest version |
+| 2026-12-29 | Daily version is signed with a key kept in `../signing/`, outside git | Updates need the same key |
 
 ## Batch 0 phone test
 Install the test version, turn on the 4 permissions, then:
@@ -69,6 +70,8 @@ Install the test version, turn on the 4 permissions, then:
 | 8 | Move the clock 1 hour forward | Lock does not end | Not tested |
 | 9 | Turn on battery saver | Still blocked | Not tested |
 | 10 | Open a blocked app in split screen or a pop-up window | Write down what happens | Not tested |
+
+On 2026-12-29 the owner reported checks 6 to 10 as passed, but the phone's log shows no lock after 13:00 that day and no restart since 17 December. They stay Not tested until they are run.
 
 Afterwards, the test screen shows how often apps were covered, how often the service started and the longest gap between checks.
 

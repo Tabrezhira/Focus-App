@@ -5,11 +5,14 @@ Started: 2026-12-29 · Last update: 2026-12-29
 - [x] Git, Expo app, folders (commit d8cb341)
 - [x] Theme tokens from `ui-theme/` (commit d8cb341)
 - [x] Vitest, TypeScript strict, ESLint, Prettier, Husky, Gitleaks (commit d8cb341)
-- [x] Test version and daily version with separate app IDs (test version built, daily version not built yet)
+- [x] Test version and daily version with separate app IDs (both build)
 - [x] Kotlin lock module: small blocking test (10 Kotlin tests pass)
 - [x] Test version installed on the owner's Galaxy A17, Android 17
 - [x] Phone checks 1 to 5: cover, Close, Phone and Settings, end on time, app closed (all pass)
 - [ ] Phone checks 6 to 10: screen off, restart, clock, battery saver, split screen   ← next: owner does these
-- [ ] Signing key for the daily version
+- [x] Signing key in `../signing/`, daily version built and signed, no internet permission, not installed
+- [x] Batch 1 change folder written: `docs/changes/batch-1-lock/`. Waiting for the owner's approval
+
+Batch 1 code starts only after phone checks 6 to 10 and the owner's approval.
 
 Notes: owner approved the plan and the tool installs on 2026-12-29. No emulator is needed, the phone is connected.

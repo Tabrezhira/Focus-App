@@ -25,8 +25,11 @@ Android may warn about an app from outside the Play Store. That is expected here
 
 ## The signing key
 Android only updates an app that was signed with the same key. If the key is lost, the daily version must be uninstalled first, and its history is lost.
-- The key is created in Batch 0 and never goes into git.
-- The owner keeps a copy somewhere safe, with its password in a password manager.
+- The key and its password are in the `signing` folder, next to `focus-app-mobile`. They never go into git.
+- The owner keeps a copy of that folder somewhere safe, such as a password manager or a USB stick.
+- Never create a new key to replace a lost one without telling the owner what is lost.
+
+Build commands: `pnpm build` makes `dist/focus-app-test.apk`, `pnpm build:daily` makes `dist/focus-app.apk`.
 
 ## Settings files
 None. The app has no secrets and needs no `.env` file.

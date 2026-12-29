@@ -13,6 +13,7 @@
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
     "build": "scripts/build-test-app.sh",
+    "build:daily": "scripts/build-daily-app.sh",
     "prepare": "husky"
   },
   "dependencies": {
