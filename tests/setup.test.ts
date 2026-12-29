@@ -1,7 +1,7 @@
 // Which page the app opens on.
 import { describe, expect, it } from 'vitest';
 
-import { allOn, homePage } from '@/lib/rules/setup';
+import { allOn, homePage, mustAsk } from '@/lib/rules/setup';
 
 const on = {
   usageAccess: true,
@@ -41,5 +41,20 @@ describe('home page', () => {
 
   it('asks for access before the dial', () => {
     expect(homePage({ ...calm, isAsking: true })).toBe('allow-access');
+  });
+});
+
+describe('asking for access', () => {
+  const calm = { isLocked: false, hasResult: false, isReady: false };
+
+  it('starts when a step is off', () => {
+    expect(mustAsk(calm)).toBe(true);
+    expect(mustAsk({ ...calm, isReady: true })).toBe(false);
+  });
+
+  it('waits until a lock and its result are over', () => {
+    // Otherwise a step that was off for a moment leads to Allow access with everything on.
+    expect(mustAsk({ ...calm, isLocked: true })).toBe(false);
+    expect(mustAsk({ ...calm, hasResult: true })).toBe(false);
   });
 });

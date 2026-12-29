@@ -86,8 +86,11 @@ describe('last 7 days', () => {
   it('says 1 minute, not 1 minutes', () =>
     expect(lastDays(new Map([[day(6), 60]]), day(6)).at(-1)?.spoken).toBe('Wednesday, 1 minute'));
 
-  it('averages 7 days, days without a session as 0', () =>
-    expect(average(seconds, day(20))).toBe(0));
+  it('averages 7 days when the first session is longer ago, days without one as 0', () => {
+    const later = new Map([...seconds, [day(20), 70 * 60]]);
+    expect(average(later, day(20))).toBe(10);
+    expect(average(seconds, day(20))).toBe(0);
+  });
 
   it('averages only the days since the first session in the first week', () => {
     expect(average(new Map([[day(5), 3600]]), day(6))).toBe(30);

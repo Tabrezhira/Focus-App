@@ -10,7 +10,7 @@ import { LockScreen } from '@/features/lock/lock-screen';
 import { ResultScreen } from '@/features/session/result-screen';
 import { closeResult, useSessionState } from '@/features/session/session-state';
 import { getSuitcase } from '@/lib/api/apps';
-import { allOn, homePage } from '@/lib/rules/setup';
+import { allOn, homePage, mustAsk } from '@/lib/rules/setup';
 import { AlwaysDark } from '@/theme/use-theme-colors';
 
 /** Always the first page. During a lock it is the only one. */
@@ -18,9 +18,11 @@ export default function Home() {
   const router = useRouter();
   const { active, ended } = useSessionState();
   const ready = allOn(usePermissions());
-  const [isAsking, setIsAsking] = useState(!ready);
+  const shown = { isLocked: active !== null, hasResult: ended !== null };
+  const mustAskNow = mustAsk({ ...shown, isReady: ready });
+  const [isAsking, setIsAsking] = useState(mustAskNow);
   // Asks again when a step is turned off, and stays until Continue is tapped.
-  if (!ready && !isAsking) setIsAsking(true);
+  if (mustAskNow && !isAsking) setIsAsking(true);
 
   function continueFromAccess() {
     setIsAsking(false);
@@ -34,7 +36,7 @@ export default function Home() {
     setTimeout(() => router.push('/tower'));
   }
 
-  const page = homePage({ isLocked: active !== null, hasResult: ended !== null, isAsking });
+  const page = homePage({ ...shown, isAsking });
   if (page === 'lock' && active) {
     return (
       <AlwaysDark value>
@@ -43,7 +45,10 @@ export default function Home() {
     );
   }
   if (page === 'result' && ended) {
-    return <ResultScreen key={ended.id} onSeeTower={seeTower} session={ended} />;
+    // The Tower can't open while a phone setting is off, so then there is only Done.
+    return (
+      <ResultScreen key={ended.id} onSeeTower={ready ? seeTower : undefined} session={ended} />
+    );
   }
   if (page === 'allow-access') return <AllowAccessScreen onContinue={continueFromAccess} />;
   return <FocusScreen />;

@@ -18,7 +18,7 @@ Nothing extra is saved, so the numbers can't disagree with the history.
 | Part | What |
 |---|---|
 | `src/lib/rules/tower.ts` | Streak, totals, last 7 days, average and texts. No phone code, so every rule is unit tested |
-| `src/lib/api/tower.ts` | `getTower()` and `getFloorOf(sessionId)`. Saves waiting endings first, then reads |
+| `src/lib/api/tower.ts` | `getTower().read()` for the page and `getTower().after(sessionId)` for the result. Saves waiting endings first, then reads |
 | `src/features/tower/` | The page, tower, number cards and chart |
 | `src/components/bottom-bar.tsx` | Focus and Tower. Routines is added in Batch 3 |
 

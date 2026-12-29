@@ -60,6 +60,18 @@ it('shows floors, streak, totals and days', () => {
   expect(read.days.map((d) => d.minutes)).toEqual([0, 0, 0, 0, 45, 90, 30]);
 });
 
+it('shows the time of a session that ended early, also without any floor', () => {
+  save('a', '2027-01-06', 20, 'parachute');
+  const read = tower().read();
+  expect(read).toMatchObject({
+    floors: [],
+    total: { value: '20', unit: 'min' },
+    sessions: { value: '0', unit: 'of 1' },
+    average: 20,
+  });
+  expect(read.days.at(-1)?.minutes).toBe(20);
+});
+
 it('leaves out the running session', () => {
   save('a', '2027-01-06', 0, 'active');
   expect(tower().read()).toMatchObject({ floors: [], sessions: { unit: 'of 0' } });

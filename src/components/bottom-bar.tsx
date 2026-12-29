@@ -2,6 +2,7 @@
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { useTapGuard } from '@/lib/use-tap-guard';
 import { useThemeColors } from '@/theme/use-theme-colors';
 import { AppText } from './app-text';
 import { Icon } from './icon';
@@ -17,9 +18,10 @@ const TABS: { id: Tab; label: string }[] = [
 export function BottomBar({ current }: { current: Tab }) {
   const router = useRouter();
   const colors = useThemeColors();
+  const acceptsTap = useTapGuard();
 
   function open(tab: Tab) {
-    if (tab === current) return;
+    if (tab === current || !acceptsTap()) return;
     if (tab === 'focus') router.dismissTo('/');
     else router.push('/tower');
   }

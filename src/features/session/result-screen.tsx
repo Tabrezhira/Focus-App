@@ -11,14 +11,15 @@ import { rememberNewFloor } from '@/features/tower/new-floor';
 import type { EndedSession } from '@/lib/api/session-store';
 import { getTower } from '@/lib/api/tower';
 import { resultText } from '@/lib/rules/sessions';
+import { useWhenOpened } from '@/lib/use-when-opened';
 import { fonts, textSizes } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
 import { closeResult } from './session-state';
 
 interface ResultScreenProps {
   session: EndedSession;
-  /** Closes the result and opens the Tower. */
-  onSeeTower: () => void;
+  /** Closes the result and opens the Tower. Left out when the Tower can't open. */
+  onSeeTower?: () => void;
 }
 
 /** Shows the time focused, and the floor of a finished session. Done goes back to the dial. */
@@ -26,7 +27,9 @@ export function ResultScreen({ session, onSeeTower }: ResultScreenProps) {
   const colors = useThemeColors();
   const { title, time, detail } = resultText(session);
   const isComplete = session.status === 'completed';
-  const [tower] = useState(() => getTower().after(session.id));
+  const [tower, setTower] = useState(() => getTower().after(session.id));
+  // The page can stay open until the next day, and then "today" is no longer right.
+  useWhenOpened(() => setTower(getTower().after(session.id)));
   const newDay = tower?.newDay;
   useEffect(() => {
     if (newDay) rememberNewFloor(newDay);
@@ -36,7 +39,7 @@ export function ResultScreen({ session, onSeeTower }: ResultScreenProps) {
       footer={
         <>
           <Button kind="main" label="Done" onPress={closeResult} />
-          <Button label="See my Tower" onPress={onSeeTower} />
+          {onSeeTower ? <Button label="See my Tower" onPress={onSeeTower} /> : null}
         </>
       }
     >

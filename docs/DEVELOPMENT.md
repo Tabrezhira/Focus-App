@@ -29,9 +29,18 @@ Batch 0 tests blocking first because it is the biggest risk. If it isn't reliabl
 - Now and then a check comes up to 2 seconds late while the phone is busy, so a blocked app can show for about 2 seconds.
 - Android 10 can't tell the app about a force stop. There, the lock continues when the app is opened. The owner's phone has Android 17.
 - In split screen next to Focus App, a blocked app that opens a second copy of its own page may be uncovered. Full screen is not affected. Not seen on the phone.
+- **Daily version 0.1.0, built on 2026-12-29 and published on GitHub, still has the double tap problem below.** It was never installed. Build a new one before installing.
+- If the phone's date was ahead when a session finished, that floor stays on top of the Tower until the date is reached. New floors appear below it.
+- If the app is first opened two or more days after a session ended, its result can show a new floor together with "Streak: 0 days".
 - If the default phone app is changed during a lock, the new one is blocked until the lock ends. Emergency calls and the old one still open.
 
 **Fixed on 2026-12-29**
+- Found by the separate review of Batch 2:
+  - A quick double tap on Done could also hit Start session on the dial and start a lock. It happened 3 out of 3 times on the phone, and Batch 1 had it too.
+  - A permission that was off for a moment during a lock led to Allow access afterwards, although everything was on.
+  - "See my Tower" did nothing while a permission was off. It is hidden then.
+  - The result kept saying "today" if it stayed open until the next day.
+  - Back closed the app if the Tower was opened by a link while the app was closed.
 - Found by the separate review of Batch 1:
   - An app that was open before a restart could count as "on screen" for the whole lock, so that even the home screen was covered.
   - The same could happen if an app was closed just before the screen was off for more than 10 seconds.
@@ -91,6 +100,7 @@ Batch 0 tests blocking first because it is the biggest risk. If it isn't reliabl
 | 2026-12-29 | If the clock changes during a lock, the saved end time moves with it | A restart uses the saved end time |
 | 2026-12-29 | All times are shown as 24-hour, also on the blocked app page | The app used two styles for the same lock |
 | 2026-12-29 | Muted text on the light theme is `#666661` | `#6B6B66` was too faint on the dial's grey |
+| 2026-12-29 | Start session and the bottom bar ignore taps in the first half second after their page appears | A double tap must never start a lock that can't be cancelled |
 | 2026-12-29 | The bottom bar is our own small part, not a library's tabs | The start page must keep deciding between Lock screen, result and dial |
 | 2026-12-29 | Only Usage access and Display over other apps can end a lock when turned off | Owner. Blocking works without the other two |
 
@@ -197,6 +207,9 @@ Run over USB on 2026-12-29 with the test version, which is a release build. Rows
 | Update from Batch 1 during a lock | Pass. The lock came back by itself after 0.6 s, Chrome and YouTube covered. Sessions, floor, parachute and settings kept |
 | Opening the Tower during that lock, through a direct link | Pass. The Lock screen stays |
 | Permission turned off while the Tower is open | Pass. Allow access shows |
+| After the review: double tap on Done, "See my Tower" and the Suitcase's Done | Pass. No lock starts, and the right page stays |
+| After the review: a permission off for a moment, or still off, during a lock | Pass. The dial or Allow access shows, and "See my Tower" only when it can open |
+| After the review: Tower opened by a link while the app was closed | Pass. Back leads to the dial |
 
 Unit tests only: the first floor of a new day on the result page, "That day's floor", the parachute result, and the Tower after midnight. They need a new day, or the only parachute.
 
@@ -219,4 +232,4 @@ Install the test version, turn on the 4 permissions, then:
 Checks 6 and 7 were run over USB on 2026-12-29, with the owner entering the PIN. Check 8 was done by the owner before the split screen fix.
 
 ## Open questions
-None.
+1. **Should the chart show the number of minutes above each bar?** Now only a screen reader gives the exact numbers. The approved wireframe has none. Recommended: yes, small numbers above the bars.

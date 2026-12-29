@@ -5,6 +5,15 @@ export function allOn(permissions: Record<string, boolean>): boolean {
   return Object.values(permissions).every(Boolean);
 }
 
+/** Whether to ask for access now. During a lock and its result it waits, so the owner sees those first. */
+export function mustAsk(state: {
+  isLocked: boolean;
+  hasResult: boolean;
+  isReady: boolean;
+}): boolean {
+  return !state.isReady && !state.isLocked && !state.hasResult;
+}
+
 /** What the start page shows. */
 export type HomePage = 'lock' | 'result' | 'allow-access' | 'dial';
 

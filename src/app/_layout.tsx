@@ -9,6 +9,9 @@ import { useSessionState, useWatchLock } from '@/features/session/session-state'
 import { allOn } from '@/lib/rules/setup';
 import { useIsDark, useThemeColors, useThemeOnAndroid } from '@/theme/use-theme-colors';
 
+/** Puts the start page below any page that is opened by a link, so the back button leads to it. */
+export const unstable_settings = { anchor: 'index' };
+
 /** Root layout. Screens draw their own titles. */
 export default function RootLayout() {
   const colors = useThemeColors();

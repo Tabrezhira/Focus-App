@@ -23,12 +23,14 @@ Every rule gets at least one test. **P** means it is also checked on the phone. 
 45. **The first finished session of a day shows its floor and the streak.** Example: "Floor 6 added to your Tower" and "Streak: 6 days".
 46. **A later one that day says "Today's floor is already built",** with the streak. If the session started yesterday, it says "That day's floor is already built". P
 47. **A session that ended early or was interrupted shows no floor and no streak.**
-48. **"See my Tower" closes the result and opens the Tower. "Done" goes to the dial.** P
+48. **"See my Tower" closes the result and opens the Tower. "Done" goes to the dial.** With a permission turned off, there is only "Done", because the Tower can't open then. P
 
 ## Moving around
 49. **The bottom bar has Focus and Tower,** on those two pages only. The back button on the Tower goes to the dial. P
 50. **The Tower can't be opened during a lock.** If a lock starts, the Lock screen shows. P
 51. **The Tower is up to date each time it opens,** also after midnight with the app still open.
+
+55. **A quick double tap never starts a lock.** Added after the review. Taps in the first half second after a page appears do nothing on "Start session" and the bottom bar. Example: double tap "Done" on a result → the dial shows, and no lock starts. P
 
 ## Everywhere
 52. **A screen reader reads the tower, the numbers and the chart as text.** Example: "Monday, 45 minutes". Color is never the only sign. P

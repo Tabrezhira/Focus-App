@@ -16,6 +16,7 @@ import { getSessions } from '@/lib/api/sessions';
 import { getSettings } from '@/lib/api/settings';
 import { setMinutes, unlockTime } from '@/lib/rules/dial';
 import { MAX_APPS } from '@/lib/rules/suitcase';
+import { useTapGuard } from '@/lib/use-tap-guard';
 import { useWhenOpened } from '@/lib/use-when-opened';
 import { fonts, radius, textSizes, TOUCH_SIZE } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
@@ -42,6 +43,7 @@ export function FocusScreen() {
   const router = useRouter();
   const colors = useThemeColors();
   const now = useNow();
+  const acceptsTap = useTapGuard();
   const [minutes, setLength] = useState(() => getSettings().lastMinutes());
   const [{ packed, parachutes }, setSaved] = useState(readSaved);
   const [failed, setFailed] = useState(false);
@@ -59,6 +61,7 @@ export function FocusScreen() {
   }
 
   function start() {
+    if (!acceptsTap()) return;
     try {
       startSession(minutes, packed.length);
     } catch {

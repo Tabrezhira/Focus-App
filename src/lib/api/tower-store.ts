@@ -1,4 +1,4 @@
-// Reads the Tower from the saved sessions and floors. It never writes, so it can't disagree with the history.
+// Reads the Tower from the saved sessions and floors. It saves nothing of its own, so it can't disagree with the history.
 import type { Db } from '../db/db';
 import { localDay } from '../rules/sessions';
 import {

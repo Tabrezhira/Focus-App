@@ -11,5 +11,5 @@ Each task starts with its failing test. Numbers are the rules in `specs.md`.
 - [x] 7. The new floor's movement (54)
 - [x] 8. Large text, 360 dp width, dark theme and screen reader check (52, 53)
 - [x] 9. Phone checklist in a release build, with 400 test floors, a lock during the Tower page, and an update over Batch 1 (all P rules, 32)
-- [ ] 10. Separate review, fixes and docs
+- [x] 10. Separate review, fixes and docs
 - [ ] 11. Install the test version, owner tries it and approves
