@@ -47,14 +47,17 @@ export function useSessionState(): SessionState {
   return useSyncExternalStore(listen, current);
 }
 
-/** Notices when the lock module ends the lock. Used once, in the root layout. */
+/** Notices when the lock module ends a lock, or a routine starts one. Used once, in the root layout. */
 export function useWatchLock(): void {
   const activeId = useSessionState().active?.id;
   useWhenOpened(() => change(readOnOpen(state)));
   useEffect(() => {
-    if (!activeId) return;
+    let seen = activeId ?? null;
     const timer = setInterval(() => {
-      if (getLockStatus().id !== activeId) change(read(state));
+      const { id } = getLockStatus();
+      if (id === seen) return;
+      change(read(state));
+      seen = id;
     }, 500);
     return () => clearInterval(timer);
   }, [activeId]);

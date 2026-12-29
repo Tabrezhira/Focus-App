@@ -14,13 +14,14 @@ Last update: 2026-12-29
 - [x] 6. Routine rules and saving in the app: length, overlaps, templates, texts (56 to 63, 74)
 - [x] 7. Routines page, third tab and switch (59, 64, 74, 80)
 - [x] 8. Edit routine page with templates, days, times and delete (56 to 63)
-- [ ] 9. Lock screen with the routine's name, and a lock that starts while the app is open (75, 76)   ← next
-- [ ] 10. Large text, 360 dp width, dark theme and screen reader check (82)
+- [x] 9. Lock screen with the routine's name, and a lock that starts while the app is open (75, 76)
+- [ ] 10. Large text, 360 dp width, dark theme and screen reader check (82)   ← next
 - [ ] 11. Phone checklist in a release build: all P rules, one overnight routine, an update over Batch 2 during a lock (81). The owner enters the PIN after a restart
 - [ ] 12. Separate review, fixes and docs
 - [ ] 13. Install the test version, owner tries it and approves
 
 Notes:
+- Tasks 7 to 9 passed the types, lint and unit tests only. The pages were not looked at on a screen yet: that is task 10. The clock window and a lock that starts while the app is open (75) also need the phone.
 - Tasks 4 to 6 have unit tests only. The alarm, notices, restart and permissions (65, 66, 68 to 70, 72 to 74) were not tried on the phone. That needs the Routines page or the phone checks of task 11.
 - A routine that already ran today and is then changed to a later time today starts again today (rule 71). Without a change it starts once a day (rule 70).
 - Task 1, measured so far: exact alarms need no new permission, and in deep sleep a lock started 0.06 s late (docs/DEVELOPMENT.md). **Still to do:** the same with the app closed, because Android kept it in memory, and with battery saver on.

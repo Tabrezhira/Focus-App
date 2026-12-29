@@ -15,6 +15,7 @@ const MIDDLE = SIZE / 2;
 export function CountdownRing({ remainingMs, totalMs }: { remainingMs: number; totalMs: number }) {
   const colors = useThemeColors();
   const lit = litDots(remainingMs, totalMs);
+  const time = formatRemaining(remainingMs);
   const minutesLeft = Math.ceil(remainingMs / 60_000);
   return (
     <View
@@ -40,8 +41,11 @@ export function CountdownRing({ remainingMs, totalMs }: { remainingMs: number; t
       <AppText maxFontSizeMultiplier={1.3} muted variant="label">
         Time left
       </AppText>
-      <AppText maxFontSizeMultiplier={1.1} style={styles.time}>
-        {formatRemaining(remainingMs)}
+      <AppText
+        maxFontSizeMultiplier={1.1}
+        style={[styles.time, time.length > 6 ? styles.long : null]}
+      >
+        {time}
       </AppText>
     </View>
   );
@@ -56,4 +60,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   time: { fontFamily: fonts.mono, fontSize: 48, fontWeight: '700' },
+  // With hours, which only a routine can have.
+  long: { fontSize: 36 },
 });

@@ -20,7 +20,7 @@ Status: Draft 2 · 2026-12-29
 | Settings | `/settings` | 1 | `customer-settings` |
 | Tower | `/tower` | 2 | `customer-tower` |
 | Routines | `/routines` | 3 | `customer-routines` |
-| Edit routine | `/routines/[id]` | 3 | `customer-edit-routine` |
+| Edit routine | `/routines/[id]`, `/routines/new` | 3 | `customer-edit-routine` |
 
 There are no admin pages, web pages or `/dev` page. Progress is in `PROGRESS.md`.
 
