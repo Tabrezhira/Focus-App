@@ -7,9 +7,9 @@ Last update: 2026-12-29
 
 - [x] 1. Tower rules: floors, streak, totals, last 7 days, average (34, 35, 37, 39 to 44) · commit 7d794ec
 - [x] 2. Reading the Tower from saved sessions, with a real test database (34, 40 to 43, 45 to 47, 51) · commit 844f917
-- [x] 3. Bottom bar and moving between Focus and Tower (49, 50)
-- [ ] 4. Tower page: floors, number cards, empty page (34 to 38, 40, 41)   ← next
-- [ ] 5. 7-day chart (42 to 44)
+- [x] 3. Bottom bar and moving between Focus and Tower (49, 50) · commit 14be9f4
+- [x] 4. Tower page: floors, number cards, empty page (34 to 38, 40, 41)
+- [ ] 5. 7-day chart (42 to 44)   ← next
 - [ ] 6. Session complete: floor, streak and "See my Tower" (45 to 48)
 - [ ] 7. The new floor's movement (54)
 - [ ] 8. Large text, 360 dp width, dark theme and screen reader check (52, 53)

@@ -37,7 +37,7 @@ Days are compared as calendar dates, not as 24-hour steps, so a clock change in 
 ## The tower
 - The newest floors show first, narrow at the top and wider below, as in the mockup. The newest is orange.
 - Each floor has its number and date, so color is not the only sign.
-- Only the floors on screen are drawn, so a long history stays fast.
+- Floors are drawn 30 at a time while scrolling, so a long history opens fast.
 
 ## New libraries
 None. The bars are plain boxes, and the movement uses React Native's own animation.

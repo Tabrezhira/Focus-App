@@ -91,6 +91,7 @@ Batch 0 tests blocking first because it is the biggest risk. If it isn't reliabl
 | 2026-12-29 | If the clock changes during a lock, the saved end time moves with it | A restart uses the saved end time |
 | 2026-12-29 | All times are shown as 24-hour, also on the blocked app page | The app used two styles for the same lock |
 | 2026-12-29 | Muted text on the light theme is `#666661` | `#6B6B66` was too faint on the dial's grey |
+| 2026-12-29 | The bottom bar is our own small part, not a library's tabs | The start page must keep deciding between Lock screen, result and dial |
 | 2026-12-29 | Only Usage access and Display over other apps can end a lock when turned off | Owner. Blocking works without the other two |
 
 ## Batch 1 phone test, tasks 1 to 5
@@ -168,6 +169,18 @@ Run over USB on 2026-12-29 with the test version, which is a release build. Thes
 | Final version: restart during a lock with YouTube open, owner enters the PIN | Pass. Android never reported YouTube as closed, which is the case the review found. Home, Settings, Phone and Focus App stayed open, YouTube was covered after 1.9 s and Chrome after 0.9 s, and the end time was still right. The first seconds after the PIN were not measured |
 
 Not repeated on the final version: screen off for a long time, and a changed clock. They passed on earlier builds. The review fixes that touch them have unit tests only.
+
+## Batch 2 phone test, tasks 1 to 4
+Run over USB on 2026-12-29 with the test version. Pages with many or no floors used a temporary build with made-up data.
+
+| Check | Result |
+|---|---|
+| Bottom bar between Focus and Tower | Pass. Back on the Tower goes to the dial, and a double tap opens it once |
+| Tower with the real test sessions | Pass. 1 floor, 32 min, 1 day, 3 of 22 sessions |
+| 400 floors | Pass. Opens without delay. Scrolled down to Floor 11. Floor 1 itself is still to be seen in task 9 |
+| Very large numbers | 1234.5 h was cut off at first, fixed |
+| No floors | Pass. Message and "Start focusing", which goes to the dial |
+| Opening the Tower during a lock, through a direct link | Pass. The Lock screen stays |
 
 ## Batch 0 phone test
 Install the test version, turn on the 4 permissions, then:
