@@ -2,7 +2,14 @@
 import { requireNativeModule } from 'expo';
 import { z } from 'zod';
 
-import { parseEndings, parseLockStatus, type Ending, type LockStatus } from './lock-status';
+import {
+  parseEndings,
+  parseLockStatus,
+  parseStarts,
+  type Ending,
+  type LockStatus,
+  type RoutineStart,
+} from './lock-status';
 
 const permissionsSchema = z.object({
   usageAccess: z.boolean(),
@@ -17,6 +24,19 @@ export type LockPermissions = z.infer<typeof permissionsSchema>;
 /** Name of one phone setting. */
 export type LockPermission = keyof LockPermissions;
 
+/** A routine that is switched on, as the lock module needs it. */
+export interface RoutineToRun {
+  id: string;
+  name: string;
+  /** Weekdays it starts, 1 is Monday. */
+  days: number[];
+  /** Local time, for example 09:00. */
+  start: string;
+  end: string;
+  /** When it was last saved or switched on, in milliseconds. It never starts a turn that began before this. */
+  since: number;
+}
+
 interface FocusLockNative {
   getPermissions(): unknown;
   openPermissionSettings(name: LockPermission): void;
@@ -26,6 +46,9 @@ interface FocusLockNative {
   endWithParachute(id: string): boolean;
   getEndings(): unknown;
   clearEnding(id: string): void;
+  getStarts(): unknown;
+  clearStart(id: string): void;
+  setRoutines(routines: RoutineToRun[]): void;
   endTestLock(): void;
 }
 
@@ -69,6 +92,21 @@ export function getEndings(): Ending[] {
 /** Forgets an ending once it is saved. */
 export function clearEnding(id: string): void {
   native.clearEnding(id);
+}
+
+/** Reads the locks that routines started and the app has not saved yet. */
+export function getStarts(): RoutineStart[] {
+  return parseStarts(native.getStarts());
+}
+
+/** Forgets a start once it is saved. */
+export function clearStart(id: string): void {
+  native.clearStart(id);
+}
+
+/** Replaces the routines that start by themselves. May start one that is due. */
+export function setRoutines(routines: RoutineToRun[]): void {
+  native.setRoutines(routines);
 }
 
 /** Ends a lock early. Only works in the test version. */

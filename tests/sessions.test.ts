@@ -1,9 +1,10 @@
 // A session from start to end, with a real database and a pretend lock.
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import type { Ending } from '@/lib/api/lock-status';
+import type { Ending, RoutineStart } from '@/lib/api/lock-status';
 import { createSessions, type LockForSessions } from '@/lib/api/session-store';
 import type { Db } from '@/lib/db/db';
+import { localDay } from '@/lib/rules/sessions';
 
 import { testDb } from './helpers/test-db';
 
@@ -13,6 +14,7 @@ const minutes = (n: number) => n * 60_000;
 class FakeLock implements LockForSessions {
   running: { id: string; endsAt: number; planned: number } | null = null;
   endings: Ending[] = [];
+  starts: RoutineStart[] = [];
   failStart = false;
   failClear = false;
 
@@ -41,6 +43,26 @@ class FakeLock implements LockForSessions {
     const { id, endsAt, planned } = this.running;
     this.endings.push({ id, reason, focusedMs: minutes(planned) - (endsAt - endedAt), endedAt });
     this.running = null;
+  }
+  /** A routine starts by itself, also while the app is closed. */
+  startRoutine(id: string, routineId: string, planned: number) {
+    const { now } = this.clock;
+    this.start(id, planned);
+    this.starts.push({
+      id,
+      routineId,
+      startedAt: now,
+      durationMs: minutes(planned),
+      suitcaseCount: 2,
+      localDate: localDay(new Date(now)),
+    });
+  }
+  listStarts() {
+    return [...this.starts];
+  }
+  clearStart(id: string) {
+    if (this.failClear) throw new Error('app stopped');
+    this.starts = this.starts.filter((start) => start.id !== id);
   }
   listEndings() {
     return [...this.endings];
@@ -274,5 +296,109 @@ describe('parachutes', () => {
     lock.end('parachute');
     clock.now = at(2, 3);
     expect(open().parachutes().held).toBe(1);
+  });
+});
+
+describe('locks started by a routine', () => {
+  const saved = () =>
+    db.all(
+      `SELECT id, routine_id, source, status, planned_minutes, focused_seconds, suitcase_count, local_date
+       FROM focus_sessions ORDER BY started_at`,
+    );
+  beforeEach(() => {
+    db.run(
+      `INSERT INTO routines (id, name, days, start_time, end_time)
+       VALUES ('r1', 'Deep Work', '12345', '09:00', '11:00')`,
+    );
+  });
+
+  it('shows a running one with its name', () => {
+    clock.now = at(1, 5, 9);
+    lock.startRoutine('a', 'r1', 120);
+    expect(sessions.active()).toMatchObject({
+      id: 'a',
+      plannedMinutes: 120,
+      routineName: 'Deep Work',
+    });
+    expect(sessions.active()?.plannedEndAt.getTime()).toBe(at(1, 5, 11));
+    expect(lock.starts).toEqual([]);
+  });
+
+  it('has no routine name from the dial', () => {
+    expect(sessions.start(45, 0).routineName).toBeNull();
+  });
+
+  it('saves all that ran while the app was closed, and shows the newest result', () => {
+    for (const day of [5, 6, 7]) {
+      clock.now = at(1, day, 9);
+      lock.startRoutine(`d${day}`, 'r1', 120);
+      clock.now = at(1, day, 11);
+      lock.resume();
+    }
+    expect(open().takeEnded()).toMatchObject({ id: 'd7', status: 'completed' });
+    expect(saved()).toHaveLength(3);
+    expect(saved()[0]).toEqual({
+      id: 'd5',
+      routine_id: 'r1',
+      source: 'routine',
+      status: 'completed',
+      planned_minutes: 120,
+      focused_seconds: 7200,
+      suitcase_count: 2,
+      local_date: '2027-01-05',
+    });
+    expect(floors()).toEqual(['2027-01-05', '2027-01-06', '2027-01-07']);
+  });
+
+  it('counts an overnight one for the day it started', () => {
+    clock.now = at(1, 5, 22, 30);
+    lock.startRoutine('a', 'r1', 510);
+    clock.now = at(1, 6, 7);
+    sessions.sync();
+    expect(floors()).toEqual(['2027-01-05']);
+    expect(saved()).toMatchObject([{ focused_seconds: 510 * 60 }]);
+  });
+
+  it('counts a late start with the time that was left, to the nearest minute', () => {
+    clock.now = at(1, 5, 10) + 20_000;
+    lock.startRoutine('a', 'r1', 60);
+    lock.starts = lock.starts.map((start) => ({ ...start, durationMs: minutes(60) - 20_000 }));
+    expect(sessions.active()?.plannedMinutes).toBe(60);
+  });
+
+  it('is saved once if the app stops halfway', () => {
+    lock.startRoutine('a', 'r1', 60);
+    lock.failClear = true;
+    expect(() => sessions.active()).toThrow('app stopped');
+    lock.failClear = false;
+    clock.now += minutes(60);
+    open().sync();
+    expect(saved()).toMatchObject([{ status: 'completed' }]);
+  });
+
+  it('keeps the session if its routine was deleted', () => {
+    lock.startRoutine('a', 'gone', 60);
+    expect(sessions.active()).toMatchObject({ id: 'a', routineName: null });
+    expect(saved()).toMatchObject([{ routine_id: null, source: 'routine' }]);
+  });
+
+  it('can be left with a parachute', () => {
+    lock.startRoutine('a', 'r1', 60);
+    clock.now += minutes(20);
+    expect(sessions.useParachute()).toMatchObject({ status: 'parachute', focusedSeconds: 1200 });
+    expect(sessions.parachutes().held).toBe(0);
+    expect(floors()).toEqual([]);
+  });
+
+  it('follows a dial session without mixing them up', () => {
+    sessions.start(45, 0);
+    clock.now += minutes(45);
+    lock.resume();
+    lock.startRoutine('a', 'r1', 60);
+    expect(sessions.active()?.id).toBe('a');
+    expect(saved()).toMatchObject([
+      { source: 'dial', status: 'completed' },
+      { source: 'routine', status: 'active' },
+    ]);
   });
 });

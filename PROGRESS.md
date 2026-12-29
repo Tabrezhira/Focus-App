@@ -10,7 +10,7 @@ Last update: 2026-12-29
 - [ ] 2. Clock app always open, with a real ringing alarm during a lock (79)
 - [x] 3. Routine rules in Kotlin: next start, late start, once a day, clock and time zone (58, 68, 70, 71, 73)
 - [x] 4. Starting, notice, waiting for a dial session, missing permission, restart (65 to 70, 72 to 74)
-- [ ] 5. Saving locks that started by themselves, with a real test database (75, 77, 78)
+- [x] 5. Saving locks that started by themselves, with a real test database (75, 77, 78)
 - [ ] 6. Routine rules and saving in the app: length, overlaps, templates, texts (56 to 63, 74)
 - [ ] 7. Routines page, third tab and switch (59, 64, 74, 80)
 - [ ] 8. Edit routine page with templates, days, times and delete (56 to 63)

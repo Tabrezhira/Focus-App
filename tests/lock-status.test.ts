@@ -1,7 +1,7 @@
 // What the lock module reports, and the countdown text.
 import { expect, it } from 'vitest';
 
-import { formatRemaining, parseEndings, parseLockStatus } from '@/lib/api/lock-status';
+import { formatRemaining, parseEndings, parseLockStatus, parseStarts } from '@/lib/api/lock-status';
 
 const status = { id: 'a', remainingMs: 1000 };
 
@@ -17,6 +17,19 @@ it('reads endings and refuses an unknown reason', () => {
   const ending = { id: 'a', reason: 'parachute', focusedMs: 1000, endedAt: 1_800_000_000_000 };
   expect(parseEndings([ending])).toEqual([ending]);
   expect(() => parseEndings([{ ...ending, reason: 'cancelled' }])).toThrow();
+});
+
+it('reads starts of routines and refuses a damaged one', () => {
+  const start = {
+    id: 'a',
+    routineId: 'r',
+    startedAt: 1_800_000_000_000,
+    durationMs: 3_600_000,
+    suitcaseCount: 2,
+    localDate: '2027-01-15',
+  };
+  expect(parseStarts([start])).toEqual([start]);
+  expect(() => parseStarts([{ ...start, localDate: 'today' }])).toThrow();
 });
 
 it('rejects a status with a missing or negative value', () => {

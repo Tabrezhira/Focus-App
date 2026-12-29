@@ -2,9 +2,11 @@
 import { openDb } from '../db/open';
 import {
   clearEnding,
+  clearStart,
   endWithParachute,
   getEndings,
   getLockStatus,
+  getStarts,
   resumeLock,
   startLock,
 } from './lock';
@@ -23,6 +25,8 @@ export function getSessions() {
       endWithParachute,
       listEndings: getEndings,
       clearEnding,
+      listStarts: getStarts,
+      clearStart,
     },
     now: () => new Date(),
     // Only one lock runs at a time, so the time plus a random part is always unique.

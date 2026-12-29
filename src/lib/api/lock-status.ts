@@ -26,6 +26,25 @@ export function parseEndings(value: unknown): Ending[] {
   return z.array(endingSchema).parse(value);
 }
 
+const startSchema = z.object({
+  /** The lock's id, which becomes the session's id. */
+  id: z.string(),
+  routineId: z.string(),
+  startedAt: z.number(),
+  durationMs: z.number().positive(),
+  suitcaseCount: z.number().int().nonnegative(),
+  /** The day on the phone's calendar when it started. */
+  localDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+});
+
+/** A lock that a routine started, until the app has saved it. */
+export type RoutineStart = z.infer<typeof startSchema>;
+
+/** Checks the starts from the lock module. Throws if one isn't valid. */
+export function parseStarts(value: unknown): RoutineStart[] {
+  return z.array(startSchema).parse(value);
+}
+
 /** Checks a status from the lock module. Throws if it isn't valid. */
 export function parseLockStatus(value: unknown): LockStatus {
   return lockStatusSchema.parse(value);
