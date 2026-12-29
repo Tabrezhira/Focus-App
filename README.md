@@ -20,21 +20,27 @@ There is no cancel button.
 
 ## Why
 
-Most app blockers have a "just 5 more minutes" button. Focus App doesn't. Once a lock starts, you can use up to 4 apps you chose before, plus Phone and phone Settings. Everything else is covered until the timer ends.
+Many app blockers have a "just 5 more minutes" button. Focus App doesn't. Once a lock starts, you can use up to 4 apps you chose before, plus Phone and phone Settings. Everything else is covered until the timer ends.
 
 It's a personal project, made for one Android phone. It has no account, no server, no ads and no internet access.
 
 ## Take the tour
 
-| 1. Set the dial | 2. The phone locks | 3. Other apps are covered |
-|:---:|:---:|:---:|
-| <img src="docs/images/dial.png" width="230" alt="The dial set to 45 minutes, with 4 apps packed in the Suitcase"> | <img src="docs/images/lock.png" width="230" alt="The Lock screen with 54:56 left"> | <img src="docs/images/blocked.png" width="230" alt="A page that says YouTube is locked"> |
-| 5 to 180 minutes | The countdown, your packed apps and Phone | Usually within about a second |
+<table>
+  <tr>
+    <td align="center" valign="top" width="33%"><b>1. Set the dial</b><br><br><img src="docs/images/dial.png" width="230" alt="The dial set to 45 minutes, with 4 apps packed in the Suitcase"><br>5 to 180 minutes</td>
+    <td align="center" valign="top" width="33%"><b>2. The phone locks</b><br><br><img src="docs/images/lock.png" width="230" alt="The Lock screen with 54:56 left"><br>The countdown, your packed apps and Phone</td>
+    <td align="center" valign="top" width="33%"><b>3. Other apps are covered</b><br><br><img src="docs/images/blocked.png" width="230" alt="A page that says YouTube is locked"><br>Usually within about a second</td>
+  </tr>
+</table>
 
-| 4. Session complete | 5. Your Tower grows | 6. Routines *(in testing)* |
-|:---:|:---:|:---:|
-| <img src="docs/images/complete.png" width="230" alt="Session complete, 5 minutes, streak 1 day"> | <img src="docs/images/tower.png" width="230" alt="The Tower with one floor, totals and a 7-day chart"> | <img src="docs/images/routines.png" width="230" alt="A routine called Deep Work Morning, 09:00 to 11:00, Monday to Friday"> |
-| Finish to earn the day's floor | One floor for each day with a finished session | The phone locks by itself on a schedule |
+<table>
+  <tr>
+    <td align="center" valign="top" width="33%"><b>4. Session complete</b><br><br><img src="docs/images/complete.png" width="230" alt="Session complete, 5 minutes, streak 1 day"><br>Finish to earn the day's floor</td>
+    <td align="center" valign="top" width="33%"><b>5. Your Tower grows</b><br><br><img src="docs/images/tower.png" width="230" alt="The Tower with one floor, totals and a 7-day chart"><br>One floor for each day with a finished session</td>
+    <td align="center" valign="top" width="33%"><b>6. Routines <i>(in testing)</i></b><br><br><img src="docs/images/routines.png" width="230" alt="A routine called Deep Work Morning, 09:00 to 11:00, Monday to Friday"><br>The phone locks by itself on a schedule</td>
+  </tr>
+</table>
 
 <sub>The pictures come from the test version. Its "End test lock" button is not in the normal version, and version 0.2.0 doesn't have the Routines tab yet.</sub>
 
