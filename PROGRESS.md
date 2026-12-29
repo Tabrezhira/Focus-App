@@ -21,7 +21,7 @@ Last update: 2026-12-29
 - [ ] 13. Install the test version, owner tries it and approves
 
 Notes:
-- Task 11: the silent checks passed (docs/DEVELOPMENT.md, Phone checklist). **Still open there:** everything with sound, the restart (needs the PIN), the parachute, and the overnight routine. Ask the owner first. The test routine "Saver" (19:05 to 23:30) and its lock were still on the phone at 19:12: end the lock and delete it.
+- Task 11: the silent checks passed (docs/DEVELOPMENT.md, Phone checklist). **Still open there:** everything with sound, the parachute, and the overnight routine. Ask the owner first. No test lock or routine is left on the phone. After a restart its USB answers only once the PIN is entered.
 - Task 10 is done, results in docs/DEVELOPMENT.md. TalkBack itself was not turned on, because it speaks. Do that in task 11 if the owner allows sound.
 - Tasks 4 to 6 have unit tests only. The alarm, notices, restart and permissions (65, 66, 68 to 70, 72 to 74) were not tried on the phone. That needs the Routines page or the phone checks of task 11.
 - A routine that already ran today and is then changed to a later time today starts again today (rule 71). Without a change it starts once a day (rule 70).

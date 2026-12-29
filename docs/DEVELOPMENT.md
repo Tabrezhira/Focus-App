@@ -232,16 +232,16 @@ Run over USB on 2026-12-29 with the test version, silent checks only.
 | 65 | Battery saver on, screen off, app closed, USB power switched off in software | Pass. Locked by 19:05:00.4 |
 | 73 | Time zone moved one hour east and back | Pass. The next alarm moved from 20:25 to 19:25 and back, so it follows the local time |
 | 68, 73 | Clock moved from 18:58 to 19:35, routine from 19:20 to 23:30 | Pass. Locked 0.6 s later, until 23:30 |
+| 68, 73 | Phone restarted 20 s before the start at 19:20 | Pass. Screen back at 19:20:22, locked at 19:20:32, before the PIN at 19:22:59, until 23:30. Chrome, opened a few seconds after the PIN, was covered only after 4.6 s, while the phone was still busy starting. Not measured again |
 | 81 | Update from Batch 2 during a lock | Pass. The lock came back after 0.8 s, Chrome covered. Floors, total, streak, sessions and routines kept |
 
-**Still open.** These can make a sound, change a phone setting, or need the PIN:
+**Still open.** These can make a sound, or use up the parachute:
 
 | Rule | Check | Needs |
 |---|---|---|
 | 66, 72 | The notice 5 minutes before, and the message about a missing permission | Sound |
 | 69, 77 | A routine that waits for a dial session, and one that runs to its end with the app closed | Sound |
 | 79 | Stopping a ringing alarm during a lock | Sound |
-| 68, 73 | Late start after a restart | PIN |
 | 70 | Parachute during a routine | The month's only parachute of the test version |
 | 65 to 68 | One overnight routine | Phone locked for the night, sound |
 
