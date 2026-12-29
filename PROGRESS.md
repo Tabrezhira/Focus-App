@@ -9,7 +9,7 @@ Started: 2026-12-29 · Last update: 2026-12-29
 - [x] Kotlin lock module: small blocking test (10 Kotlin tests pass)
 - [x] Test version installed on the owner's Galaxy A17, Android 17
 - [x] Phone checks 1 to 5: cover, Close, Phone and Settings, end on time, app closed (all pass)
-- [ ] Phone checks 6 to 10: screen off, restart, clock, battery saver, split screen   ← next: clock. Battery saver passes. Split screen done: needs a fix, see Known issues
+- [ ] Phone checks 6 to 10: screen off, restart, clock, battery saver, split screen   ← next: screen off, then restart. Battery saver and clock pass. Split screen done: needs a fix, see Known issues
 - [x] Signing key in `../signing/`, daily version built and signed, no internet permission, not installed
 - [x] Batch 1 change folder written: `docs/changes/batch-1-lock/`. Approved by the owner on 2026-12-29
 

@@ -67,7 +67,7 @@ Install the test version, turn on the 4 permissions, then:
 | 5 | Lock for 30 minutes, swipe the app away from recent apps | Apps still blocked | Pass, in a 2-minute lock |
 | 6 | Turn the screen off for 10 minutes, then open an app | Still blocked | Not tested |
 | 7 | Restart the phone during a lock | Blocking comes back by itself | Not tested |
-| 8 | Move the clock 1 hour forward | Lock does not end | Not tested |
+| 8 | Move the clock 1 hour forward | Lock does not end | Pass. Clock moved 1, then 2 hours forward. The lock kept running and YouTube was covered |
 | 9 | Turn on battery saver | Still blocked | Pass. YouTube covered 1 s after opening, phone charging. Repeat on battery with check 6 |
 | 10 | Open a blocked app in split screen or a pop-up window | Write down what happens | Partly fails. Two blocked apps are covered, but with Focus App in the other half, the blocked app can be used (owner). Pop-up window not tested |
 
