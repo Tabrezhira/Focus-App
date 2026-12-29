@@ -29,7 +29,8 @@ Batch 0 tests blocking first because it is the biggest risk. If it isn't reliabl
 - Now and then a check comes up to 2 seconds late while the phone is busy, so a blocked app can show for about 2 seconds.
 - Android 10 can't tell the app about a force stop. There, the lock continues when the app is opened. The owner's phone has Android 17.
 - In split screen next to Focus App, a blocked app that opens a second copy of its own page may be uncovered. Full screen is not affected. Not seen on the phone.
-- **Daily version 0.1.0, built on 2026-12-29 and published on GitHub, still has the double tap problem below.** It was never installed. Build a new one before installing.
+- **Never install the daily version 0.1.0.** It has the double tap problem below. It was replaced by 0.2.0 on 2026-12-29 and its file was taken off GitHub.
+- The daily version 0.2.0 was built from the same code as the checked test version, but this exact file has not been installed yet.
 - If the phone's date was ahead when a session finished, that floor stays on top of the Tower until the date is reached. New floors appear below it.
 - If the app is first opened two or more days after a session ended, its result can show a new floor together with "Streak: 0 days".
 - If the default phone app is changed during a lock, the new one is blocked until the lock ends. Emergency calls and the old one still open.
