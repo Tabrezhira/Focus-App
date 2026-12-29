@@ -1,6 +1,6 @@
 # Batch 3: Routines
 
-Status: Waiting for the owner's approval · 2026-12-29
+Status: Approved by the owner · 2026-12-29
 
 ## Why
 Starting a lock by hand takes a decision every time. A routine takes that decision once: the phone locks by itself on the days and times you choose.
