@@ -1,5 +1,5 @@
 // The app's theme: light, dark, or the same as the phone.
-import { useEffect, useSyncExternalStore } from 'react';
+import { createContext, use, useEffect, useSyncExternalStore } from 'react';
 import { Appearance, useColorScheme } from 'react-native';
 
 import { getSettings } from '@/lib/api/settings';
@@ -22,11 +22,15 @@ function tellAndroid(): void {
   Appearance.setColorScheme(theme === 'system' ? 'auto' : theme);
 }
 
+/** Set to true around pages that are dark in both themes. */
+export const AlwaysDark = createContext(false);
+
 /** True when the dark theme is in use. */
 export function useIsDark(): boolean {
+  const alwaysDark = use(AlwaysDark);
   const theme = useSyncExternalStore(listen, currentChoice);
   const phone = useColorScheme();
-  return (theme === 'system' ? phone : theme) === 'dark';
+  return alwaysDark || (theme === 'system' ? phone : theme) === 'dark';
 }
 
 /** Returns the colors for the theme in use. */

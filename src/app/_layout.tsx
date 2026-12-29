@@ -5,15 +5,20 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { usePermissions } from '@/features/allow-access/use-permissions';
+import { useSessionState, useWatchLock } from '@/features/session/session-state';
 import { allOn } from '@/lib/rules/setup';
 import { useIsDark, useThemeColors, useThemeOnAndroid } from '@/theme/use-theme-colors';
 
 /** Root layout. Screens draw their own titles. */
 export default function RootLayout() {
   const colors = useThemeColors();
-  const barStyle = useIsDark() ? 'light' : 'dark';
-  useThemeOnAndroid();
+  const isDark = useIsDark();
+  const { active, ended } = useSessionState();
   const ready = allOn(usePermissions());
+  // The Lock screen is dark in both themes.
+  const barStyle = isDark || active ? 'light' : 'dark';
+  useThemeOnAndroid();
+  useWatchLock();
   return (
     <SafeAreaProvider>
       {/* The color of the icons in both phone bars, so the opposite of the page. */}
@@ -23,11 +28,10 @@ export default function RootLayout() {
         screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}
       >
         <Stack.Screen name="index" />
-        <Stack.Screen name="allow-access" />
-        {/* If a phone setting is turned off, these close and the app starts again at index. */}
-        <Stack.Protected guard={ready}>
-          <Stack.Screen name="focus" />
+        {/* These close when a lock starts, a result shows or a phone setting is turned off. */}
+        <Stack.Protected guard={ready && !active && !ended}>
           <Stack.Screen name="suitcase" />
+          <Stack.Screen name="test" />
         </Stack.Protected>
       </Stack>
     </SafeAreaProvider>

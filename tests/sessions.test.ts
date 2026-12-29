@@ -189,6 +189,23 @@ describe('ending', () => {
     expect(open().latest()).toMatchObject({ id: 's2', status: 'interrupted', focusedSeconds: 180 });
   });
 
+  it('hands over an ended session once, so its result shows once', () => {
+    sessions.start(5, 0);
+    expect(sessions.takeEnded()).toBeNull();
+    clock.now += minutes(5);
+    sessions.parachutes();
+    expect(sessions.takeEnded()).toMatchObject({ id: 's1', status: 'completed' });
+    expect(sessions.takeEnded()).toBeNull();
+    expect(open().takeEnded()).toBeNull();
+  });
+
+  it('hands over a session that ended while the app was closed', () => {
+    sessions.start(5, 0);
+    clock.now += minutes(5);
+    lock.resume();
+    expect(open().takeEnded()).toMatchObject({ id: 's1', status: 'completed' });
+  });
+
   it('gives one floor a day', () => {
     for (let i = 0; i < 3; i++) {
       sessions.start(5, 0);

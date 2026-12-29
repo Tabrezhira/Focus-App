@@ -30,12 +30,12 @@ If the app stops between any two steps, the next opening finishes the job. The s
 ## Pages
 | Page | Main parts |
 |---|---|
-| `/allow-access` | 4 steps, Continue |
-| `/focus` | Minutes, unlock time, −15 −5 +5 +15, dial, Suitcase row, Start |
+| `/`, Allow access | 4 steps, Continue |
+| `/`, Focus dial | Minutes, unlock time, −15 −5 +5 +15, dial, Suitcase row, Start |
 | `/suitcase` | 4 spaces, app list with search, Done |
-| `/lock` | Countdown ring, packed apps, Phone, parachute sheet |
+| `/`, Lock screen | Countdown ring, packed apps, Phone, parachute sheet |
 | Blocked app | Icon, message, Close. Drawn by the module |
-| `/session/[id]` | How it ended, time focused, Done |
+| `/`, Session complete | How it ended, time focused, Done |
 | `/settings` | Parachutes, permissions, theme, sound, version |
 
 The bottom bar appears in Batch 2, because there is only one tab now.
@@ -49,9 +49,8 @@ The bottom bar appears in Batch 2, because there is only one tab now.
 | Library | Why |
 |---|---|
 | `expo-sqlite` | Tables on the phone |
-| `expo-haptics`, `expo-audio` | Dial vibration and click |
-| `react-native-svg` | Dial and countdown ring |
-| `react-native-gesture-handler`, `react-native-reanimated` | Smooth dial and hold button. Already installed for Expo |
+| `expo-audio` | Dial click. Vibration is built into React Native |
+| `react-native-svg` | Icons and countdown ring |
 | Space Grotesk and JetBrains Mono files | The app's fonts, stored in the app |
 
 ## MCP tools

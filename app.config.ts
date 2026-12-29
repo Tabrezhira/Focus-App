@@ -26,6 +26,8 @@ const config: ExpoConfig = {
     versionCode: 1,
     // Keeps focus history out of Google's cloud backup.
     allowBackup: false,
+    // The dial's light vibration.
+    permissions: ['android.permission.VIBRATE'],
     // Expo adds storage access by default. The test version keeps internet for the dev server.
     blockedPermissions: [
       'android.permission.READ_EXTERNAL_STORAGE',
@@ -44,6 +46,11 @@ const config: ExpoConfig = {
     ['expo-navigation-bar', { enforceContrast: false }],
     // Android 10 is the oldest version the lock module supports.
     ['expo-build-properties', { android: { minSdkVersion: 29 } }],
+    // The dial's clicks. Never the microphone or sound in the background.
+    [
+      'expo-audio',
+      { microphonePermission: false, recordAudioAndroid: false, enableBackgroundPlayback: false },
+    ],
     // Built into the app, so text never waits for a font and nothing is downloaded.
     [
       'expo-font',

@@ -1,15 +1,31 @@
-// Decides which page the app opens on. The app also returns here if a phone setting is turned off.
-import { Redirect } from 'expo-router';
+// The start page. It shows the Lock screen, a result, Allow access or the dial, depending on what is true.
+// These are not separate routes, because a jump gets lost while other pages are being closed.
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 
 import { AllowAccessScreen } from '@/features/allow-access/allow-access-screen';
-import { getPermissions } from '@/lib/api/lock';
-import { firstPage } from '@/lib/rules/setup';
+import { usePermissions } from '@/features/allow-access/use-permissions';
+import { FocusScreen } from '@/features/focus/focus-screen';
+import { useSessionState } from '@/features/session/session-state';
+import { getSuitcase } from '@/lib/api/apps';
+import { allOn, homePage } from '@/lib/rules/setup';
 
-/** Opens the dial, or shows Allow access if a phone setting is off. */
-export default function Index() {
-  // Decided once, so the page stays until Continue is tapped, also when the last step is turned on.
-  const [page] = useState(() => firstPage(getPermissions()));
-  // Shown here and not through a redirect: a redirect gets lost while other pages are being closed.
-  return page === '/focus' ? <Redirect href="/focus" /> : <AllowAccessScreen />;
+/** Always the first page. During a lock it is the only one. */
+export default function Home() {
+  const router = useRouter();
+  const { active, ended } = useSessionState();
+  const ready = allOn(usePermissions());
+  const [isAsking, setIsAsking] = useState(!ready);
+  // Asks again when a step is turned off, and stays until Continue is tapped.
+  if (!ready && !isAsking) setIsAsking(true);
+
+  function continueFromAccess() {
+    setIsAsking(false);
+    // An empty Suitcase means this is probably the first time.
+    if (getSuitcase().length === 0) router.push('/suitcase');
+  }
+
+  const page = homePage({ isLocked: active !== null, hasResult: ended !== null, isAsking });
+  if (page === 'allow-access') return <AllowAccessScreen onContinue={continueFromAccess} />;
+  return <FocusScreen />;
 }

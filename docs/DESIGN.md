@@ -11,12 +11,12 @@ Status: Draft 2 · 2026-12-29
 
 | Page | Route | Batch | Wireframe |
 |---|---|---|---|
-| Allow access | `/allow-access` | 1 | `customer-allow-access` |
-| Focus dial | `/focus` | 1 | `customer-focus-dial` |
+| Allow access | `/` | 1 | `customer-allow-access` |
+| Focus dial | `/` | 1 | `customer-focus-dial` |
 | Suitcase | `/suitcase` | 1 | `customer-suitcase` |
-| Lock screen | `/lock` | 1 | `customer-lock-screen` |
+| Lock screen | `/` | 1 | `customer-lock-screen` |
 | Blocked app | shown over the blocked app | 1 | `customer-blocked-app` |
-| Session complete | `/session/[id]` | 1 | `customer-session-complete` |
+| Session complete | `/` | 1 | `customer-session-complete` |
 | Settings | `/settings` | 1 | `customer-settings` |
 | Tower | `/tower` | 2 | `customer-tower` |
 | Routines | `/routines` | 3 | `customer-routines` |

@@ -1,14 +1,12 @@
 // Asks for the 4 phone settings the lock needs. Opens again if one is turned off later.
-import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Page } from '@/components/page';
-import { getSuitcase } from '@/lib/api/apps';
 import { openPermissionSettings, type LockPermission } from '@/lib/api/lock';
-import { allOn, pageAfterSetup } from '@/lib/rules/setup';
+import { allOn } from '@/lib/rules/setup';
 import { usePermissions } from './use-permissions';
 
 const STEPS: { name: LockPermission; title: string; why: string }[] = [
@@ -23,8 +21,7 @@ const STEPS: { name: LockPermission; title: string; why: string }[] = [
 ];
 
 /** The checklist of phone settings, with Continue once all are on. */
-export function AllowAccessScreen() {
-  const router = useRouter();
+export function AllowAccessScreen({ onContinue }: { onContinue: () => void }) {
   const permissions = usePermissions();
   const ready = allOn(permissions);
 
@@ -32,12 +29,7 @@ export function AllowAccessScreen() {
     <Page
       footer={
         <>
-          <Button
-            disabled={!ready}
-            kind="main"
-            label="Continue"
-            onPress={() => router.replace(pageAfterSetup(getSuitcase().length))}
-          />
+          <Button disabled={!ready} kind="main" label="Continue" onPress={onContinue} />
           {ready ? null : (
             <AppText muted style={styles.center}>
               Available when all 4 steps are on

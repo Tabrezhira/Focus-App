@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { setMinutes, unlockTime } from '@/lib/rules/dial';
+import { minutesAt, setMinutes, stepOf, STEPS, unlockTime } from '@/lib/rules/dial';
 import { nextRefillDay, refillMonth } from '@/lib/rules/parachutes';
 import { localDay, sessionResult } from '@/lib/rules/sessions';
 import { addApp, MAX_APPS } from '@/lib/rules/suitcase';
@@ -14,6 +14,23 @@ describe('dial', () => {
     [48, 50],
   ])('turns %d into %d minutes', (wanted, minutes) => {
     expect(setMinutes(wanted)).toBe(minutes);
+  });
+
+  it('has one tick for every length from 5 to 180', () => {
+    expect(STEPS).toHaveLength(36);
+    expect([STEPS[0], STEPS.at(-1)]).toEqual([5, 180]);
+    expect(stepOf(45)).toBe(8);
+  });
+
+  it.each([
+    [0, 5],
+    [8 * 20, 45],
+    [8 * 20 + 9, 45],
+    [8 * 20 + 11, 50],
+    [-50, 5],
+    [99_999, 180],
+  ])('reads %d dp of turning as %d minutes, with ticks 20 dp apart', (turned, minutes) => {
+    expect(minutesAt(turned, 20)).toBe(minutes);
   });
 
   it('shows the unlock time', () => {

@@ -17,6 +17,9 @@ export interface LockForSessions {
   clearEnding(id: string): void;
 }
 
+/** A session that is over. */
+export type EndedSession = Session & { status: Ending['reason'] };
+
 /** One focus session. */
 export interface Session {
   id: string;
@@ -59,8 +62,13 @@ const toSession = (row: SessionRow): Session => ({
   plannedEndAt: new Date(row.planned_end_at),
 });
 
+const isEnded = (session: Session): session is EndedSession => session.status !== 'active';
+
 /** Creates the session functions. Each one first saves endings that are still waiting. */
 export function createSessions({ db, lock, now, newId }: Needs) {
+  /** Ended since the app opened, and its result not shown yet. */
+  let endedId: string | null = null;
+
   const findRow = (id: string) =>
     db.all<SessionRow>('SELECT * FROM focus_sessions WHERE id = ?', [id])[0];
 
@@ -98,6 +106,15 @@ export function createSessions({ db, lock, now, newId }: Needs) {
         );
       }
     });
+    endedId = row.id;
+  }
+
+  /** The session whose result should be shown now, or null. Gives each one only once. */
+  function takeEnded(): EndedSession | null {
+    sync();
+    const session = endedId ? get(endedId) : null;
+    endedId = null;
+    return session && isEnded(session) ? session : null;
   }
 
   function giveRefill(): void {
@@ -201,5 +218,5 @@ export function createSessions({ db, lock, now, newId }: Needs) {
     return { held: held(), nextRefill: localDay(nextRefillDay(now())) };
   }
 
-  return { sync, active, get, latest, start, useParachute, parachutes };
+  return { sync, active, get, latest, takeEnded, start, useParachute, parachutes };
 }

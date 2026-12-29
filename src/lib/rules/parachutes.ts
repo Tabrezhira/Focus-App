@@ -16,3 +16,24 @@ export function refillMonth(held: number, lastUsed: Date, now: Date): string | n
 export function nextRefillDay(now: Date): Date {
   return new Date(now.getFullYear(), now.getMonth() + 1, 1);
 }
+
+const MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+/** A saved day as people say it, for example 1 January. */
+export function shortDate(day: string): string {
+  const [, month, date] = day.split('-').map(Number);
+  return `${date} ${MONTHS[(month ?? 1) - 1]}`;
+}

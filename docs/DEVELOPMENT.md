@@ -71,6 +71,11 @@ Batch 0 tests blocking first because it is the biggest risk. If it isn't reliabl
 | 2026-12-29 | The test screen from Batch 0 stays until task 14, with buttons for sessions and the Suitcase | Tries the new parts on the phone before the real screens exist |
 | 2026-12-29 | Added `@expo-google-fonts/space-grotesk` and `@expo-google-fonts/jetbrains-mono` | The approved fonts, built into the app |
 | 2026-12-29 | Added `expo-navigation-bar` | The phone's button bar stayed light in the dark theme |
+| 2026-12-29 | Added `react-native-svg` and `expo-audio` | Icons and the countdown ring, and the dial's click. The microphone is switched off in `app.config.ts` |
+| 2026-12-29 | Left out `expo-haptics`, `react-native-gesture-handler` and `react-native-reanimated` | This phone's motor ignores the ready-made tick effects, and Android's own scrolling and animation are enough for the dial and the hold button |
+| 2026-12-29 | Dial, Lock screen, result and Allow access share the start page `/` instead of having their own routes | A jump between pages can get lost while others are closing. This way the Lock screen always shows during a lock |
+| 2026-12-29 | The Lock screen also stays when a permission is turned off during a lock | A notification already leads to the setting. Before, Allow access would have hidden the countdown |
+| 2026-12-29 | The parachute is used when the finger lifts after a full 1.5 s, not at 1.5 s | A button that disappears under a finger made the app miss the next tap |
 
 ## Batch 1 phone test, tasks 1 to 5
 Run over USB on 2026-12-29 with the test version.

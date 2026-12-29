@@ -12,8 +12,8 @@ Batch 0 done, approved by the owner on 2026-12-29.
 - [x] 6. Fonts, theme and shared parts: button, card, switch, sheet (30) · commit 6cefc2a
 - [x] 7. Allow access (1, 2) · commit "add Allow access and Suitcase"
 - [x] 8. Suitcase (3 to 6) · commit "add Allow access and Suitcase"
-- [ ] 9. Focus dial, with sound and vibration (7 to 10, 31)   ← next
-- [ ] 10. Lock screen and parachute (17, 18, 20, 27 to 29)
+- [x] 9. Focus dial, with sound and vibration (7 to 10, 31)
+- [ ] 10. Lock screen and parachute (17, 18, 20, 27 to 29)   ← next
 - [ ] 11. Blocked app page, in the final design (12, 13)
 - [ ] 12. Session complete and the end notification (19 to 21)
 - [ ] 13. Settings (30, 31)

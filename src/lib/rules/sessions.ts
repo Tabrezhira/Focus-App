@@ -20,3 +20,26 @@ export function localDay(date: Date): string {
   const parts = [date.getFullYear(), date.getMonth() + 1, date.getDate()];
   return parts.map((n) => String(n).padStart(2, '0')).join('-');
 }
+
+/** What the result page says about an ended session. */
+export function resultText(session: { status: EndReason; focusedSeconds: number }): {
+  title: string;
+  time: string;
+  detail: string;
+} {
+  const minutes = Math.floor(session.focusedSeconds / 60);
+  const time = minutes < 1 ? 'Under 1 min' : `${minutes} min`;
+  return {
+    completed: { title: 'Session complete', time, detail: 'Your phone is unlocked.' },
+    parachute: {
+      title: 'Ended early',
+      time,
+      detail: 'You used a parachute. Your phone is unlocked.',
+    },
+    interrupted: {
+      title: 'Session interrupted',
+      time,
+      detail: 'The lock was turned off in settings.',
+    },
+  }[session.status];
+}

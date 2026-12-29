@@ -16,3 +16,14 @@ it.each(['light', 'dark', 'system'] as const)(
     expect(createSettings(db).theme()).toBe(theme);
   },
 );
+
+it('keeps the sound choice after the app is closed', () => {
+  const db = testDb();
+  expect(createSettings(db).soundOn()).toBe(true);
+  createSettings(db).saveSoundOn(false);
+  expect(createSettings(db).soundOn()).toBe(false);
+});
+
+it('starts the dial at 45 minutes', () => {
+  expect(createSettings(testDb()).lastMinutes()).toBe(45);
+});

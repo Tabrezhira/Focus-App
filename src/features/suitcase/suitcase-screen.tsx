@@ -21,13 +21,8 @@ export function SuitcaseScreen() {
   const [choosing, setChoosing] = useState(false);
   const loading = !apps && !failed;
 
-  function done() {
-    if (router.canGoBack()) router.back();
-    else router.replace('/focus');
-  }
-
   return (
-    <Page footer={<Button kind="dark" label="Done" onPress={done} />}>
+    <Page footer={<Button kind="dark" label="Done" onPress={() => router.back()} />}>
       <PageTitle detail={`${packed.length}/${MAX_APPS} packed`} title="The Suitcase" />
       <AppText muted>Pack up to 4 apps to use while locked.</AppText>
 

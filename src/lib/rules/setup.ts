@@ -1,16 +1,20 @@
-// Rules for the 4 phone settings the lock needs.
+// Rules for what the app opens on.
 
-/** True when every step is on. The dial opens only then. */
+/** True when all 4 phone settings are on. The dial opens only then. */
 export function allOn(permissions: Record<string, boolean>): boolean {
   return Object.values(permissions).every(Boolean);
 }
 
-/** The page the app opens on. */
-export function firstPage(permissions: Record<string, boolean>): '/focus' | '/allow-access' {
-  return allOn(permissions) ? '/focus' : '/allow-access';
-}
+/** What the start page shows. */
+export type HomePage = 'lock' | 'result' | 'allow-access' | 'dial';
 
-/** The page after Allow access. An empty Suitcase means this is probably the first time. */
-export function pageAfterSetup(packedApps: number): '/focus' | '/suitcase' {
-  return packedApps === 0 ? '/suitcase' : '/focus';
+/** Picks what the start page shows. A running lock always comes first. */
+export function homePage(state: {
+  isLocked: boolean;
+  hasResult: boolean;
+  isAsking: boolean;
+}): HomePage {
+  if (state.isLocked) return 'lock';
+  if (state.hasResult) return 'result';
+  return state.isAsking ? 'allow-access' : 'dial';
 }
