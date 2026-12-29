@@ -237,7 +237,7 @@ Run over USB on 2026-12-29 with the test version, silent checks only.
 | 64, 80 | Empty text, third tab, and back from Routines | Pass, seen in task 10. Back leads to the dial |
 | 81 | Update from Batch 2 during a lock | Pass. The lock came back after 0.8 s, Chrome covered. Floors, total, streak, sessions and routines kept |
 
-**Still open.** These can make a sound, or use up the parachute:
+**Still open.** These can make a sound, or use up the parachute. On 2026-12-29 at about 19:53 the owner reported "sound is ok", without naming a check. The phone's alarm log showed no routine since the 19:40 test, so the routine checks below stay open:
 
 | Rule | Check | Needs |
 |---|---|---|
