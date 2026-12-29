@@ -1,8 +1,8 @@
-// The only way screens reach the native lock module.
+// The only way the app reaches the native lock module.
 import { requireNativeModule } from 'expo';
 import { z } from 'zod';
 
-import { parseLockStatus, type LockStatus } from './lock-status';
+import { parseEndings, parseLockStatus, type Ending, type LockStatus } from './lock-status';
 
 const permissionsSchema = z.object({
   usageAccess: z.boolean(),
@@ -20,8 +20,12 @@ export type LockPermission = keyof LockPermissions;
 interface FocusLockNative {
   getPermissions(): unknown;
   openPermissionSettings(name: LockPermission): void;
-  startLock(minutes: number, allowed: string[]): void;
+  startLock(id: string, minutes: number, allowed: string[]): void;
+  resumeLock(): void;
   getStatus(): unknown;
+  endWithParachute(id: string): boolean;
+  getEndings(): unknown;
+  clearEnding(id: string): void;
   endTestLock(): void;
 }
 
@@ -38,13 +42,33 @@ export function openPermissionSettings(name: LockPermission): void {
 }
 
 /** Starts a lock. Throws if one is already running. */
-export function startLock(minutes: number, allowed: string[]): void {
-  native.startLock(minutes, allowed);
+export function startLock(id: string, minutes: number, allowed: string[]): void {
+  native.startLock(id, minutes, allowed);
+}
+
+/** Continues or ends a lock whose service has stopped. */
+export function resumeLock(): void {
+  native.resumeLock();
 }
 
 /** Reads the lock's current state. */
 export function getLockStatus(): LockStatus {
   return parseLockStatus(native.getStatus());
+}
+
+/** Ends the lock with a parachute. False if it had already ended by itself. */
+export function endWithParachute(id: string): boolean {
+  return native.endWithParachute(id);
+}
+
+/** Reads how locks ended that the app has not saved yet. */
+export function getEndings(): Ending[] {
+  return parseEndings(native.getEndings());
+}
+
+/** Forgets an ending once it is saved. */
+export function clearEnding(id: string): void {
+  native.clearEnding(id);
 }
 
 /** Ends a lock early. Only works in the test version. */

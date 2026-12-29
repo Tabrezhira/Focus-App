@@ -7,7 +7,8 @@ import org.junit.Test
 
 class LockRulesTest {
   private val lock = LockState(
-    durationMs = 60_000, endElapsed = 100_000, endWall = 5_000_000, bootCount = 7, allowed = setOf("maps"),
+    id = "a", durationMs = 60_000, startElapsed = 40_000, endElapsed = 100_000, endWall = 5_000_000, bootCount = 7,
+    allowed = setOf("maps"),
   )
   private val alwaysOpen = setOf("home", "phone", "settings")
 
@@ -50,5 +51,20 @@ class LockRulesTest {
   @Test fun `after a restart the internal timer takes over again`() {
     val moved = LockRules.reanchor(lock, nowElapsed = 500, nowWall = 4_970_000, bootCount = 8)
     assertEquals(30_000, LockRules.remainingMs(moved, nowElapsed = 500, nowWall = 9_000_000, bootCount = 8))
+  }
+
+  @Test fun `notices a restart even if the boot count is late`() =
+    assertEquals(30_000, LockRules.remainingMs(lock, nowElapsed = 500, nowWall = 4_970_000, bootCount = 7))
+
+  @Test fun `counts the time so far`() {
+    assertEquals(20_000, LockRules.focusedMs(lock, remainingMs = 40_000))
+    assertEquals(60_000, LockRules.focusedMs(lock, remainingMs = 0))
+  }
+
+  @Test fun `a lock found without its service continues, ends or was force stopped`() {
+    assertEquals(null, LockRules.endingAfterStop(remainingMs = 5_000, forceStopped = false))
+    assertEquals(EndReason.COMPLETED, LockRules.endingAfterStop(remainingMs = 0, forceStopped = false))
+    assertEquals(EndReason.INTERRUPTED, LockRules.endingAfterStop(remainingMs = 5_000, forceStopped = true))
+    assertEquals(EndReason.INTERRUPTED, LockRules.endingAfterStop(remainingMs = 0, forceStopped = true))
   }
 }

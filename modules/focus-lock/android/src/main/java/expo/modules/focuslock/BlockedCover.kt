@@ -46,7 +46,8 @@ class BlockedCover(private val context: Context) {
 
   /** Removes the page. */
   fun hide() {
-    view?.let(windows::removeView)
+    // Android may already have removed it, if the permission was turned off.
+    view?.takeIf { it.isAttachedToWindow }?.let(windows::removeViewImmediate)
     view = null
   }
 

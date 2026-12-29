@@ -2,7 +2,8 @@
 import { z } from 'zod';
 
 const lockStatusSchema = z.object({
-  isActive: z.boolean(),
+  /** Session that is running, or null. */
+  id: z.string().nullable(),
   remainingMs: z.number().nonnegative(),
   /** Times a blocked app was covered. */
   blocksShown: z.number().int().nonnegative(),
@@ -14,6 +15,22 @@ const lockStatusSchema = z.object({
 
 /** State of the lock, plus the figures the blocking test needs. */
 export type LockStatus = z.infer<typeof lockStatusSchema>;
+
+const endingSchema = z.object({
+  id: z.string(),
+  reason: z.enum(['completed', 'parachute', 'interrupted']),
+  focusedMs: z.number(),
+  /** The phone's clock when the lock ended. */
+  endedAt: z.number(),
+});
+
+/** How a lock ended, until the app has saved it. */
+export type Ending = z.infer<typeof endingSchema>;
+
+/** Checks the endings from the lock module. Throws if one isn't valid. */
+export function parseEndings(value: unknown): Ending[] {
+  return z.array(endingSchema).parse(value);
+}
 
 /** Checks a status from the lock module. Throws if it isn't valid. */
 export function parseLockStatus(value: unknown): LockStatus {

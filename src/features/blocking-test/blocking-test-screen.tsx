@@ -110,7 +110,7 @@ export function BlockingTestScreen() {
           </View>
         ))}
 
-        {status.isActive ? (
+        {status.id !== null ? (
           <>
             <Text accessibilityRole="timer" style={[styles.timer, text]}>
               {formatRemaining(status.remainingMs)}
@@ -124,7 +124,7 @@ export function BlockingTestScreen() {
               colors={colors}
               disabled={!ready}
               label={`Lock for ${minutes} minutes`}
-              onPress={() => run(() => startLock(minutes, []))}
+              onPress={() => run(() => startLock(String(Date.now()), minutes, []))}
             />
           ))
         )}

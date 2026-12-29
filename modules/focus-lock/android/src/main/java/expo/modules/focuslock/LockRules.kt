@@ -3,7 +3,9 @@ package expo.modules.focuslock
 
 /** A running lock. "Elapsed" is the phone's internal timer, "wall" is its clock. */
 data class LockState(
+  val id: String,
   val durationMs: Long,
+  val startElapsed: Long,
   val endElapsed: Long,
   val endWall: Long,
   val bootCount: Int,
@@ -28,13 +30,27 @@ object LockRules {
    * with the phone, so the clock is only used right after a restart.
    */
   fun remainingMs(lock: LockState, nowElapsed: Long, nowWall: Long, bootCount: Int): Long {
-    val left = if (bootCount == lock.bootCount) lock.endElapsed - nowElapsed else lock.endWall - nowWall
+    val left = if (isSameBoot(lock, nowElapsed, bootCount)) lock.endElapsed - nowElapsed else lock.endWall - nowWall
     return left.coerceIn(0, lock.durationMs)
+  }
+
+  /** False after a restart. The internal timer is checked too, because the boot count can be updated late. */
+  fun isSameBoot(lock: LockState, nowElapsed: Long, bootCount: Int): Boolean =
+    bootCount == lock.bootCount && nowElapsed >= lock.startElapsed
+
+  /** Time that has passed during the lock. */
+  fun focusedMs(lock: LockState, remainingMs: Long): Long = lock.durationMs - remainingMs
+
+  /** How a lock that lost its service must end, or null if it continues. */
+  fun endingAfterStop(remainingMs: Long, forceStopped: Boolean): EndReason? = when {
+    forceStopped -> EndReason.INTERRUPTED
+    remainingMs == 0L -> EndReason.COMPLETED
+    else -> null
   }
 
   /** Moves a lock onto the current internal timer after a restart. */
   fun reanchor(lock: LockState, nowElapsed: Long, nowWall: Long, bootCount: Int): LockState {
     val left = remainingMs(lock, nowElapsed, nowWall, bootCount)
-    return lock.copy(endElapsed = nowElapsed + left, endWall = nowWall + left, bootCount = bootCount)
+    return lock.copy(startElapsed = nowElapsed, endElapsed = nowElapsed + left, endWall = nowWall + left, bootCount = bootCount)
   }
 }

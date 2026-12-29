@@ -14,16 +14,19 @@ class FocusLockModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("FocusLock")
 
+    // Called when the app opens, the first chance to notice a force stop.
+    Function("resumeLock") { LockKeeper.resume(context) }
+
     Function("getPermissions") { Permissions(context).status() }
 
-    Function("openPermissionSettings") { name: String -> Permissions(context).openSettings(name) }
+    Function("openPermissionSettings") { name: String -> context.startActivity(Permissions(context).settingsIntent(name)) }
 
-    Function("startLock") { minutes: Int, allowed: List<String> ->
+    Function("startLock") { id: String, minutes: Int, allowed: List<String> ->
       if (minutes !in 1..MAX_MINUTES) throw CodedException("A lock must last 1 to $MAX_MINUTES minutes")
       if (allowed.size > MAX_ALLOWED) throw CodedException("At most $MAX_ALLOWED apps can be allowed")
-      val store = LockStore(context)
-      if (store.remainingMs() > 0) throw CodedException("A lock is already running")
-      store.create(minutes * 60_000L, allowed.toSet())
+      if (!LockStore(context).create(id, minutes * 60_000L, allowed.toSet())) {
+        throw CodedException("A lock is already running")
+      }
       LockService.start(context)
     }
 
@@ -31,7 +34,7 @@ class FocusLockModule : Module() {
       val store = LockStore(context)
       val remaining = store.remainingMs()
       mapOf(
-        "isActive" to (remaining > 0),
+        "id" to store.load()?.id,
         "remainingMs" to remaining,
         "blocksShown" to store.blocksShown,
         "serviceStarts" to store.serviceStarts,
@@ -39,10 +42,27 @@ class FocusLockModule : Module() {
       )
     }
 
+    // True if the lock really ended because of the parachute.
+    Function("endWithParachute") { id: String -> LockStore(context).end(id, EndReason.PARACHUTE) }
+
+    Function("getEndings") {
+      LockStore(context).endings().map {
+        mapOf(
+          "id" to it.id,
+          "reason" to it.reason.name.lowercase(),
+          "focusedMs" to it.focusedMs,
+          "endedAt" to it.endedAt,
+        )
+      }
+    }
+
+    Function("clearEnding") { id: String -> LockStore(context).clearEnding(id) }
+
     // The daily version has no way to cancel, so this is refused there.
     Function("endTestLock") {
       if (!context.packageName.endsWith(".test")) throw CodedException("Only the test version can end a lock")
-      LockStore(context).clear()
+      val store = LockStore(context)
+      store.load()?.let { store.end(it.id, EndReason.INTERRUPTED) }
     }
   }
 
