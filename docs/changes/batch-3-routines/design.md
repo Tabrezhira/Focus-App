@@ -36,7 +36,7 @@ A routine must start while the app is closed, and only the lock module runs then
 | `LockService`, `LockKeeper`, `RestartReceiver` | Run the check at the end of a lock and after a restart |
 | `OpenApps.kt` | Adds the phone's Clock app (79) |
 | `src/lib/rules/routines.ts` | Length, overlaps, templates, texts |
-| `src/lib/api/routines.ts` | `listRoutines`, `saveRoutine`, `deleteRoutine`, `setRoutineActive` |
+| `src/lib/api/routines.ts` | `getRoutines()` with `list`, `save`, `remove`, `setActive`, `sendAll` |
 | `src/lib/api/session-store.ts` | Saves waiting starts before endings |
 | `src/features/session/session-state.ts` | Also notices a lock that starts while the app is open |
 | `src/features/routines/` | Both pages |

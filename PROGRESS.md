@@ -11,8 +11,8 @@ Last update: 2026-12-29
 - [x] 3. Routine rules in Kotlin: next start, late start, once a day, clock and time zone (58, 68, 70, 71, 73)
 - [x] 4. Starting, notice, waiting for a dial session, missing permission, restart (65 to 70, 72 to 74)
 - [x] 5. Saving locks that started by themselves, with a real test database (75, 77, 78)
-- [ ] 6. Routine rules and saving in the app: length, overlaps, templates, texts (56 to 63, 74)
-- [ ] 7. Routines page, third tab and switch (59, 64, 74, 80)
+- [x] 6. Routine rules and saving in the app: length, overlaps, templates, texts (56 to 63, 74)
+- [ ] 7. Routines page, third tab and switch (59, 64, 74, 80)   ← next
 - [ ] 8. Edit routine page with templates, days, times and delete (56 to 63)
 - [ ] 9. Lock screen with the routine's name, and a lock that starts while the app is open (75, 76)
 - [ ] 10. Large text, 360 dp width, dark theme and screen reader check (82)
@@ -21,6 +21,8 @@ Last update: 2026-12-29
 - [ ] 13. Install the test version, owner tries it and approves
 
 Notes:
+- Tasks 4 to 6 have unit tests only. The alarm, notices, restart and permissions (65, 66, 68 to 70, 72 to 74) were not tried on the phone. That needs the Routines page or the phone checks of task 11.
+- A routine that already ran today and is then changed to a later time today starts again today (rule 71). Without a change it starts once a day (rule 70).
 - Task 1, measured so far: exact alarms need no new permission, and in deep sleep a lock started 0.06 s late (docs/DEVELOPMENT.md). **Still to do:** the same with the app closed, because Android kept it in memory, and with battery saver on.
 - Task 2: the code is written. Clock opened during a lock on the phone. Still to do: stop a ringing alarm on this version. **No alarm, sound or vibration tests on the phone until the owner says so** (owner, 2026-12-29). A lock that finishes by itself also sends a notification that can sound, so end test locks by hand.
 - The owner's phone has a temporary measuring version (version code 2) with test alarms named FocusTest in the Clock app. Replace the version and delete only those alarms. The 06:00 alarm is the owner's.

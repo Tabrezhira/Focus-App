@@ -10,6 +10,7 @@ import {
   resumeLock,
   startLock,
 } from './lock';
+import { newId } from './new-id';
 import { createSessions } from './session-store';
 
 let sessions: ReturnType<typeof createSessions> | undefined;
@@ -29,8 +30,7 @@ export function getSessions() {
       clearStart,
     },
     now: () => new Date(),
-    // Only one lock runs at a time, so the time plus a random part is always unique.
-    newId: () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+    newId,
   });
   return sessions;
 }
