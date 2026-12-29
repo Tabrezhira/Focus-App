@@ -89,6 +89,7 @@ src/app/       screens (Expo Router)
 src/features/<feature>/
 src/lib/api/   the only way to reach data and the lock
 src/lib/db/    SQLite tables and migrations
+src/lib/rules/ the rules for the dial, Suitcase, parachutes and sessions
 modules/       the Kotlin lock module
 tests/
 ```
