@@ -50,8 +50,11 @@ export function parseLockStatus(value: unknown): LockStatus {
   return lockStatusSchema.parse(value);
 }
 
-/** Formats time left as minutes and seconds, rounded up so it never shows 0:00 early. */
+/** Formats time left as minutes and seconds, rounded up so it never shows 0:00 early. Over 3 hours it adds hours. */
 export function formatRemaining(ms: number): string {
   const total = Math.ceil(ms / 1000);
-  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+  const two = (n: number) => String(n).padStart(2, '0');
+  const minutes = Math.floor(total / 60);
+  if (total <= 180 * 60) return `${minutes}:${two(total % 60)}`;
+  return `${Math.floor(minutes / 60)}:${two(minutes % 60)}:${two(total % 60)}`;
 }

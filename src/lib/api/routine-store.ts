@@ -63,12 +63,17 @@ export function createRoutines({ db, now, newId, isLocked, send }: Needs) {
     if (isLocked()) throw new Error("Routines can't change during a lock");
   }
 
+  /** Why a draft can't be saved, or null if it can. Overlaps don't matter for a routine that is switched off. */
+  function problem(draft: RoutineDraft, id?: string): string | null {
+    const isActive = id ? list().find((r) => r.id === id)?.isActive : true;
+    return problemWith(draft, isActive ? activeExcept(id) : []);
+  }
+
   /** Saves a new routine, switched on, or changes the one with this id. */
   function save(draft: RoutineDraft, id?: string): string | null {
     refuseDuringLock();
-    const isActive = id ? (list().find((r) => r.id === id)?.isActive ?? false) : true;
-    const problem = problemWith(draft, isActive ? activeExcept(id) : []);
-    if (problem) return problem;
+    const found = problem(draft, id);
+    if (found) return found;
     const time = now().toISOString();
     const days = [...draft.days].sort((a, b) => a - b).join('');
     const values = [cleanName(draft.name), days, draft.start, draft.end, time];
@@ -93,8 +98,8 @@ export function createRoutines({ db, now, newId, isLocked, send }: Needs) {
     refuseDuringLock();
     const routine = list().find((r) => r.id === id);
     if (!routine || routine.isActive === isActive) return null;
-    const problem = isActive ? problemWith(routine, activeExcept(id)) : null;
-    if (problem) return problem;
+    const found = isActive ? problemWith(routine, activeExcept(id)) : null;
+    if (found) return found;
     db.run('UPDATE routines SET is_active = ?, updated_at = ? WHERE id = ?', [
       isActive ? 1 : 0,
       now().toISOString(),
@@ -111,5 +116,5 @@ export function createRoutines({ db, now, newId, isLocked, send }: Needs) {
     sendAll();
   }
 
-  return { list, save, setActive, remove, sendAll };
+  return { list, problem, save, setActive, remove, sendAll };
 }

@@ -57,6 +57,14 @@ it('returns the problem and saves nothing', () => {
   expect(sent).toHaveLength(1);
 });
 
+it('tells the problem while editing, without the routine itself being in the way', () => {
+  const { id } = add(work);
+  expect(routines.problem({ ...work, start: '09:30' }, id)).toBeNull();
+  expect(routines.problem(clash)).toBe('Overlaps Deep Work');
+  routines.setActive(id, false);
+  expect(routines.problem(clash)).toBeNull();
+});
+
 it('changes a routine, which then counts from now', () => {
   const { id } = add(work);
   now += 60_000;

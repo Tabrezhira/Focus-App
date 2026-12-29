@@ -1,9 +1,9 @@
 // A setting that is on or off. The whole row can be tapped.
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 
-import { radius, TOUCH_SIZE } from '@/theme/tokens';
-import { useThemeColors } from '@/theme/use-theme-colors';
+import { TOUCH_SIZE } from '@/theme/tokens';
 import { AppText } from './app-text';
+import { Switch } from './switch';
 
 interface SwitchRowProps {
   label: string;
@@ -11,9 +11,8 @@ interface SwitchRowProps {
   onChange: (value: boolean) => void;
 }
 
-/** A label with a switch. The thumb's side shows the state, not only the color. */
+/** A label with a switch. */
 export function SwitchRow({ label, value, onChange }: SwitchRowProps) {
-  const colors = useThemeColors();
   return (
     <Pressable
       accessibilityLabel={label}
@@ -25,20 +24,7 @@ export function SwitchRow({ label, value, onChange }: SwitchRowProps) {
       <AppText style={styles.label} variant="strong">
         {label}
       </AppText>
-      <View
-        style={[
-          styles.track,
-          {
-            alignItems: value ? 'flex-end' : 'flex-start',
-            backgroundColor: value ? colors.accent : colors.cardAlt,
-            borderColor: value ? colors.accent : colors.textMuted,
-          },
-        ]}
-      >
-        <View
-          style={[styles.thumb, { backgroundColor: value ? colors.onAccent : colors.textMuted }]}
-        />
-      </View>
+      <Switch isOn={value} />
     </Pressable>
   );
 }
@@ -53,13 +39,4 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   label: { flex: 1 },
-  track: {
-    width: 52,
-    height: 30,
-    justifyContent: 'center',
-    padding: 4,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-  },
-  thumb: { width: 20, height: 20, borderRadius: radius.pill },
 });

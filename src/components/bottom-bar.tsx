@@ -1,4 +1,4 @@
-// The bar at the bottom of the Focus dial and the Tower. Routines is added in Batch 3.
+// The bar at the bottom of the Focus dial, the Tower and Routines.
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -7,14 +7,15 @@ import { useThemeColors } from '@/theme/use-theme-colors';
 import { AppText } from './app-text';
 import { Icon } from './icon';
 
-type Tab = 'focus' | 'tower';
+type Tab = 'focus' | 'tower' | 'routines';
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'focus', label: 'Focus' },
   { id: 'tower', label: 'Tower' },
+  { id: 'routines', label: 'Routines' },
 ];
 
-/** Moves between the main pages. The dial is always below the Tower, so the back button leads to it. */
+/** Moves between the main pages. The dial is always right below the other two, so the back button leads to it. */
 export function BottomBar({ current }: { current: Tab }) {
   const router = useRouter();
   const colors = useThemeColors();
@@ -23,7 +24,8 @@ export function BottomBar({ current }: { current: Tab }) {
   function open(tab: Tab) {
     if (tab === current || !acceptsTap()) return;
     if (tab === 'focus') router.dismissTo('/');
-    else router.push('/tower');
+    else if (current === 'focus') router.push(`/${tab}`);
+    else router.replace(`/${tab}`);
   }
 
   return (

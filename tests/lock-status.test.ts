@@ -44,6 +44,10 @@ it.each([
   [119_001, '2:00'],
   [2_700_000, '45:00'],
   [10_800_000, '180:00'],
+  // Only a routine can be longer than the dial, up to 12 hours.
+  [10_800_001, '3:00:01'],
+  [30_600_000, '8:30:00'],
+  [43_200_000, '12:00:00'],
 ])('shows %i ms as %s', (ms, text) => {
   expect(formatRemaining(ms)).toBe(text);
 });

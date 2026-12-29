@@ -8,7 +8,7 @@ Each task starts with its failing test. Numbers are the rules in `specs.md`.
 - [x] 4. Starting, notice, waiting for a dial session, missing permission, restart (65 to 70, 72 to 74)
 - [x] 5. Saving locks that started by themselves, with a real test database (75, 77, 78)
 - [x] 6. Routine rules and saving in the app: length, overlaps, templates, texts (56 to 63, 74)
-- [ ] 7. Routines page, third tab and switch (59, 64, 74, 80)
+- [x] 7. Routines page, third tab and switch (59, 64, 74, 80)
 - [ ] 8. Edit routine page with templates, days, times and delete (56 to 63)
 - [ ] 9. Lock screen with the routine's name, and a lock that starts while the app is open (75, 76)
 - [ ] 10. Large text, 360 dp width, dark theme and screen reader check (82)

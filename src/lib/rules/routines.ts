@@ -75,6 +75,9 @@ export function cleanName(name: string): string {
   return clean || 'Focus Block';
 }
 
+/** The weekdays in order, 1 is Monday. */
+export const WEEK_DAYS = [1, 2, 3, 4, 5, 6, 7] as const;
+
 /** The full name of a weekday, 1 is Monday. */
 export function dayName(day: number): string {
   return DAY_NAMES[day - 1] ?? '';
