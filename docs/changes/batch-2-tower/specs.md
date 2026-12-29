@@ -11,7 +11,7 @@ Every rule gets at least one test. **P** means it is also checked on the phone. 
 
 ## Numbers
 39. **The streak is the number of days in a row with a floor, up to today or yesterday.** Example: floors on 3, 4 and 5 January. On 6 January → 3 days. On 7 January, with none on the 6th → 0 days.
-40. **Total is all time focused,** also from sessions that ended early or were interrupted. Under 1 hour it is in minutes. Example: 45 min finished and 20 min with a parachute → "1.0 h".
+40. **Total is all time focused,** also from sessions that ended early or were interrupted. Hours are rounded down to one decimal. Under 1 hour it is in minutes. Example: 45 min finished and 20 min with a parachute → "1.0 h".
 41. **Sessions shows finished and all.** Example: 19 finished and 2 ended early → "19 of 21". A running session is not counted.
 
 ## Last 7 days
