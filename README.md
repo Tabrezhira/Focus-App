@@ -164,7 +164,7 @@ You need a 64-bit ARM phone with Android 10 or newer.
 > The lock is meant to be hard to leave. Pack the apps you might really need before you start.
 
 > [!NOTE]
-> 0.2.0 is an early version. It was built from code that was tested on one phone, a Samsung Galaxy A17, but this exact file was not installed there yet.
+> 0.3.0 is an early version, tried on one phone only: a Samsung Galaxy A17 with Android 17. The locks were tested there with a separate test version made from the same code. This exact file was installed and opened there.
 
 ## Questions
 
