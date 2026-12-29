@@ -9,7 +9,7 @@ class SuitcaseRulesTest {
   private val choices = setOf("maps", "music", "notes", "chat", "video")
 
   @Test fun `an uninstalled app leaves the Suitcase and the order stays`() =
-    assertEquals(listOf("music", "maps"), SuitcaseRules.stillInstalled(listOf("music", "gone", "maps"), choices))
+    assertEquals(listOf("music", "maps"), SuitcaseRules.stillInstalled(listOf("music", "gone", "maps")) { it in choices })
 
   @Test fun `accepts up to 4 apps, or none`() {
     assertNull(SuitcaseRules.problem(listOf("maps", "music", "notes", "chat"), choices, isLocked = false))

@@ -1,4 +1,4 @@
-// Batch 0 only: proves that blocking works on the owner's phone. Removed in Batch 1.
+// Tries the lock, Suitcase and saved sessions on the owner's phone. Removed when Batch 1's screens exist.
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -8,10 +8,18 @@ import {
   getLockStatus,
   getPermissions,
   openPermissionSettings,
-  startLock,
   type LockPermission,
 } from '@/lib/api/lock';
+import {
+  getAppIcon,
+  getSuitcase,
+  listApps,
+  openApp,
+  openPhone,
+  saveSuitcase,
+} from '@/lib/api/apps';
 import { formatRemaining } from '@/lib/api/lock-status';
+import { getSessions } from '@/lib/api/sessions';
 import { radius, textSizes, type ThemeColors } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
 
@@ -26,7 +34,17 @@ const STEPS: { name: LockPermission; title: string; why: string }[] = [
   },
 ];
 
-const TEST_LENGTHS = [2, 30];
+const TEST_LENGTHS = [5, 30];
+const TEST_APP = 'com.google.android.youtube';
+
+/** What is saved right now, in one line. */
+function readSaved() {
+  const sessions = getSessions();
+  const { held, nextRefill } = sessions.parachutes();
+  const last = sessions.active() ?? sessions.latest();
+  const session = last ? `${last.status}, ${last.focusedSeconds} s` : 'none';
+  return `Session: ${session} · Parachutes: ${held} · Refill: ${nextRefill} · Packed: ${getSuitcase().length}`;
+}
 
 function ActionButton(props: {
   label: string;
@@ -56,12 +74,15 @@ export function BlockingTestScreen() {
   const [permissions, setPermissions] = useState(getPermissions);
   const [status, setStatus] = useState(getLockStatus);
   const [error, setError] = useState('');
+  const [apps, setApps] = useState('');
+  const [saved, setSaved] = useState(readSaved);
 
   useEffect(() => {
     // Permissions change outside the app, so both are read again every second.
     const timer = setInterval(() => {
       setPermissions(getPermissions());
       setStatus(getLockStatus());
+      setSaved(readSaved());
     }, 1000);
     return () => clearInterval(timer);
   }, []);
@@ -76,6 +97,13 @@ export function BlockingTestScreen() {
       setError(e instanceof Error ? e.message : 'Something went wrong');
     }
     setStatus(getLockStatus());
+  }
+
+  async function readApps() {
+    const list = await listApps();
+    const icon = list[0] ? await getAppIcon(list[0].id) : '';
+    const phone = list.some((app) => /dialer|settings|launcher/.test(app.id));
+    setApps(`Apps: ${list.length} · Icon: ${icon.length} · Phone, Settings or home: ${phone}`);
   }
 
   const text = { color: colors.text };
@@ -116,6 +144,11 @@ export function BlockingTestScreen() {
               {formatRemaining(status.remainingMs)}
             </Text>
             <ActionButton colors={colors} label="End test lock" onPress={() => run(endTestLock)} />
+            <ActionButton
+              colors={colors}
+              label="Use parachute"
+              onPress={() => run(() => getSessions().useParachute())}
+            />
           </>
         ) : (
           TEST_LENGTHS.map((minutes) => (
@@ -124,11 +157,31 @@ export function BlockingTestScreen() {
               colors={colors}
               disabled={!ready}
               label={`Lock for ${minutes} minutes`}
-              onPress={() => run(() => startLock(String(Date.now()), minutes))}
+              onPress={() => run(() => getSessions().start(minutes, getSuitcase().length))}
             />
           ))
         )}
         {error !== '' && <Text style={[styles.body, text]}>{error}</Text>}
+
+        <Text style={[styles.body, text]}>{saved}</Text>
+        <ActionButton
+          colors={colors}
+          label="Pack YouTube"
+          onPress={() => run(() => saveSuitcase([TEST_APP]))}
+        />
+        <ActionButton
+          colors={colors}
+          label="Empty Suitcase"
+          onPress={() => run(() => saveSuitcase([]))}
+        />
+        <ActionButton
+          colors={colors}
+          label="Open YouTube"
+          onPress={() => run(() => openApp(TEST_APP))}
+        />
+        <ActionButton colors={colors} label="Open Phone" onPress={() => run(openPhone)} />
+        <ActionButton colors={colors} label="Read apps" onPress={() => void readApps()} />
+        <Text style={[styles.body, text]}>{apps}</Text>
 
         <Text style={[styles.strong, text]}>Last test</Text>
         <Text style={[styles.body, text]}>Blocked apps covered: {status.blocksShown}</Text>

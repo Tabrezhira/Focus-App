@@ -176,6 +176,19 @@ describe('ending', () => {
     expect(sessions.parachutes().held).toBe(1);
   });
 
+  it('finds the latest ended session after the app was closed', () => {
+    expect(sessions.latest()).toBeNull();
+    sessions.start(5, 0);
+    clock.now += minutes(5);
+    sessions.sync();
+    clock.now += minutes(1);
+    sessions.start(10, 0);
+    expect(sessions.latest()?.id).toBe('s1');
+    clock.now += minutes(3);
+    lock.end('interrupted');
+    expect(open().latest()).toMatchObject({ id: 's2', status: 'interrupted', focusedSeconds: 180 });
+  });
+
   it('gives one floor a day', () => {
     for (let i = 0; i < 3; i++) {
       sessions.start(5, 0);

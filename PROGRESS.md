@@ -8,7 +8,7 @@ Batch 0 done, approved by the owner on 2026-12-29.
 - [x] 2. Rules for the dial, parachutes, refills, floors and days (3, 7 to 9, 19 to 23, 25, 26) · commit 1bca69d
 - [x] 3. Lock module: endings, permission limit, force stop, split screen (11 to 16, 18, 21, 24) · commit 4cd2edc
 - [x] 4. Lock module: app list, Suitcase, open app, open Phone (3 to 6) · commit 9b4df7d
-- [x] 5. Saving a session safely from start to end (11, 19 to 24, 29)
+- [x] 5. Saving a session safely from start to end (11, 19 to 24, 29) · commit 59db52c
 - [ ] 6. Fonts, theme and shared parts: button, card, switch, sheet (30)   ← next
 - [ ] 7. Allow access (1, 2)
 - [ ] 8. Suitcase (3 to 6)
@@ -23,4 +23,5 @@ Batch 0 done, approved by the owner on 2026-12-29.
 - [ ] 17. Separate review, fixes and docs
 - [ ] 18. Install the test version, owner tries it and approves
 
-Notes: the owner asked for tasks 1 to 5 in order, then stop.
+Notes: the owner asked for tasks 1 to 5 in order, then stop. They are done and tried on the phone.
+Still to test: a restart during a lock (task 3). The owner has to enter the PIN.

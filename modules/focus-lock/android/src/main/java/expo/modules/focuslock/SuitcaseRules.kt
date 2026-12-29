@@ -5,7 +5,7 @@ object SuitcaseRules {
   const val MAX_APPS = 4
 
   /** Leaves out apps that were uninstalled. */
-  fun stillInstalled(saved: List<String>, choices: Set<String>): List<String> = saved.filter { it in choices }
+  fun stillInstalled(saved: List<String>, isInstalled: (String) -> Boolean): List<String> = saved.filter(isInstalled)
 
   /** Why [apps] can't be saved, or null if they can. */
   fun problem(apps: List<String>, choices: Set<String>, isLocked: Boolean): String? = when {

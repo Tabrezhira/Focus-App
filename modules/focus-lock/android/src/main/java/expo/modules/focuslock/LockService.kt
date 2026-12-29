@@ -11,6 +11,7 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
+import android.os.UserManager
 import android.text.format.DateFormat
 import android.util.Log
 import java.util.Date
@@ -51,8 +52,6 @@ class LockService : Service() {
     store = LockStore(this)
     openApps = OpenApps(this)
     cover = BlockedCover(this)
-    alwaysOpen = openApps.alwaysOpen()
-    calls = openApps.calls()
   }
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -89,7 +88,21 @@ class LockService : Service() {
     return true
   }
 
+  /**
+   * Reads the apps that are always open. Before the first unlock after a restart, Android hides most apps,
+   * home and Phone included, so this waits for it. Nothing can be opened until then anyway.
+   */
+  private fun knowsAlwaysOpen(): Boolean {
+    if (alwaysOpen.isNotEmpty()) return true
+    if (!getSystemService(UserManager::class.java).isUserUnlocked) return false
+    calls = openApps.calls()
+    alwaysOpen = openApps.alwaysOpen()
+    startAsForeground() // Again, so that tapping the notification opens the app.
+    return true
+  }
+
   private fun coverIfBlocked(lock: LockState) {
+    if (!knowsAlwaysOpen()) return
     if (!getSystemService(PowerManager::class.java).isInteractive) {
       lastCheckWithScreenOn = 0
       return

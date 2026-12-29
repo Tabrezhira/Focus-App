@@ -25,7 +25,9 @@ Batch 0 tests blocking first because it is the biggest risk. If it isn't reliabl
 - **Pending:** Lock, Settings, Tower, Routines.
 
 ## Known issues
-- **After a restart, apps can be used for about 53 seconds** before blocking comes back. Android tells apps late that the phone has started. Try to shorten this in Batch 1, task 3.
+- **After a restart, apps can be used for about 53 seconds** before blocking comes back. Android tells apps late that the phone has started. A fix is built: the lock now starts before the PIN is entered. **It still needs a restart test.**
+- Now and then a check comes up to 2 seconds late while the phone is busy, so a blocked app can show for about 2 seconds.
+- Android 10 can't tell the app about a force stop. There, the lock continues when the app is opened. The owner's phone has Android 17.
 
 **Fixed on 2026-12-29**
 - Split screen got around the lock, because it only followed the last app touched. It now follows every app on screen.
@@ -63,6 +65,29 @@ Batch 0 tests blocking first because it is the biggest risk. If it isn't reliabl
 | 2026-12-29 | Daily version is signed with a key kept in `../signing/`, outside git | Updates need the same key |
 | 2026-12-29 | If Phone was the last app opened, the screen is never covered | Emergency calls matter more than a perfect lock |
 | 2026-12-29 | Added `expo-sqlite` | Tables on the phone, as approved in the Batch 1 design |
+| 2026-12-29 | A force stop is read from Android's own record of why the app stopped | Swiping the app away or updating it must not end a lock |
+| 2026-12-29 | After a force stop, the time counts up to the last save, at most 10 seconds earlier | The exact moment isn't known |
+| 2026-12-29 | A parachute pulled when the time is already up isn't used | The session is finished |
+| 2026-12-29 | The test screen from Batch 0 stays until task 14, with buttons for sessions and the Suitcase | Tries the new parts on the phone before the real screens exist |
+
+## Batch 1 phone test, tasks 1 to 5
+Run over USB on 2026-12-29 with the test version.
+
+| Check | Result |
+|---|---|
+| 5-minute lock ends by itself | Pass. Saved as completed, 300 s |
+| App list | Pass. 41 apps, without Phone, Settings or home |
+| Packed YouTube opens, Chrome is covered | Pass. Covered 0.4 to 0.6 s after opening, once 2.1 s |
+| Open Phone during a lock | Pass |
+| Change the Suitcase during a lock | Pass. Refused |
+| Parachute after 18 s | Pass. Unlocked, 18 s saved, none left |
+| Second parachute | Pass. Refused, still locked |
+| Force stop after 13 s | Pass. Saved as interrupted, 10 s |
+| Permission off, then on again | Pass. Warning shown, then gone, and Chrome covered again |
+| Permission off for 1 minute | Pass. Ended after 60.5 s, saved as interrupted |
+| Swipe the app away | Pass. Still locked |
+| Chrome in split screen | Pass. Covered |
+| Restart during a lock | **Not tested yet** |
 
 ## Batch 0 phone test
 Install the test version, turn on the 4 permissions, then:
