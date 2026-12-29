@@ -9,4 +9,4 @@ Last update: 2026-12-29
 Notes:
 - The daily version 0.2.0 is built (dist/focus-app.apk) and published on GitHub, but not installed. Ask the owner first. Never install 0.1.0: it has the double tap problem.
 - A restart during a lock with a blocked app open passed on the final version, 2026-12-29.
-- Batch 2 is on the branch feat/batch-2-tower, pushed on 2026-12-29. main still has only Batch 0. Push and publish only when the owner asks.
+- main has Batches 0, 1 and 2, merged on 2026-12-29 (pull request 1). Batch 3 goes on the branch feat/batch-3-routines. Push and publish only when the owner asks.
