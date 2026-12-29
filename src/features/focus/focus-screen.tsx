@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppIcon } from '@/components/app-icon';
 import { AppText } from '@/components/app-text';
+import { BottomBar } from '@/components/bottom-bar';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Icon } from '@/components/icon';
@@ -67,6 +68,7 @@ export function FocusScreen() {
 
   return (
     <Page
+      bar={<BottomBar current="focus" />}
       footer={
         <>
           {failed ? (

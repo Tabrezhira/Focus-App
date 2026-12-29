@@ -30,6 +30,8 @@ export default function RootLayout() {
         <Stack.Screen name="index" />
         {/* These close when a lock starts, a result shows or a phone setting is turned off. */}
         <Stack.Protected guard={ready && !active && !ended}>
+          {/* No movement and never twice, because it is a tab and not a deeper page. */}
+          <Stack.Screen dangerouslySingular name="tower" options={{ animation: 'none' }} />
           <Stack.Screen name="suitcase" />
           <Stack.Screen name="settings" />
           <Stack.Screen name="allow-access" />

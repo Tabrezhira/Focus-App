@@ -5,13 +5,22 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useThemeColors } from '@/theme/use-theme-colors';
 
-/** A page. The footer stays in view while the rest scrolls. */
-export function Page({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
+interface PageProps {
+  children: ReactNode;
+  /** Buttons that stay in view while the rest scrolls. */
+  footer?: ReactNode;
+  /** The bottom bar, from edge to edge. */
+  bar?: ReactNode;
+}
+
+/** A page that scrolls, with room for buttons and the bottom bar. */
+export function Page({ children, footer, bar }: PageProps) {
   const colors = useThemeColors();
   return (
     <SafeAreaView style={[styles.page, { backgroundColor: colors.background }]}>
       <ScrollView contentContainerStyle={styles.content}>{children}</ScrollView>
       {footer ? <View style={styles.footer}>{footer}</View> : null}
+      {bar}
     </SafeAreaView>
   );
 }

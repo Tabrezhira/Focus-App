@@ -4,7 +4,7 @@ Each task starts with its failing test. Numbers are the rules in `specs.md`.
 
 - [x] 1. Tower rules: floors, streak, totals, last 7 days, average (34, 35, 37, 39 to 44)
 - [x] 2. Reading the Tower from saved sessions, with a real test database (34, 40 to 43, 45 to 47, 51)
-- [ ] 3. Bottom bar and moving between Focus and Tower (49, 50)
+- [x] 3. Bottom bar and moving between Focus and Tower (49, 50)
 - [ ] 4. Tower page: floors, number cards, empty page (34 to 38, 40, 41)
 - [ ] 5. 7-day chart (42 to 44)
 - [ ] 6. Session complete: floor, streak and "See my Tower" (45 to 48)
