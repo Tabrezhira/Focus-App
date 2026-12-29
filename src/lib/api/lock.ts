@@ -20,7 +20,7 @@ export type LockPermission = keyof LockPermissions;
 interface FocusLockNative {
   getPermissions(): unknown;
   openPermissionSettings(name: LockPermission): void;
-  startLock(id: string, minutes: number, allowed: string[]): void;
+  startLock(id: string, minutes: number): void;
   resumeLock(): void;
   getStatus(): unknown;
   endWithParachute(id: string): boolean;
@@ -41,9 +41,9 @@ export function openPermissionSettings(name: LockPermission): void {
   native.openPermissionSettings(name);
 }
 
-/** Starts a lock. Throws if one is already running. */
-export function startLock(id: string, minutes: number, allowed: string[]): void {
-  native.startLock(id, minutes, allowed);
+/** Starts a lock with the packed apps. Throws if one is already running. */
+export function startLock(id: string, minutes: number): void {
+  native.startLock(id, minutes);
 }
 
 /** Continues or ends a lock whose service has stopped. */

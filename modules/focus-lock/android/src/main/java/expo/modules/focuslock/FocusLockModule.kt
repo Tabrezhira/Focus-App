@@ -21,10 +21,9 @@ class FocusLockModule : Module() {
 
     Function("openPermissionSettings") { name: String -> context.startActivity(Permissions(context).settingsIntent(name)) }
 
-    Function("startLock") { id: String, minutes: Int, allowed: List<String> ->
+    Function("startLock") { id: String, minutes: Int ->
       if (minutes !in 1..MAX_MINUTES) throw CodedException("A lock must last 1 to $MAX_MINUTES minutes")
-      if (allowed.size > MAX_ALLOWED) throw CodedException("At most $MAX_ALLOWED apps can be allowed")
-      if (!LockStore(context).create(id, minutes * 60_000L, allowed.toSet())) {
+      if (!LockStore(context).create(id, minutes * 60_000L, InstalledApps(context).suitcase().toSet())) {
         throw CodedException("A lock is already running")
       }
       LockService.start(context)
@@ -58,6 +57,23 @@ class FocusLockModule : Module() {
 
     Function("clearEnding") { id: String -> LockStore(context).clearEnding(id) }
 
+    AsyncFunction("listApps") {
+      InstalledApps(context).choices().map { (id, name) -> mapOf("id" to id, "name" to name) }
+    }
+
+    AsyncFunction("getAppIcon") { app: String -> InstalledApps(context).icon(app) }
+
+    Function("getSuitcase") { InstalledApps(context).suitcase() }
+
+    Function("saveSuitcase") { apps: List<String> ->
+      InstalledApps(context).saveSuitcase(apps, isLocked = LockStore(context).load() != null)
+        ?.let { throw CodedException(it) }
+    }
+
+    Function("openApp") { app: String -> InstalledApps(context).open(app) }
+
+    Function("openPhone") { InstalledApps(context).openPhone() }
+
     // The daily version has no way to cancel, so this is refused there.
     Function("endTestLock") {
       if (!context.packageName.endsWith(".test")) throw CodedException("Only the test version can end a lock")
@@ -68,6 +84,5 @@ class FocusLockModule : Module() {
 
   private companion object {
     const val MAX_MINUTES = 24 * 60
-    const val MAX_ALLOWED = 4
   }
 }

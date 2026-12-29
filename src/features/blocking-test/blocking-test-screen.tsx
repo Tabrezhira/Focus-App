@@ -124,7 +124,7 @@ export function BlockingTestScreen() {
               colors={colors}
               disabled={!ready}
               label={`Lock for ${minutes} minutes`}
-              onPress={() => run(() => startLock(String(Date.now()), minutes, []))}
+              onPress={() => run(() => startLock(String(Date.now()), minutes))}
             />
           ))
         )}
