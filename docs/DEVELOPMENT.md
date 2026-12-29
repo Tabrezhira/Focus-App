@@ -8,7 +8,7 @@ Status: Draft 2 · 2026-12-29
 |---|---|---|---|---|---|
 | 0 | Setup, tests, first install, and a blocking test on the owner's phone | Done | None needed | n/a | Yes, 2026-12-29 |
 | 1 | Lock and Settings | Done | `docs/changes/archive/2026-12-29-batch-1-lock/` | Yes, 2026-12-29 | Yes, 2026-12-29 |
-| 2 | Tower | Not started | `docs/changes/batch-2-tower/` | No | No |
+| 2 | Tower | Change folder waiting for approval | `docs/changes/batch-2-tower/` | No | No |
 | 3 | Routines | Not started | `docs/changes/batch-3-routines/` | No | No |
 
 Batch 0 tests blocking first because it is the biggest risk. If it isn't reliable on the owner's phone, stop and show the owner the options before Batch 1.
