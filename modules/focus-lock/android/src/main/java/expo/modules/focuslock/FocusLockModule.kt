@@ -42,7 +42,7 @@ class FocusLockModule : Module() {
     }
 
     // True if the lock really ended because of the parachute.
-    Function("endWithParachute") { id: String -> LockStore(context).end(id, EndReason.PARACHUTE) }
+    Function("endWithParachute") { id: String -> LockStore(context).endWithParachute(id) }
 
     Function("getEndings") {
       LockStore(context).endings().map {

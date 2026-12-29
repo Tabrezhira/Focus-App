@@ -49,6 +49,12 @@ class LockStore(private val context: Context) {
       .commit()
   }
 
+  /** Ends lock [id] early. Returns false if its time was already up, which counts as completed. */
+  fun endWithParachute(id: String): Boolean = synchronized(LockStore::class.java) {
+    val reason = LockRules.reasonForParachute(remainingMs())
+    end(id, reason) && reason == EndReason.PARACHUTE
+  }
+
   /** Endings the app has not saved in the database yet. */
   fun endings(): List<Ending> = endingTexts().mapNotNull(Ending::fromText).sortedBy { it.endedAt }
 

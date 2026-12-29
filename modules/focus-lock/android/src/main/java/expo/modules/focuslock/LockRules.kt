@@ -48,6 +48,10 @@ object LockRules {
     else -> null
   }
 
+  /** A parachute pulled when the time is already up isn't used. */
+  fun reasonForParachute(remainingMs: Long): EndReason =
+    if (remainingMs == 0L) EndReason.COMPLETED else EndReason.PARACHUTE
+
   /** Moves a lock onto the current internal timer after a restart. */
   fun reanchor(lock: LockState, nowElapsed: Long, nowWall: Long, bootCount: Int): LockState {
     val left = remainingMs(lock, nowElapsed, nowWall, bootCount)

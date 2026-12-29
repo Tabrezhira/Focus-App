@@ -67,4 +67,9 @@ class LockRulesTest {
     assertEquals(EndReason.INTERRUPTED, LockRules.endingAfterStop(remainingMs = 5_000, forceStopped = true))
     assertEquals(EndReason.INTERRUPTED, LockRules.endingAfterStop(remainingMs = 0, forceStopped = true))
   }
+
+  @Test fun `a parachute pulled when the time is up isn't used`() {
+    assertEquals(EndReason.PARACHUTE, LockRules.reasonForParachute(remainingMs = 1))
+    assertEquals(EndReason.COMPLETED, LockRules.reasonForParachute(remainingMs = 0))
+  }
 }
