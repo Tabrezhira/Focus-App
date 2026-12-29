@@ -86,6 +86,7 @@ design/        flow, schema, screen map, wireframes
 ui-ref/        the owner's mockup
 ui-theme/      colors, fonts, logo, icon
 src/app/       screens (Expo Router)
+src/components/ shared parts: text, button, card, switch, sheet, page
 src/features/<feature>/
 src/lib/api/   the only way to reach data and the lock
 src/lib/db/    SQLite tables and migrations

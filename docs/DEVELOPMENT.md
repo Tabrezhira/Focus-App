@@ -69,6 +69,7 @@ Batch 0 tests blocking first because it is the biggest risk. If it isn't reliabl
 | 2026-12-29 | After a force stop, the time counts up to the last save, at most 10 seconds earlier | The exact moment isn't known |
 | 2026-12-29 | A parachute pulled when the time is already up isn't used | The session is finished |
 | 2026-12-29 | The test screen from Batch 0 stays until task 14, with buttons for sessions and the Suitcase | Tries the new parts on the phone before the real screens exist |
+| 2026-12-29 | Added `@expo-google-fonts/space-grotesk` and `@expo-google-fonts/jetbrains-mono` | The approved fonts, built into the app |
 
 ## Batch 1 phone test, tasks 1 to 5
 Run over USB on 2026-12-29 with the test version.

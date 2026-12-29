@@ -3,6 +3,14 @@ import type { ExpoConfig } from 'expo/config';
 
 const isDaily = process.env.APP_VARIANT === 'daily';
 
+const fontFamily = (name: string, folder: string, weights: Record<number, string>) => ({
+  fontFamily: name,
+  fontDefinitions: Object.entries(weights).map(([weight, style]) => ({
+    path: `./node_modules/@expo-google-fonts/${folder}/${weight}${style}/${name.replace(' ', '')}_${weight}${style}.ttf`,
+    weight: Number(weight),
+  })),
+});
+
 const config: ExpoConfig = {
   name: isDaily ? 'Focus App' : 'Focus App Test',
   slug: 'focus-app',
@@ -34,6 +42,22 @@ const config: ExpoConfig = {
     'expo-router',
     // Android 10 is the oldest version the lock module supports.
     ['expo-build-properties', { android: { minSdkVersion: 29 } }],
+    // Built into the app, so text never waits for a font and nothing is downloaded.
+    [
+      'expo-font',
+      {
+        android: {
+          fonts: [
+            fontFamily('Space Grotesk', 'space-grotesk', {
+              400: 'Regular',
+              600: 'SemiBold',
+              700: 'Bold',
+            }),
+            fontFamily('JetBrains Mono', 'jetbrains-mono', { 700: 'Bold' }),
+          ],
+        },
+      },
+    ],
     [
       'expo-splash-screen',
       {

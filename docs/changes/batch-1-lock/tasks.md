@@ -8,7 +8,7 @@ Each task starts with its failing test. Numbers are the rules in `specs.md`.
 - [x] 3. Lock module: endings, permission limit, force stop, split screen (11 to 16, 18, 21, 24)
 - [x] 4. Lock module: app list, Suitcase, open app, open Phone (3 to 6)
 - [x] 5. Saving a session safely from start to end (11, 19 to 24, 29)
-- [ ] 6. Fonts, theme and shared parts: button, card, switch, sheet (30)
+- [x] 6. Fonts, theme and shared parts: button, card, switch, sheet (30)
 - [ ] 7. Allow access (1, 2)
 - [ ] 8. Suitcase (3 to 6)
 - [ ] 9. Focus dial, with sound and vibration (7 to 10, 31)

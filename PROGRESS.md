@@ -9,8 +9,8 @@ Batch 0 done, approved by the owner on 2026-12-29.
 - [x] 3. Lock module: endings, permission limit, force stop, split screen (11 to 16, 18, 21, 24) · commit 4cd2edc
 - [x] 4. Lock module: app list, Suitcase, open app, open Phone (3 to 6) · commit 9b4df7d
 - [x] 5. Saving a session safely from start to end (11, 19 to 24, 29) · commit 59db52c
-- [ ] 6. Fonts, theme and shared parts: button, card, switch, sheet (30)   ← next
-- [ ] 7. Allow access (1, 2)
+- [x] 6. Fonts, theme and shared parts: button, card, switch, sheet (30)
+- [ ] 7. Allow access (1, 2)   ← next
 - [ ] 8. Suitcase (3 to 6)
 - [ ] 9. Focus dial, with sound and vibration (7 to 10, 31)
 - [ ] 10. Lock screen and parachute (17, 18, 20, 27 to 29)
