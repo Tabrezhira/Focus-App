@@ -7,20 +7,25 @@ import android.content.Context
 import android.os.Build
 
 object LockKeeper {
-  /** Continues or ends the saved lock. Does nothing if there is none, or if its service is running. */
+  /** Continues or ends the saved lock, then starts a routine that is due and sets the next alarm. */
   fun resume(context: Context) {
+    val completed = resumeLock(context)
+    // The timer ended while the phone was off. If the app is open, it shows the result and removes this.
+    if (!RoutineKeeper.check(context) && completed) LockNotifications(context).showCompleted()
+  }
+
+  /** Returns true if the lock turned out to be completed. Does nothing if its service is running. */
+  private fun resumeLock(context: Context): Boolean {
     val store = LockStore(context)
-    val lock = store.load() ?: return
-    if (LockService.isRunning) return
+    val lock = store.load() ?: return false
+    if (LockService.isRunning) return false
     val forceStopped = wasForceStopped(context, lock.id)
-    when (val reason = LockRules.endingAfterStop(store.remainingMs(), forceStopped)) {
-      null -> LockService.start(context)
-      else -> {
-        store.end(lock.id, reason, if (forceStopped) store.lastFocusedMs else null)
-        // The timer ended while the phone was off. If the app is open, it shows the result and removes this.
-        if (reason == EndReason.COMPLETED) LockNotifications(context).showCompleted()
-      }
+    val reason = LockRules.endingAfterStop(store.remainingMs(), forceStopped)
+    if (reason == null) {
+      LockService.start(context)
+      return false
     }
+    return store.end(lock.id, reason, if (forceStopped) store.lastFocusedMs else null) && reason == EndReason.COMPLETED
   }
 
   /** Marks this process as the one running lock [id], so Android's record of its end can be recognised later. */

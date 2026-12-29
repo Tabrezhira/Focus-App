@@ -62,7 +62,7 @@ class RoutineRulesTest {
   @Test fun `a parachute deals with the turns that are going on`() {
     val now = at("2027-01-04T09:40")
     val keys = RoutineRules.current(listOf(work, night), now, dubai).map { it.key }.toSet()
-    assertEquals(setOf("work|2027-01-04"), keys)
+    assertEquals(setOf("work|09:00|2027-01-04"), keys)
     assertNull(due(work, now, keys))
   }
 
@@ -121,5 +121,35 @@ class RoutineRulesTest {
     val turn = due(saturday, at("2027-03-27T22:30", berlin), zone = berlin)!!
     assertEquals(at("2027-03-28T07:00", berlin), turn.end)
     assertEquals(minutes(7 * 60 + 30), turn.end - turn.start)
+  }
+
+  private fun step(now: String, handled: Set<String> = emptySet(), isLocked: Boolean = false, canBlock: Boolean = true) =
+    RoutineRules.step(listOf(work), handled, isLocked, canBlock, at(now), dubai)
+
+  @Test fun `starts a lock for the time that is left`() {
+    assertEquals(minutes(120), (step("2027-01-04T09:00") as Step.Start).durationMs)
+    assertEquals(minutes(90), (step("2027-01-04T09:30") as Step.Start).durationMs)
+    assertEquals(Step.Nothing, step("2027-01-04T08:59"))
+  }
+
+  @Test fun `waits for a running lock and starts right after it`() {
+    assertEquals(Step.Nothing, step("2027-01-04T09:00", isLocked = true))
+    assertEquals(minutes(110), (step("2027-01-04T09:10") as Step.Start).durationMs)
+  }
+
+  @Test fun `does not start without the permissions, and starts the rest once they are back`() {
+    assertEquals("work", (step("2027-01-04T09:00", canBlock = false) as Step.Missing).turn.routine.id)
+    assertEquals(minutes(60), (step("2027-01-04T10:00") as Step.Start).durationMs)
+  }
+
+  @Test fun `does not start again after a parachute`() =
+    assertEquals(Step.Nothing, step("2027-01-04T09:40", handled = setOf("work|09:00|2027-01-04")))
+
+  @Test fun `starts again the same day if it was changed to a later time`() {
+    val monday = due(work, at("2027-01-04T09:00"))!!
+    val changed = work.copy(start = LocalTime.of(15, 0), end = LocalTime.of(16, 0), since = at("2027-01-04T12:00"))
+    assertEquals(at("2027-01-04T16:00"), due(changed, at("2027-01-04T15:00"), setOf(monday.key))?.end)
+    // Saving it with the same times doesn't bring back a turn that is over.
+    assertNull(due(work.copy(since = at("2027-01-04T08:00")), at("2027-01-04T09:40"), setOf(monday.key)))
   }
 }

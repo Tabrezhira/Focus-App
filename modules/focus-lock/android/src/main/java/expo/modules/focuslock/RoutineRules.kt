@@ -15,20 +15,85 @@ data class Routine(
   val start: LocalTime,
   val end: LocalTime,
   val since: Long,
-)
+) {
+  // The name is last, so it may contain the character between the parts.
+  fun toText(): String = listOf(id, days.map { it.value }.sorted().joinToString(""), start, end, since, name).joinToString("|")
+
+  companion object {
+    /** Reads a routine back, or null if the text is damaged. */
+    fun fromText(text: String): Routine? = runCatching {
+      val (id, days, start, end) = text.split('|')
+      val (since, name) = text.split('|', limit = 6).drop(4)
+      Routine(id, name, days.map { DayOfWeek.of(it.digitToInt()) }.toSet(), LocalTime.parse(start), LocalTime.parse(end), since.toLong())
+    }.getOrNull()
+  }
+}
 
 /** One day's turn of a routine. [start] and [end] are times on the phone's clock. */
 data class Turn(val routine: Routine, val date: LocalDate, val start: Long, val end: Long) {
-  /** Names this turn. By date and not by time, so another time zone doesn't make a second one. */
-  val key: String get() = "${routine.id}|$date"
+  /** Names this turn. By local time and date, so another time zone doesn't make a second one. */
+  val key: String get() = "${routine.id}|${routine.start}|$date"
+}
+
+/** A lock that a routine started, kept until the app has saved it. [id] is the lock's. */
+data class RoutineStart(
+  val id: String,
+  val routineId: String,
+  val startedAt: Long,
+  val durationMs: Long,
+  val suitcaseCount: Int,
+  val date: LocalDate,
+) {
+  fun toText(): String = listOf(id, routineId, startedAt, durationMs, suitcaseCount, date).joinToString("|")
+
+  companion object {
+    /** Reads a start back, or null if the text is damaged. */
+    fun fromText(text: String): RoutineStart? = runCatching {
+      val parts = text.split('|')
+      RoutineStart(parts[0], parts[1], parts[2].toLong(), parts[3].toLong(), parts[4].toInt(), LocalDate.parse(parts[5]))
+    }.getOrNull()
+  }
+}
+
+/** What to do about routines right now. */
+sealed interface Step {
+  data object Nothing : Step
+  data class Start(val turn: Turn, val durationMs: Long) : Step
+
+  /** A routine should start, but a permission that blocking needs is off. */
+  data class Missing(val turn: Turn) : Step
 }
 
 object RoutineRules {
   private const val MINUTE_MS = 60_000L
+  private const val DAYS_REMEMBERED = 8L
   private const val NOTICE_MS = 5 * MINUTE_MS
 
   // As short as the dial's shortest session.
   private const val SHORTEST_MS = 5 * MINUTE_MS
+
+  /** Decides what to do now. A running lock is never replaced: this is asked again when it ends. */
+  fun step(
+    routines: List<Routine>,
+    handled: Set<String>,
+    isLocked: Boolean,
+    canBlock: Boolean,
+    now: Long,
+    zone: ZoneId,
+  ): Step {
+    val turn = if (isLocked) null else due(routines, handled, now, zone)
+    return when {
+      turn == null -> Step.Nothing
+      !canBlock -> Step.Missing(turn)
+      else -> Step.Start(turn, turn.end - now)
+    }
+  }
+
+  /** The [keys] still worth remembering. An overnight turn can be from the day before, and the clock can be moved a little. */
+  fun recent(keys: Set<String>, today: LocalDate): Set<String> = keys.filter {
+    val date = runCatching { LocalDate.parse(it.substringAfterLast('|')) }.getOrNull()
+    date != null && date >= today.minusDays(DAYS_REMEMBERED)
+  }.toSet()
 
   /** The turn that must start now, or null. [handled] has the keys of turns that were already dealt with. */
   fun due(routines: List<Routine>, handled: Set<String>, now: Long, zone: ZoneId): Turn? =

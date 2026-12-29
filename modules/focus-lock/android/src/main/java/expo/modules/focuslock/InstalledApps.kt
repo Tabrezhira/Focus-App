@@ -40,7 +40,10 @@ class InstalledApps(private val context: Context) {
   /** Saves the packed apps. Returns why it can't, or null if it worked. */
   fun saveSuitcase(apps: List<String>, isLocked: Boolean): String? {
     val problem = SuitcaseRules.problem(apps, choices().keys, isLocked)
-    if (problem == null) prefs.edit().putString("apps", apps.joinToString("\n")).commit()
+    if (problem == null) {
+      prefs.edit().putString("apps", apps.joinToString("\n")).commit()
+      LockStore(context).lastSuitcase = apps.toSet()
+    }
     return problem
   }
 

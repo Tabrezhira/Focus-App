@@ -1,4 +1,4 @@
-// Continues a lock after the phone restarts or the app is updated.
+// Continues a lock and sets the next routine after a restart, an update or a change of the clock.
 package expo.modules.focuslock
 
 import android.content.BroadcastReceiver
@@ -16,6 +16,8 @@ class RestartReceiver : BroadcastReceiver() {
       Intent.ACTION_LOCKED_BOOT_COMPLETED,
       Intent.ACTION_BOOT_COMPLETED,
       Intent.ACTION_MY_PACKAGE_REPLACED,
+      Intent.ACTION_TIME_CHANGED,
+      Intent.ACTION_TIMEZONE_CHANGED,
     )
   }
 }

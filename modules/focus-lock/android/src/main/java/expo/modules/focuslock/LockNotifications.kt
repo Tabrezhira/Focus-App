@@ -1,4 +1,4 @@
-// The notifications of a running lock.
+// The notifications of a running lock and of routines.
 package expo.modules.focuslock
 
 import android.app.Notification
@@ -31,13 +31,35 @@ class LockNotifications(private val context: Context) {
     manager.createNotificationChannel(
       NotificationChannel("warning", "Lock warnings", NotificationManager.IMPORTANCE_HIGH),
     )
-    val name = if (permission == Permissions.USAGE) "Usage access" else "Display over other apps"
-    val warning = builder("warning", "Turn on $name", "Your session ends in 1 minute without it.")
+    val warning = builder("warning", "Turn on ${nameOf(permission)}", "Your session ends in 1 minute without it.")
       .setContentIntent(open(Permissions(context).settingsIntent(permission)))
       .build()
     manager.notify(WARNING, warning)
     warnedAbout = permission
   }
+
+  /** Says that a routine starts soon. */
+  fun announce(routine: String, time: String) {
+    manager.createNotificationChannel(
+      NotificationChannel("routine", "Routine reminders", NotificationManager.IMPORTANCE_DEFAULT),
+    )
+    manager.notify(ROUTINE, builder("routine", "$routine starts at $time", "Your phone locks by itself.").setAutoCancel(true).build())
+  }
+
+  /** Says that a routine could not start. Tapping it opens the right phone setting. */
+  fun showMissing(routine: String, permission: String) {
+    manager.createNotificationChannel(
+      NotificationChannel("warning", "Lock warnings", NotificationManager.IMPORTANCE_HIGH),
+    )
+    val message = builder("warning", "$routine didn't start", "Turn on ${nameOf(permission)}, then open Focus App.")
+      .setContentIntent(open(Permissions(context).settingsIntent(permission)))
+      .setAutoCancel(true)
+      .build()
+    manager.notify(ROUTINE, message)
+  }
+
+  /** Removes the message about a routine, once it has started. */
+  fun hideRoutine() = manager.cancel(ROUTINE)
 
   fun hideWarning() {
     if (warnedAbout == null) return
@@ -60,6 +82,9 @@ class LockNotifications(private val context: Context) {
   /** Removes the message, once the app has shown the result. */
   fun hideCompleted() = manager.cancel(COMPLETED)
 
+  private fun nameOf(permission: String): String =
+    if (permission == Permissions.USAGE) "Usage access" else "Display over other apps"
+
   private fun builder(channel: String, title: String, text: String) = Notification.Builder(context, channel)
     .setSmallIcon(android.R.drawable.ic_lock_lock)
     .setContentTitle(title)
@@ -72,5 +97,6 @@ class LockNotifications(private val context: Context) {
     const val RUNNING = 1
     private const val WARNING = 2
     private const val COMPLETED = 3
+    private const val ROUTINE = 4
   }
 }
