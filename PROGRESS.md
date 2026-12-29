@@ -17,9 +17,9 @@ Batch 0 done, approved by the owner on 2026-12-29.
 - [x] 11. Blocked app page, in the final design (12, 13) · commit 6e2090e
 - [x] 12. Session complete and the end notification (19 to 21) · commit 9bef8c9
 - [x] 13. Settings (30, 31) · commit 89ba150
-- [x] 14. Remove the Batch 0 test screen
-- [ ] 15. Large text, 360 dp width, dark theme and screen reader check   ← next
-- [ ] 16. Full phone checklist in a release build, and an update over the previous version (all P rules, 32, 33)
+- [x] 14. Remove the Batch 0 test screen · commit 047ec82
+- [x] 15. Large text, 360 dp width, dark theme and screen reader check
+- [ ] 16. Full phone checklist in a release build, and an update over the previous version (all P rules, 32, 33)   ← next
 - [ ] 17. Separate review, fixes and docs
 - [ ] 18. Install the test version, owner tries it and approves
 

@@ -6,6 +6,7 @@ import { AppIcon } from '@/components/app-icon';
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
+import { Icon } from '@/components/icon';
 import { Sheet } from '@/components/sheet';
 import { searchApps, type InstalledApp } from '@/lib/api/app-list';
 import { MAX_APPS } from '@/lib/rules/suitcase';
@@ -40,7 +41,7 @@ function AppChoice(props: { app: InstalledApp; isPacked: boolean; onPress: () =>
         {app.name}
       </AppText>
       <View style={[styles.box, box]}>
-        {isPacked ? <AppText style={{ color: colors.onAccent }}>✓</AppText> : null}
+        {isPacked ? <Icon color={colors.onAccent} name="tick" size={18} /> : null}
       </View>
     </Pressable>
   );

@@ -64,6 +64,8 @@ export function Dial({ minutes, onTurn }: DialProps) {
           contentContainerStyle={{ paddingHorizontal: (width - TICK_SPACE) / 2 - 1 }}
           contentOffset={{ x: stepOf(minutes) * TICK_SPACE, y: 0 }}
           horizontal
+          // The dial around it speaks for the whole strip.
+          importantForAccessibility="no-hide-descendants"
           onScroll={({ nativeEvent }) => follow(nativeEvent.contentOffset.x)}
           onScrollBeginDrag={() => {
             byFinger.current = true;

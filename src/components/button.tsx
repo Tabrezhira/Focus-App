@@ -48,7 +48,11 @@ export function Button(props: ButtonProps) {
         pressed ? styles.pressed : null,
       ]}
     >
-      <AppText style={[small ? styles.smallText : styles.largeText, { color: look.front }]}>
+      <AppText
+        // Several small buttons share one row, so their text can't grow without end.
+        maxFontSizeMultiplier={small ? 1.5 : undefined}
+        style={[small ? styles.smallText : styles.largeText, { color: look.front }]}
+      >
         {label}
       </AppText>
     </Pressable>
@@ -64,7 +68,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   large: { minHeight: 54, paddingHorizontal: 20, paddingVertical: 12 },
-  small: { paddingHorizontal: 14, paddingVertical: 8 },
+  small: { paddingHorizontal: 8, paddingVertical: 8 },
   pressed: { transform: [{ scale: 0.97 }, { translateY: 1 }] },
   largeText: {
     fontFamily: fonts.mono,
