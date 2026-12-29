@@ -17,7 +17,7 @@ import { isTestVersion } from '@/lib/is-test-version';
 import { setMinutes, unlockTime } from '@/lib/rules/dial';
 import { MAX_APPS } from '@/lib/rules/suitcase';
 import { useWhenOpened } from '@/lib/use-when-opened';
-import { fonts, radius, textSizes } from '@/theme/tokens';
+import { fonts, radius, textSizes, TOUCH_SIZE } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
 import { Dial, isMajor } from './dial';
 import { clickDial, prepareDialFeedback } from './dial-feedback';
@@ -94,6 +94,14 @@ export function FocusScreen() {
           <Icon color={colors.accent} name="parachute" size={16} />
           <AppText variant="label">{parachutes}</AppText>
         </View>
+        <Pressable
+          accessibilityLabel="Settings"
+          accessibilityRole="button"
+          onPress={() => router.push('/settings')}
+          style={styles.gear}
+        >
+          <Icon color={colors.text} name="gear" size={24} />
+        </Pressable>
       </View>
 
       <Card style={styles.column}>
@@ -186,6 +194,14 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: radius.pill,
     borderWidth: 1,
+  },
+  // Reaches into the page's edge, so the gear lines up with the cards below.
+  gear: {
+    width: TOUCH_SIZE,
+    height: TOUCH_SIZE,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: -12,
   },
   minutes: {
     fontFamily: fonts.mono,

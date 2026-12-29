@@ -31,6 +31,8 @@ export default function RootLayout() {
         {/* These close when a lock starts, a result shows or a phone setting is turned off. */}
         <Stack.Protected guard={ready && !active && !ended}>
           <Stack.Screen name="suitcase" />
+          <Stack.Screen name="settings" />
+          <Stack.Screen name="allow-access" />
           <Stack.Screen name="test" />
         </Stack.Protected>
       </Stack>

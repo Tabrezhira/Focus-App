@@ -44,7 +44,14 @@ export function SwitchRow({ label, value, onChange }: SwitchRowProps) {
 }
 
 const styles = StyleSheet.create({
-  row: { minHeight: TOUCH_SIZE, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  row: {
+    flexGrow: 1,
+    flexShrink: 1,
+    minHeight: TOUCH_SIZE,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
   label: { flex: 1 },
   track: {
     width: 52,

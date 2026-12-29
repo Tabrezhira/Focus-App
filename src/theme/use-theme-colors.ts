@@ -28,9 +28,14 @@ export const AlwaysDark = createContext(false);
 /** True when the dark theme is in use. */
 export function useIsDark(): boolean {
   const alwaysDark = use(AlwaysDark);
-  const theme = useSyncExternalStore(listen, currentChoice);
+  const theme = useThemeChoice();
   const phone = useColorScheme();
   return alwaysDark || (theme === 'system' ? phone : theme) === 'dark';
+}
+
+/** The theme that was chosen, for Settings. */
+export function useThemeChoice(): ThemeChoice {
+  return useSyncExternalStore(listen, currentChoice);
 }
 
 /** Returns the colors for the theme in use. */

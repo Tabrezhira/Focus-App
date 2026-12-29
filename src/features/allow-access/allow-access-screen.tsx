@@ -20,8 +20,14 @@ const STEPS: { name: LockPermission; title: string; why: string }[] = [
   },
 ];
 
+interface AllowAccessProps {
+  /** The button's text. From Settings it is Done. */
+  label?: string;
+  onContinue: () => void;
+}
+
 /** The checklist of phone settings, with Continue once all are on. */
-export function AllowAccessScreen({ onContinue }: { onContinue: () => void }) {
+export function AllowAccessScreen({ label = 'Continue', onContinue }: AllowAccessProps) {
   const permissions = usePermissions();
   const ready = allOn(permissions);
 
@@ -29,7 +35,7 @@ export function AllowAccessScreen({ onContinue }: { onContinue: () => void }) {
     <Page
       footer={
         <>
-          <Button disabled={!ready} kind="main" label="Continue" onPress={onContinue} />
+          <Button disabled={!ready} kind="main" label={label} onPress={onContinue} />
           {ready ? null : (
             <AppText muted style={styles.center}>
               Available when all 4 steps are on
