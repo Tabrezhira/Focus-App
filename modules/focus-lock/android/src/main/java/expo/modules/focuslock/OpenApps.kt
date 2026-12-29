@@ -5,7 +5,9 @@ import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
+import android.provider.AlarmClock
 import android.provider.Settings
 import android.telecom.TelecomManager
 
@@ -38,7 +40,7 @@ class OpenApps(private val context: Context) {
     return screen
   }
 
-  /** Home screen, calls, emergency, keyboard, phone Settings and system dialogs. Never blocked. */
+  /** Home screen, calls, emergency, Clock, keyboard, phone Settings and system dialogs. Never blocked. */
   fun alwaysOpen(): Set<String> {
     val keyboard = Settings.Secure.getString(context.contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)
     return buildSet {
@@ -46,6 +48,7 @@ class OpenApps(private val context: Context) {
       addAll(SYSTEM_APPS)
       addAll(appsFor(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)))
       addAll(calls())
+      addAll(clocks())
       keyboard?.substringBefore('/')?.let(::add)
     }
   }
@@ -55,6 +58,13 @@ class OpenApps(private val context: Context) {
     val telecom = context.getSystemService(TelecomManager::class.java)
     return CALL_APPS + setOfNotNull(telecom?.defaultDialerPackage, telecom?.systemDialerPackage)
   }
+
+  /** The phone's own Clock app, so a ringing alarm can be stopped. Downloaded alarm apps must be packed. */
+  private fun clocks(): List<String> =
+    context.packageManager.queryIntentActivities(Intent(AlarmClock.ACTION_SHOW_ALARMS), PackageManager.MATCH_DEFAULT_ONLY)
+      .map { it.activityInfo.applicationInfo }
+      .filter { it.flags and ApplicationInfo.FLAG_SYSTEM != 0 }
+      .map { it.packageName }
 
   private fun appsFor(intent: Intent): List<String> =
     context.packageManager.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)

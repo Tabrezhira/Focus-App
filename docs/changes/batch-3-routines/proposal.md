@@ -12,7 +12,7 @@ Starting a lock by hand takes a decision every time. A routine takes that decisi
 - Let the phone lock and unlock by itself, also when Focus App is closed. The time and the floor count towards your Tower.
 
 ## Choices I made where the design was open
-1. **The phone's Clock app is always open, in every lock.** Now it would be covered, so a morning alarm during an overnight routine could ring without you being able to stop it. Other alarm apps still need a place in the Suitcase.
+1. **The phone's Clock app is always open, in every lock.** Now it is covered. A ringing alarm can still be stopped, as the phone check showed, but alarms can't be seen or changed during a lock. Other alarm apps still need a place in the Suitcase.
 2. **A notification comes 5 minutes before the start,** because a routine can begin while you are paying or using maps.
 3. **A routine lasts 15 minutes to 12 hours.** The upper limit is new. It catches a wrong time, such as 09:00 to 08:00, which would lock the phone for 23 hours.
 4. **A late start locks for the time that is left.** Example: the phone was off at 09:00 and on at 10:00 → locked until 11:00. With under 5 minutes left, it doesn't start.
