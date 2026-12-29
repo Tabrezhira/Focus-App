@@ -9,4 +9,4 @@ Next: Batch 2, Tower. Write its change folder and get the owner's approval befor
 
 Notes:
 - The daily version is built (dist/focus-app.apk) but not installed. Ask the owner first.
-- Not checked on the final version: a restart during a lock, with a blocked app open.
+- A restart during a lock with a blocked app open passed on the final version, 2026-12-29.

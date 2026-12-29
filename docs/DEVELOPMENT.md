@@ -44,7 +44,6 @@ Batch 0 tests blocking first because it is the biggest risk. If it isn't reliabl
 - Settings search was blocked. It is a separate app on this phone.
 
 **Not checked yet**
-- A restart during a lock on the final Batch 1 version, with a blocked app open. It passed on an earlier build, and the review fix for it has unit tests only.
 - Apps in Secure Folder or Dual Messenger may not be covered, because Android treats them as another user's.
 - The Stop button in Android's list of active apps may end the lock.
 - A small floating video (picture in picture) from a blocked app may stay visible during a lock.
@@ -166,8 +165,9 @@ Run over USB on 2026-12-29 with the test version, which is a release build. Thes
 | Force stop | Pass. Interrupted, and the parachute is kept |
 | Daily version, looked at but not installed | Pass. No internet permission, no test buttons, signed, no key or password inside |
 | After the review fixes: dial by finger and buttons, blocked app page, Close, packed app, Phone, parachute sheet | Pass. A slow drag of 10 ticks moves exactly 10 steps |
+| Final version: restart during a lock with YouTube open, owner enters the PIN | Pass. Android never reported YouTube as closed, which is the case the review found. Home, Settings, Phone and Focus App stayed open, YouTube was covered after 1.9 s and Chrome after 0.9 s, and the end time was still right. The first seconds after the PIN were not measured |
 
-Not repeated on this build, because they need the owner's PIN or the clock: restart during a lock, screen off for a long time, and a changed clock. They passed on earlier builds. The review fixes that touch them have unit tests only.
+Not repeated on the final version: screen off for a long time, and a changed clock. They passed on earlier builds. The review fixes that touch them have unit tests only.
 
 ## Batch 0 phone test
 Install the test version, turn on the 4 permissions, then:
