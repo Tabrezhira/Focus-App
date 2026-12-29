@@ -32,10 +32,13 @@ const MONTHS = [
   'December',
 ];
 
+/** The name of month 1 to 12. */
+export const monthName = (month: number): string => MONTHS[month - 1] ?? '';
+
 /** A saved day as people say it, for example 1 January. */
 export function shortDate(day: string): string {
-  const [, month, date] = day.split('-').map(Number);
-  return `${date} ${MONTHS[(month ?? 1) - 1]}`;
+  const [, month = 1, date] = day.split('-').map(Number);
+  return `${date} ${monthName(month)}`;
 }
 
 /** The parachute button on the Lock screen, and the line below it. */
