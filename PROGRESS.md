@@ -21,10 +21,11 @@ Last update: 2026-12-29
 - [ ] 13. Install the test version, owner tries it and approves
 
 Notes:
+- Task 11: the silent checks passed (docs/DEVELOPMENT.md, Phone checklist). **Still open there:** everything with sound, the PIN, a phone setting, the parachute, and the overnight routine. Ask the owner first.
 - Task 10 is done, results in docs/DEVELOPMENT.md. TalkBack itself was not turned on, because it speaks. Do that in task 11 if the owner allows sound.
 - Tasks 4 to 6 have unit tests only. The alarm, notices, restart and permissions (65, 66, 68 to 70, 72 to 74) were not tried on the phone. That needs the Routines page or the phone checks of task 11.
 - A routine that already ran today and is then changed to a later time today starts again today (rule 71). Without a change it starts once a day (rule 70).
-- Task 1, measured so far: exact alarms need no new permission, and in deep sleep a lock started 0.06 s late (docs/DEVELOPMENT.md). **Still to do:** the same with the app closed, because Android kept it in memory, and with battery saver on.
+- Task 1, measured so far: exact alarms need no new permission, and in deep sleep a lock started 0.06 s late (docs/DEVELOPMENT.md). With the app closed it started on time (task 11). **Still to do:** with battery saver on.
 - Task 2: the code is written. Clock opened during a lock on the phone. Still to do: stop a ringing alarm on this version. **No alarm, sound or vibration tests on the phone until the owner says so** (owner, 2026-12-29). A lock that finishes by itself also sends a notification that can sound, so end test locks by hand.
 - The phone has the test version of task 10. Switched-off test alarms named FocusTest are still in its Clock app: delete only those. The 06:00 alarm is the owner's.
 - The daily version 0.2.0 is built (dist/focus-app.apk) and published on GitHub, but not installed. Ask the owner first. Never install 0.1.0: it has the double tap problem.

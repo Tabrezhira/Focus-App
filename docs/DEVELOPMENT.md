@@ -204,7 +204,7 @@ Measured on the owner's phone on 2026-12-29 with temporary code, `setExactAndAll
 | Screen on | 12 ms late |
 | Forced deep sleep, screen off: after 1 min, 1 min later, and 5 min later | 21, 23 and 59 ms late. No 15-minute delay |
 | The last of those starts a lock | Pass. The lock started and was still running 20 s later |
-| App closed | Not measured. Android kept the app in memory |
+| App closed | Not measured then. Pass in task 11, below |
 | Battery saver, a night of real sleep | Not measured. The phone was plugged in and the sleep was forced |
 
 ### Pages, task 10
@@ -219,6 +219,29 @@ Run over USB on 2026-12-29 with the test version.
 | Typing a name | The keyboard covered the field in large text, and came back after choosing a time. Both fixed |
 | Texts for a screen reader | Pass. Read from Android's list, because TalkBack itself speaks out loud. Days are checkboxes, switches are switches. The Lock screen's time could not be read this way and has a unit test |
 | A routine starts while the app is open (65, 75) | Pass. Set for 18:40:00, locked and Lock screen visible at 18:40:00.2 |
+
+### Phone checklist, task 11
+Run over USB on 2026-12-29 with the test version, silent checks only.
+
+| Rule | Check | Result |
+|---|---|---|
+| 65 | App closed (no process), phone on the home screen, start at 18:50 | Pass. Locked by 18:50:00.4, Chrome covered 0.6 s after opening |
+| 74 | One routine deleted and one switched off, both for the same time | Pass. Neither started |
+| 70 | The app is updated and opened again during the same time, after the lock was ended | Pass. No second start. The parachute itself was not tried |
+| 76 | Routines pages opened through a direct link during a lock | Pass. The Lock screen stays |
+| 81 | Update from Batch 2 during a lock | Pass. The lock came back after 0.8 s, Chrome covered. Floors, total, streak, sessions and routines kept |
+
+**Still open.** These can make a sound, change a phone setting, or need the PIN:
+
+| Rule | Check | Needs |
+|---|---|---|
+| 66, 72 | The notice 5 minutes before, and the message about a missing permission | Sound |
+| 69, 77 | A routine that waits for a dial session, and one that runs to its end with the app closed | Sound |
+| 79 | Stopping a ringing alarm during a lock | Sound |
+| 65 | Screen off, and battery saver on | PIN, unplugged phone |
+| 68, 73 | Late start and next start after a restart, and after a change of the clock or time zone | PIN, phone settings |
+| 70 | Parachute during a routine | The month's only parachute of the test version |
+| 65 to 68 | One overnight routine | Phone locked for the night, sound |
 
 ## Batch 2 phone test, tasks 5 to 9
 Run over USB on 2026-12-29 with the test version, which is a release build. Rows marked * used a temporary build with made-up data.
