@@ -177,10 +177,28 @@ Run over USB on 2026-12-29 with the test version. Pages with many or no floors u
 |---|---|
 | Bottom bar between Focus and Tower | Pass. Back on the Tower goes to the dial, and a double tap opens it once |
 | Tower with the real test sessions | Pass. 1 floor, 32 min, 1 day, 3 of 22 sessions |
-| 400 floors | Pass. Opens without delay. Scrolled down to Floor 11. Floor 1 itself is still to be seen in task 9 |
+| 400 floors | Pass. Opens without delay. Floor 1 can be reached by scrolling |
 | Very large numbers | 1234.5 h was cut off at first, fixed |
 | No floors | Pass. Message and "Start focusing", which goes to the dial |
 | Opening the Tower during a lock, through a direct link | Pass. The Lock screen stays |
+
+## Batch 2 phone test, tasks 5 to 9
+Run over USB on 2026-12-29 with the test version, which is a release build. Rows marked * used a temporary build with made-up data.
+
+| Check | Result |
+|---|---|
+| 5-minute lock ends by itself | Pass. Notification, then the result with "Today's floor is already built" and the streak. Total and chart went from 32 to 37 min |
+| Result after an interrupted session | Pass. No floor and no streak |
+| "See my Tower" and Done | Pass. The Tower opens, and back leads to the dial |
+| New floor drops into place * | Pass. About 0.4 s |
+| Same, with the phone's animations off * | Pass. No movement |
+| 360 dp wide, 150% text, light and dark * | Pass on the dial, Tower and result. "Sessions" broke into two lines, fixed |
+| Screen reader (TalkBack) * | Pass. Each floor, number and day is read as text, and the bar's parts are tabs |
+| Update from Batch 1 during a lock | Pass. The lock came back by itself after 0.6 s, Chrome and YouTube covered. Sessions, floor, parachute and settings kept |
+| Opening the Tower during that lock, through a direct link | Pass. The Lock screen stays |
+| Permission turned off while the Tower is open | Pass. Allow access shows |
+
+Unit tests only: the first floor of a new day on the result page, "That day's floor", the parachute result, and the Tower after midnight. They need a new day, or the only parachute.
 
 ## Batch 0 phone test
 Install the test version, turn on the 4 permissions, then:
