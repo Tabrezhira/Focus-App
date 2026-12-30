@@ -89,6 +89,16 @@ class LockStore(private val context: Context) {
       if (value != texts("suitcase")) prefs.edit().putStringSet("suitcase", value).commit()
     }
 
+  /** The floating timer's switch in Settings, sent by the app. */
+  var floatingTimer: Boolean
+    get() = prefs.getBoolean("floatingTimer", true)
+    set(value) = prefs.edit().putBoolean("floatingTimer", value).apply()
+
+  /** Where the floating timer is, across and down, each from 0 to 1. It starts at the top right. */
+  var timerPlace: Pair<Float, Float>
+    get() = prefs.getFloat("timerAcross", 1f) to prefs.getFloat("timerDown", 0f)
+    set(value) = prefs.edit().putFloat("timerAcross", value.first).putFloat("timerDown", value.second).apply()
+
   /** Turns that started, or were skipped with a parachute. */
   val handledTurns: Set<String> get() = texts("handled")
 

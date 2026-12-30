@@ -22,8 +22,10 @@ class LockService : Service() {
   private lateinit var store: LockStore
   private lateinit var openApps: OpenApps
   private lateinit var cover: BlockedCover
+  private lateinit var timer: FloatingTimer
   private var alwaysOpen = emptySet<String>()
   private var calls = emptySet<String>()
+  private var withoutTimer = emptySet<String>()
   private var lastSaved = 0L
   private var lastStartId = 0
   private val permissionLimit = PermissionLimit()
@@ -53,7 +55,8 @@ class LockService : Service() {
     notifications = LockNotifications(this)
     store = LockStore(this)
     openApps = OpenApps(this)
-    cover = BlockedCover(this)
+    cover = BlockedCover(this, store::remainingMs)
+    timer = FloatingTimer(this, store)
   }
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -68,7 +71,7 @@ class LockService : Service() {
 
   override fun onDestroy() {
     handler.removeCallbacks(check)
-    cover.hide()
+    hideAll()
     isRunning = false
     super.onDestroy()
   }
@@ -81,8 +84,8 @@ class LockService : Service() {
     when (permissionLimit.check(missing == null, SystemClock.elapsedRealtime())) {
       PermissionLimit.State.OK -> notifications.hideWarning()
       PermissionLimit.State.WARN -> {
-        // Android removes the cover by itself, so forget it. It is shown again once the permission is back.
-        if (missing == Permissions.OVERLAY) cover.hide()
+        // Android removes what is drawn over apps by itself, so forget it. It is shown again once the permission is back.
+        if (missing == Permissions.OVERLAY) hideAll()
         missing?.let(notifications::warn)
       }
       PermissionLimit.State.TOO_LATE -> return false
@@ -98,6 +101,7 @@ class LockService : Service() {
     if (alwaysOpen.isNotEmpty()) return true
     if (!getSystemService(UserManager::class.java).isUserUnlocked) return false
     calls = openApps.calls()
+    withoutTimer = openApps.withoutTimer()
     alwaysOpen = openApps.alwaysOpen()
     startAsForeground() // Again, so that tapping the notification opens the app.
     return true
@@ -105,7 +109,8 @@ class LockService : Service() {
 
   private fun coverIfBlocked(lock: LockState) {
     if (!knowsAlwaysOpen()) return
-    if (!getSystemService(PowerManager::class.java).isInteractive) return
+    // The timer is taken away, because some phones count an always-on display as a screen that is on.
+    if (!getSystemService(PowerManager::class.java).isInteractive) return updateTimer(isWanted = false)
     val now = SystemClock.elapsedRealtime()
     if (now - lastSaved >= SAVE_EVERY_MS) {
       store.lastFocusedMs = LockRules.focusedMs(lock, store.remainingMs())
@@ -114,9 +119,23 @@ class LockService : Service() {
 
     val screen = openApps.read()
     val app = LockRules.blockedApp(screen.visible(), screen.lastShown, lock.allowed, alwaysOpen, calls)
-      ?: return cover.hide()
-    if (cover.app == app) return
-    cover.show(app, endTimeText())
+    // Blocking comes first, so that a problem with the timer can't slow it down.
+    if (app == null) cover.hide() else if (cover.app != app) cover.show(app, endTimeText())
+    updateTimer(isWanted = app == null && TimerRules.mayShow(screen.visible(), withoutTimer))
+  }
+
+  private fun updateTimer(isWanted: Boolean) {
+    try {
+      if (isWanted && store.floatingTimer) timer.show() else timer.hide()
+    } catch (e: RuntimeException) {
+      Log.w(TAG, "The floating timer can't be shown", e)
+      timer.hide()
+    }
+  }
+
+  private fun hideAll() {
+    cover.hide()
+    timer.hide()
   }
 
   private fun finish(id: String, reason: EndReason) {
@@ -128,14 +147,14 @@ class LockService : Service() {
     // A routine that waited for this lock starts now. The phone then doesn't open, so nothing says it did.
     // It may also have been started by the app, just before this check.
     if (RoutineKeeper.check(this) || store.load() != null) {
-      cover.hide()
+      hideAll()
       handler.post(check)
       return
     }
     if (completed) notifications.showCompleted()
     LockKeeper.mark(this, null)
     notifications.hideWarning()
-    cover.hide()
+    hideAll()
     stopForeground(STOP_FOREGROUND_REMOVE)
     // With the id, a lock that starts at this very moment isn't stopped along with this one.
     stopSelf(lastStartId)

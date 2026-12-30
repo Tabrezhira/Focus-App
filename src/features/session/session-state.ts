@@ -5,6 +5,7 @@ import { getLockStatus } from '@/lib/api/lock';
 import { getRoutines } from '@/lib/api/routines';
 import type { EndedSession, Session } from '@/lib/api/session-store';
 import { getSessions } from '@/lib/api/sessions';
+import { getSettings } from '@/lib/api/settings';
 import { useWhenOpened } from '@/lib/use-when-opened';
 
 interface SessionState {
@@ -24,8 +25,9 @@ function read(before?: SessionState): SessionState {
   return { active, ended: sessions.takeEnded() ?? before?.ended ?? null };
 }
 
-/** Reads the state when the app opens. The lock module gets the routines first, so one that is due starts now. */
+/** Reads the state when the app opens. The lock module gets the settings and routines first, so one that is due starts now. */
 function readOnOpen(before?: SessionState): SessionState {
+  getSettings().send();
   getRoutines().sendAll();
   return read(before);
 }

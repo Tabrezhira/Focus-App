@@ -14,14 +14,14 @@ import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.WindowManager
-import android.view.accessibility.AccessibilityNodeInfo
-import android.widget.Button
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
-import androidx.core.content.res.ResourcesCompat
 
-class BlockedCover(private val context: Context) {
+class BlockedCover(private val context: Context, private val remainingMs: () -> Long) {
+  private val style = OverlayStyle(context)
+  private val screen by lazy { overlayContext(context) }
   private val windows = context.getSystemService(WindowManager::class.java)
   private var view: View? = null
 
@@ -29,15 +29,20 @@ class BlockedCover(private val context: Context) {
   var app: String? = null
     private set
 
-  /** Covers the screen with the app's icon and name, and the time the lock ends. */
+  /** Covers the screen with the app's icon and name, the time left and the time the lock ends. */
   fun show(app: String, untilText: String) {
     hide()
     val page = LinearLayout(context).apply {
       orientation = LinearLayout.VERTICAL
       gravity = Gravity.CENTER_HORIZONTAL
-      setBackgroundColor(BACKGROUND)
+      setBackgroundColor(OverlayStyle.BACKGROUND)
       setPadding(dp(24), dp(24), dp(24), dp(24))
-      addView(message(app, untilText), LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
+      // Scrolls if it doesn't fit, for example with very large text on a phone that is turned sideways.
+      val scroll = ScrollView(context).apply {
+        isFillViewport = true
+        addView(message(app, untilText))
+      }
+      addView(scroll, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
       addView(closeButton(), LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
     }
     val params = WindowManager.LayoutParams(
@@ -65,32 +70,31 @@ class BlockedCover(private val context: Context) {
     gravity = Gravity.CENTER
     // The app may have been uninstalled a moment ago. Then the page has no icon and a general name.
     val info = runCatching { context.packageManager.getApplicationInfo(app, 0) }.getOrNull()
-    if (info != null) {
+    // On a phone that is turned sideways the time needs the space.
+    if (info != null && screen.resources.configuration.screenHeightDp >= HEIGHT_FOR_ICON_DP) {
       val icon = ImageView(context).apply { setImageDrawable(info.loadIcon(context.packageManager)) }
       addView(icon, LinearLayout.LayoutParams(dp(88), dp(88)).apply { bottomMargin = dp(24) })
     }
     val name = info?.loadLabel(context.packageManager) ?: "This app"
-    addView(text("$name is locked", 24f, TEXT, "xml_space_grotesk", Typeface.BOLD))
-    addView(text("You're focusing until $untilText.", 16f, MUTED, "xml_space_grotesk", Typeface.NORMAL))
+    addView(text("$name is locked", 24f, OverlayStyle.TEXT, style.textFont, Typeface.BOLD))
+    addView(CountdownView(context, remainingMs).apply {
+      textSize = 40f
+      setPadding(0, dp(12), 0, dp(8))
+    })
+    addView(text("You're focusing until $untilText.", 16f, OverlayStyle.MUTED, style.textFont, Typeface.NORMAL))
   }
 
-  private fun closeButton() = text("Close", 16f, ON_ACCENT, "xml_jet_brains_mono", Typeface.BOLD).apply {
+  private fun closeButton() = text("Close", 16f, OverlayStyle.ON_ACCENT, style.numberFont, Typeface.BOLD).apply {
     val shape = GradientDrawable().apply {
       cornerRadius = dp(12).toFloat()
-      setColor(ACCENT)
+      setColor(OverlayStyle.ACCENT)
     }
     background = RippleDrawable(ColorStateList.valueOf(Color.argb(60, 0, 0, 0)), shape, null)
     minHeight = dp(54)
     isClickable = true
     isFocusable = true
     setOnClickListener { goHome() }
-    // So that a screen reader calls it a button.
-    accessibilityDelegate = object : View.AccessibilityDelegate() {
-      override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
-        super.onInitializeAccessibilityNodeInfo(host, info)
-        info.className = Button::class.java.name
-      }
-    }
+    style.markAsButton(this)
   }
 
   private fun goHome() {
@@ -98,29 +102,18 @@ class BlockedCover(private val context: Context) {
     context.startActivity(home)
   }
 
-  private fun text(message: String, size: Float, color: Int, font: String, style: Int) = TextView(context).apply {
+  private fun text(message: String, size: Float, color: Int, font: Typeface?, weight: Int) = TextView(context).apply {
     text = message
     textSize = size
     gravity = Gravity.CENTER
     setTextColor(color)
-    setTypeface(font(font), style)
+    setTypeface(font, weight)
     setPadding(dp(8), dp(6), dp(8), dp(6))
   }
 
-  // The app's fonts belong to the app, not to this module, so they are found by name.
-  private fun font(name: String): Typeface? {
-    val id = context.resources.getIdentifier(name, "font", context.packageName)
-    return if (id == 0) null else runCatching { ResourcesCompat.getFont(context, id) }.getOrNull()
-  }
-
-  private fun dp(size: Int): Int = (size * context.resources.displayMetrics.density).toInt()
+  private fun dp(size: Int): Int = style.dp(size)
 
   private companion object {
-    // The dark theme from ui-theme/theme.json.
-    val BACKGROUND = Color.parseColor("#0E0E0E")
-    val TEXT = Color.parseColor("#F4F4F2")
-    val MUTED = Color.parseColor("#8E8E93")
-    val ACCENT = Color.parseColor("#FF4D00")
-    val ON_ACCENT = Color.parseColor("#121212")
+    const val HEIGHT_FOR_ICON_DP = 480
   }
 }

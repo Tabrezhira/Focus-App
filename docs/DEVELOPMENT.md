@@ -10,6 +10,7 @@ Status: Draft 2 · 2026-12-29
 | 1 | Lock and Settings | Done | `docs/changes/archive/2026-12-29-batch-1-lock/` | Yes, 2026-12-29 | Yes, 2026-12-29 |
 | 2 | Tower | Done | `docs/changes/archive/2026-12-29-batch-2-tower/` | Yes, 2026-12-29 | Yes, 2026-12-29 |
 | 3 | Routines | Done | `docs/changes/archive/2026-12-29-batch-3-routines/` | Yes, 2026-12-29 | Yes, 2026-12-29, with rule 83 and some phone checks skipped |
+| 4 | Floating timer | Done | `docs/changes/archive/2026-12-30-batch-4-floating-timer/` | Yes, 2026-12-30 | Yes, 2026-12-30 |
 
 Batch 0 tests blocking first because it is the biggest risk. If it isn't reliable on the owner's phone, stop and show the owner the options before Batch 1.
 
@@ -21,16 +22,18 @@ Batch 0 tests blocking first because it is the biggest risk. If it isn't reliabl
 - The owner has tried the test version and approved it.
 
 ## Features
-- **Completed:** Lock, Settings, Tower and Routines. Rules are in `docs/specs/`.
-- **Pending:** nothing planned. Version 0.3.0 has everything.
+- **Completed:** Lock, Settings, Tower, Routines and the floating timer. Rules are in `docs/specs/`.
+- **Pending:** nothing planned. Version 0.4.0 has everything.
 
 ## Known issues
+- If the phone's text size is changed while the floating timer shows, the timer keeps its old size until it is shown again.
+- **Version 0.3.0 covers the phone's Clock app during a lock,** although rule 79 says it stays open. Found on 2026-12-30 and fixed for 0.4.0.
 - **After a restart, apps can be used for about 12 seconds** after the PIN is entered. It was 53 seconds. The lock now starts before the PIN, but the phone is so busy just after unlocking that one check took 9.5 seconds.
 - Now and then a check comes up to 2 seconds late while the phone is busy, so a blocked app can show for about 2 seconds.
 - Android 10 can't tell the app about a force stop. There, the lock continues when the app is opened. The owner's phone has Android 17.
 - In split screen next to Focus App, a blocked app that opens a second copy of its own page may be uncovered. Full screen is not affected. Not seen on the phone.
 - **Never install the daily version 0.1.0.** It has the double tap problem below. It was replaced by 0.2.0 on 2026-12-29 and its file was taken off GitHub.
-- The daily version 0.3.0 was installed on the owner's phone on 2026-12-29 and opens on Allow access. A lock was not tried with this exact file yet.
+- The daily version 0.4.0 was installed over 0.3.0 on the owner's phone on 2026-12-30 and opens on the dial. A lock was not tried with this exact file yet.
 - Up to version 0.2.0 the phone's Clock app is covered during a lock. A ringing alarm can still be stopped: tried on the phone on 2026-12-29, its popup and its full page with the screen off both show above the cover. Rule 79 opens the Clock app too.
 - If the phone's date was ahead when a session finished, that floor stays on top of the Tower until the date is reached. New floors appear below it.
 - If the app is first opened two or more days after a session ended, its result can show a new floor together with "Streak: 0 days".
@@ -55,6 +58,7 @@ Batch 0 tests blocking first because it is the biggest risk. If it isn't reliabl
 - Settings search was blocked. It is a separate app on this phone.
 
 **Not checked yet**
+- The floating timer during a real phone call, with a screen reader, and with large text while the phone is sideways.
 - Apps in Secure Folder or Dual Messenger may not be covered, because Android treats them as another user's.
 - The Stop button in Android's list of active apps may end the lock.
 - A small floating video (picture in picture) from a blocked app may stay visible during a lock.

@@ -15,7 +15,13 @@ const tables = (db: Db) =>
   db.all<{ name: string; sql: string }>(
     'SELECT name, sql FROM sqlite_master WHERE sql IS NOT NULL ORDER BY name',
   );
-const plain = (sql: string) => sql.replace(/--.*$/gm, '').replace(/\s+/g, ' ').trim();
+// Without comments and spaces, which differ after a column is added.
+const plain = (sql: string) =>
+  sql
+    .replace(/--.*$/gm, '')
+    .replace(/\s+/g, ' ')
+    .replace(/ ([,)])/g, '$1')
+    .trim();
 
 describe('migrate', () => {
   it('creates the approved schema', () => {
@@ -43,6 +49,18 @@ describe('migrate', () => {
     expect(db.all('SELECT last_dial_minutes AS m FROM settings')).toEqual([{ m: 90 }]);
     expect(db.all('SELECT id FROM parachute_events')).toHaveLength(1);
     expect(version(db)).toBe(migrations.length);
+  });
+
+  it('updates the data of version 0.3.0 without losing any, with the floating timer on', () => {
+    const db = emptyDb();
+    migrate(db, migrations.slice(0, 1));
+    db.run("UPDATE settings SET theme = 'dark', sound_enabled = 0, last_dial_minutes = 90");
+    db.run("INSERT INTO parachute_events (id, change, reason) VALUES ('used', -1, 'used')");
+    migrate(db);
+    expect(
+      db.all('SELECT theme, sound_enabled, last_dial_minutes, floating_timer FROM settings'),
+    ).toEqual([{ theme: 'dark', sound_enabled: 0, last_dial_minutes: 90, floating_timer: 1 }]);
+    expect(db.all('SELECT id FROM parachute_events')).toHaveLength(2);
   });
 
   it('undoes a step that fails halfway and keeps the old data', () => {

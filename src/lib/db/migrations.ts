@@ -1,5 +1,5 @@
 // Every change to the tables, in order. Never edit a step that has been installed: add a new one.
-// Step 1 is design/schema.sql, plus the first settings row and the first parachute.
+// All steps together give design/schema.sql, plus the first settings row and the first parachute.
 
 const createTables = `
 -- settings: always one row, the choices made on this phone
@@ -63,5 +63,10 @@ INSERT INTO settings (id) VALUES (1);
 INSERT INTO parachute_events (id, change, reason) VALUES ('starting', 1, 'starting');
 `;
 
+// Step 2, version 0.4.0. Never change a step that has been released, only add a new one.
+const addFloatingTimer = `
+ALTER TABLE settings ADD COLUMN floating_timer INTEGER NOT NULL DEFAULT 1; -- countdown on top of other apps, 1 is on
+`;
+
 /** All steps, oldest first. */
-export const migrations: readonly string[] = [createTables];
+export const migrations: readonly string[] = [createTables, addFloatingTimer];

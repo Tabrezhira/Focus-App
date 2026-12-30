@@ -36,6 +36,10 @@ Approved by the owner on 2026-12-29: no login, no admin, no server backend, no a
 - **User does:** creates schedules that lock the phone automatically, from blank or from a built-in template.
 - **Flow:** New → name, days, start and end time → Save → the lock starts and ends on schedule → counts towards the Tower. It can be switched off, but not while running.
 
+### Batch 4: Floating timer
+- **User does:** sees the time left on top of packed apps during a lock, moves it, taps it to open the Lock screen, or switches it off in Settings.
+- **Flow:** start a lock → open a packed app → the countdown floats on top → the lock ends and it goes away.
+
 ## Rules
 - **Parachutes:** 1 to start, 1 refill per month, at most 1 held.
 - **Floors:** one finished session of any length earns the day's floor.
@@ -66,3 +70,4 @@ All three can be seen in the app or by using it.
 | Version | Date | What |
 |---|---|---|
 | v1 | 2026-12-29 | This version: Lock, Tower, Routines, for one Android phone |
+| v1.1 | 2026-12-30 | Adds the floating timer, app version 0.4.0 |

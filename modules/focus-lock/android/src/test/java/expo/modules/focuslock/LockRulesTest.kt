@@ -100,4 +100,12 @@ class LockRulesTest {
     assertEquals("video", name(last = "maps"))
     assertEquals(null, name("phone", "phone"))
   }
+
+  @Test fun `the phone's own Clock app is known, also when Android doesn't call it built in`() {
+    // Samsung updates its Clock app from its own store, and it then no longer counts as built in.
+    assertTrue(LockRules.isPhoneClock("com.sec.android.app.clockpackage", isBuiltIn = false))
+    assertTrue(LockRules.isPhoneClock("com.google.android.deskclock", isBuiltIn = false))
+    assertTrue(LockRules.isPhoneClock("com.maker.clock", isBuiltIn = true))
+    assertFalse(LockRules.isPhoneClock("com.downloaded.alarm", isBuiltIn = false))
+  }
 }
