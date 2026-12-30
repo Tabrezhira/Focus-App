@@ -16,6 +16,8 @@ data class LockState(
 
 object LockRules {
   private const val CLOCK_DRIFT_MS = 1_000L
+  private val PHONE_CLOCKS =
+    setOf("com.sec.android.app.clockpackage", "com.google.android.deskclock", "com.android.deskclock")
 
   /**
    * The blocked app on the screen, or null if the screen may stay open. The last one opened comes first.
@@ -55,6 +57,12 @@ object LockRules {
     val endWall = nowWall + remainingMs(lock, nowElapsed, nowWall, bootCount)
     return if (abs(endWall - lock.endWall) <= CLOCK_DRIFT_MS) null else lock.copy(endWall = endWall)
   }
+
+  /**
+   * True for the Clock app that comes with the phone. The names are needed because Samsung's one
+   * doesn't count as built in on every phone.
+   */
+  fun isPhoneClock(app: String, isBuiltIn: Boolean): Boolean = isBuiltIn || app in PHONE_CLOCKS
 
   /** Only the test version has a way to cancel a lock. */
   fun canCancel(packageName: String): Boolean = packageName.endsWith(".test")

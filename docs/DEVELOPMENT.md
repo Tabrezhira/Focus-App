@@ -26,6 +26,7 @@ Batch 0 tests blocking first because it is the biggest risk. If it isn't reliabl
 - **Pending:** the floating timer, Batch 4. Version 0.3.0 has everything else.
 
 ## Known issues
+- **Version 0.3.0 covers the phone's Clock app during a lock,** although rule 79 says it stays open. Found on 2026-12-30 and fixed for 0.4.0.
 - **After a restart, apps can be used for about 12 seconds** after the PIN is entered. It was 53 seconds. The lock now starts before the PIN, but the phone is so busy just after unlocking that one check took 9.5 seconds.
 - Now and then a check comes up to 2 seconds late while the phone is busy, so a blocked app can show for about 2 seconds.
 - Android 10 can't tell the app about a force stop. There, the lock continues when the app is opened. The owner's phone has Android 17.

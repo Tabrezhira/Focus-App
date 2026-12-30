@@ -66,7 +66,7 @@ class OpenApps(private val context: Context) {
   private fun clocks(): List<String> =
     context.packageManager.queryIntentActivities(Intent(AlarmClock.ACTION_SHOW_ALARMS), PackageManager.MATCH_DEFAULT_ONLY)
       .map { it.activityInfo.applicationInfo }
-      .filter { it.flags and ApplicationInfo.FLAG_SYSTEM != 0 }
+      .filter { LockRules.isPhoneClock(it.packageName, isBuiltIn = it.flags and ApplicationInfo.FLAG_SYSTEM != 0) }
       .map { it.packageName }
 
   private fun appsFor(intent: Intent): List<String> =

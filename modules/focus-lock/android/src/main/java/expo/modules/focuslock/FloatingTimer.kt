@@ -60,7 +60,8 @@ class FloatingTimer(service: Context, private val store: LockStore) {
       setColor(OverlayStyle.ACCENT)
       setSize(style.dp(8), style.dp(8))
     }
-    setCompoundDrawablesRelativeWithIntrinsicBounds(dot, null, null, null)
+    // Not "relative", because that only counts in the size once the timer is on the screen.
+    setCompoundDrawablesWithIntrinsicBounds(dot, null, null, null)
     compoundDrawablePadding = style.dp(8)
     background = GradientDrawable().apply {
       cornerRadius = style.dp(100).toFloat()
