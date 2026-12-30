@@ -49,6 +49,7 @@ interface FocusLockNative {
   getStarts(): unknown;
   clearStart(id: string): void;
   setRoutines(routines: RoutineToRun[]): void;
+  setFloatingTimer(on: boolean): void;
   pickTime(title: string, time: string): Promise<string | null>;
   closeTimeWindow(): Promise<void>;
   endTestLock(): void;
@@ -109,6 +110,11 @@ export function clearStart(id: string): void {
 /** Replaces the routines that start by themselves. May start one that is due. */
 export function setRoutines(routines: RoutineToRun[]): void {
   native.setRoutines(routines);
+}
+
+/** Switches the countdown on top of other apps on or off. */
+export function setFloatingTimer(on: boolean): void {
+  native.setFloatingTimer(on);
 }
 
 /** Lets the owner choose a time in Android's clock window. Null if it was closed without choosing. */

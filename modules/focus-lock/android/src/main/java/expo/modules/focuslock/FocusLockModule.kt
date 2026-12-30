@@ -46,6 +46,9 @@ class FocusLockModule : Module() {
       RoutineKeeper.check(context)
     }
 
+    // The switch in Settings. Called after a change and when the app opens.
+    Function("setFloatingTimer") { on: Boolean -> LockStore(context).floatingTimer = on }
+
     Function("getStarts") {
       LockStore(context).starts().map {
         mapOf(

@@ -59,6 +59,9 @@ class OpenApps(private val context: Context) {
     return CALL_APPS + setOfNotNull(telecom?.defaultDialerPackage, telecom?.systemDialerPackage)
   }
 
+  /** Where the floating timer could cover a button, or make Android refuse a tap. Focus App shows the time itself. */
+  fun withoutTimer(): Set<String> = calls() + SETTINGS_APPS + context.packageName
+
   /** The phone's own Clock app, so a ringing alarm can be stopped. Downloaded alarm apps must be packed. */
   private fun clocks(): List<String> =
     context.packageManager.queryIntentActivities(Intent(AlarmClock.ACTION_SHOW_ALARMS), PackageManager.MATCH_DEFAULT_ONLY)
@@ -85,9 +88,7 @@ class OpenApps(private val context: Context) {
     )
 
     // Listed by name. Asking Android for every "settings" app would also let Secure Folder through.
-    val SYSTEM_APPS = listOf(
-      "android",
-      "com.android.systemui",
+    val SETTINGS_APPS = listOf(
       "com.android.settings",
       "com.android.settings.intelligence",
       "com.android.permissioncontroller",
@@ -95,5 +96,6 @@ class OpenApps(private val context: Context) {
       "com.android.packageinstaller",
       "com.google.android.packageinstaller",
     )
+    val SYSTEM_APPS = SETTINGS_APPS + listOf("android", "com.android.systemui")
   }
 }

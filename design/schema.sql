@@ -10,7 +10,8 @@ CREATE TABLE settings (
   theme TEXT NOT NULL DEFAULT 'system' CHECK (theme IN ('light', 'dark', 'system')), -- light, dark or system
   sound_enabled INTEGER NOT NULL DEFAULT 1, -- dial clicks and vibration, 1 is on
   last_dial_minutes INTEGER NOT NULL DEFAULT 45, -- dial position to show next time
-  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP -- last change
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, -- last change
+  floating_timer INTEGER NOT NULL DEFAULT 1 -- countdown on top of other apps, 1 is on, added in version 0.4.0
 );
 
 -- routines: automatic schedules, built-in templates are part of the app and not stored here

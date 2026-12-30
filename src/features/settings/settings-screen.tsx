@@ -1,4 +1,4 @@
-// Settings: parachutes, permissions, theme, sound and the app's version.
+// Settings: parachutes, permissions, theme, sound, the floating timer and the app's version.
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -49,12 +49,18 @@ export function SettingsScreen() {
   const theme = useThemeChoice();
   const [{ held, nextRefill }, setParachutes] = useState(() => getSessions().parachutes());
   const [sound, setSound] = useState(() => getSettings().soundOn());
+  const [floatingTimer, setFloatingTimer] = useState(() => getSettings().floatingTimerOn());
   const [isChoosing, setIsChoosing] = useState(false);
   useWhenOpened(() => setParachutes(getSessions().parachutes()));
 
   function changeSound(on: boolean) {
     getSettings().saveSoundOn(on);
     setSound(on);
+  }
+
+  function changeFloatingTimer(on: boolean) {
+    getSettings().saveFloatingTimerOn(on);
+    setFloatingTimer(on);
   }
 
   return (
@@ -69,6 +75,10 @@ export function SettingsScreen() {
       <Card>
         <SwitchRow label="Sound and vibration" onChange={changeSound} value={sound} />
       </Card>
+      <Card>
+        <SwitchRow label="Floating timer" onChange={changeFloatingTimer} value={floatingTimer} />
+      </Card>
+      <AppText muted>Shows the time left on top of your packed apps during a lock.</AppText>
       <Card kind="quiet">
         <AppText style={styles.note}>
           Your focus data is only on this phone. Uninstalling the app erases it.

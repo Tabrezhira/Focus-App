@@ -1,5 +1,5 @@
 # Progress
-Batch 4, Floating timer: the change folder docs/changes/batch-4-floating-timer/ waits for the owner's approval. No code before that.
+Batch 4, Floating timer: approved by the owner on 2026-12-30. Tasks 1 to 5 in docs/changes/batch-4-floating-timer/tasks.md are done. Next: task 6, silent phone checks.
 Last update: 2026-12-30 · branch feat/batch-4-floating-timer, not pushed
 
 - Batch 0 done, approved by the owner on 2026-12-29.

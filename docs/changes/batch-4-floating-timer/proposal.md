@@ -1,6 +1,6 @@
 # Batch 4: Floating timer
 
-Status: Waiting for the owner's approval · 2026-12-30
+Status: Approved by the owner on 2026-12-30
 
 ## Why
 During a lock, the time left shows only on the Lock screen. In a packed app you can't see how long is left without leaving it.
