@@ -15,11 +15,12 @@ Owner's phone, Android 17, silent test locks on 2026-12-30. No sound or vibratio
 | 91 | Switch off: no timer, countdown on the blocked page stays | Pass |
 | 92 | Update from the Batch 3 version keeps parachute, Suitcase and dial | Pass |
 | 93 | Time until Chrome is covered, 4 times | Pass. 0.5 to 0.7 s. Before: 0.6 and 1.8 s |
-| 85 | Same time as the Lock screen, side by side | Only by unit test. Both use the same source |
-| 88, 90 | Phone turned sideways | Not done yet |
-| 94 | Screen off and on | Not done yet |
-| 88, 92 | Restart | Not done yet |
-| 95 | 150% text | Not done yet |
+| 85 | Same time as the Lock screen | Pass by unit test. Both read the same end time |
+| 88, 90 | Phone turned sideways | Pass. Timer reaches the corners, blocked page fits |
+| 94 | Screen off and on | Pass. Timer is removed, comes back, and isn't on the PIN page |
+| 88, 92 | Restart during a 35 min lock | Pass. Lock continued, right time, same place |
+| 95 | 150% text | Pass, upright. Not seen together with sideways, because the phone turned itself upright |
+| 95 | Screen reader | Not tried. Checked in the code only |
 
 ## Found and fixed
 - **Clock was covered during a lock** (rule 79, Batch 3). Samsung's Clock doesn't count as built in on this phone. It is now known by name. The daily version 0.3.0 still has this problem.

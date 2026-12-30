@@ -10,7 +10,7 @@ Status: Draft 2 · 2026-12-29
 | 1 | Lock and Settings | Done | `docs/changes/archive/2026-12-29-batch-1-lock/` | Yes, 2026-12-29 | Yes, 2026-12-29 |
 | 2 | Tower | Done | `docs/changes/archive/2026-12-29-batch-2-tower/` | Yes, 2026-12-29 | Yes, 2026-12-29 |
 | 3 | Routines | Done | `docs/changes/archive/2026-12-29-batch-3-routines/` | Yes, 2026-12-29 | Yes, 2026-12-29, with rule 83 and some phone checks skipped |
-| 4 | Floating timer | Building | `docs/changes/batch-4-floating-timer/` | Yes, 2026-12-30 | No |
+| 4 | Floating timer | Waiting for the owner's test | `docs/changes/batch-4-floating-timer/` | Yes, 2026-12-30 | No |
 
 Batch 0 tests blocking first because it is the biggest risk. If it isn't reliable on the owner's phone, stop and show the owner the options before Batch 1.
 
@@ -26,6 +26,7 @@ Batch 0 tests blocking first because it is the biggest risk. If it isn't reliabl
 - **Pending:** the floating timer, Batch 4. Version 0.3.0 has everything else.
 
 ## Known issues
+- If the phone's text size is changed while the floating timer shows, the timer keeps its old size until it is shown again.
 - **Version 0.3.0 covers the phone's Clock app during a lock,** although rule 79 says it stays open. Found on 2026-12-30 and fixed for 0.4.0.
 - **After a restart, apps can be used for about 12 seconds** after the PIN is entered. It was 53 seconds. The lock now starts before the PIN, but the phone is so busy just after unlocking that one check took 9.5 seconds.
 - Now and then a check comes up to 2 seconds late while the phone is busy, so a blocked app can show for about 2 seconds.

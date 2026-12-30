@@ -1,5 +1,5 @@
 # Progress
-Batch 4, Floating timer: approved by the owner on 2026-12-30. Tasks 1 to 5 in docs/changes/batch-4-floating-timer/tasks.md are done. The separate review is done: 4 findings, all fixed. Task 6 is mostly done, see phone-checks.md. Left: turning the phone, 150% text, screen off, restart. These need the owner's OK or PIN.
+Batch 4, Floating timer: approved by the owner on 2026-12-30. Tasks 1 to 7 in docs/changes/batch-4-floating-timer/tasks.md are done, and the final test version is on the phone. Next: the owner tries it and approves. Then version 0.4.0.
 Last update: 2026-12-30 · branch feat/batch-4-floating-timer, not pushed
 
 - Batch 0 done, approved by the owner on 2026-12-29.
