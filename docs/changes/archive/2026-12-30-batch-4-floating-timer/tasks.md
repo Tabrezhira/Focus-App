@@ -9,4 +9,4 @@ Each task starts with its failing test. Numbers are the rules in `specs.md`.
 - [x] 5. The switch in Settings (91)
 - [x] 6. Silent phone checks: packed app, home, calls page, split screen, turning, large text, restart, update, and the time to cover a blocked app compared with before (84 to 95)
 - [x] 7. Separate review, fixes and docs
-- [ ] 8. Install the test version, owner tries it and approves. Then version 0.4.0, versionCode 4
+- [x] 8. Install the test version, owner tries it and approves. Then version 0.4.0, versionCode 4

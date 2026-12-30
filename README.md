@@ -30,7 +30,7 @@ It's a personal project, made for one Android phone. It has no account, no serve
   <tr>
     <td align="center" valign="top" width="33%"><b>1. Set the dial</b><br><br><img src="docs/images/dial.png" width="230" alt="The dial set to 45 minutes, with 4 apps packed in the Suitcase"><br>5 to 180 minutes</td>
     <td align="center" valign="top" width="33%"><b>2. The phone locks</b><br><br><img src="docs/images/lock.png" width="230" alt="The Lock screen with 54:56 left"><br>The countdown, your packed apps and Phone</td>
-    <td align="center" valign="top" width="33%"><b>3. Other apps are covered</b><br><br><img src="docs/images/blocked.png" width="230" alt="A page that says YouTube is locked"><br>Usually within about a second</td>
+    <td align="center" valign="top" width="33%"><b>3. Other apps are covered</b><br><br><img src="docs/images/blocked.png" width="230" alt="A page that says Chrome is locked, with the time left"><br>Usually within about a second</td>
   </tr>
 </table>
 
@@ -43,6 +43,10 @@ It's a personal project, made for one Android phone. It has no account, no serve
 </table>
 
 <sub>The pictures come from the test version. Its "End test lock" button is not in the normal version.</sub>
+
+The time left also floats on top of the apps you may still use:
+
+<img src="docs/images/timer.png" width="230" alt="The Play Store with a small countdown at the top right">
 
 ## What's inside
 
@@ -70,6 +74,20 @@ Tap a part to open it.
 | Use split screen or a pop-up window | It's covered if either app is blocked |
 | Switch the phone off for a while | That time counts, like normal time |
 | Turn off a permission the lock needs | You get 1 minute to turn it back on. After that the session ends as "interrupted" |
+
+</details>
+
+<details>
+<summary><b>⏱️ The floating timer:</b> the time left, on top of your apps</summary>
+<br>
+
+- During a lock, a small countdown floats on top of your packed apps, the home screen and Clock.
+- Drag it where you like. It stays there next time.
+- Tap it to open the Lock screen. It has no way to end the lock.
+- It hides during calls and in phone Settings, so it's never in the way of a button there.
+- You can switch it off in Settings.
+
+Some apps, such as banking apps, may hide it or ignore taps below it.
 
 </details>
 
@@ -111,10 +129,10 @@ Not every situation was tried on a phone yet. The list is in [docs/DEVELOPMENT.m
 </details>
 
 <details>
-<summary><b>⚙️ Settings:</b> theme, sound and permissions</summary>
+<summary><b>⚙️ Settings:</b> theme, sound, floating timer and permissions</summary>
 <br>
 
-<img src="docs/images/settings.png" width="230" alt="Settings with parachutes, next refill, permissions, theme and sound">
+<img src="docs/images/settings.png" width="230" alt="Settings with parachutes, next refill, permissions, theme, sound and floating timer">
 
 The theme can be light, dark or the same as your phone.
 
@@ -143,7 +161,7 @@ While a lock runs, the app checks twice a second which app is open. If it isn't 
 | Permission | What it's for |
 |---|---|
 | Usage access | To see which app is open |
-| Display over other apps | To cover a blocked app |
+| Display over other apps | To cover a blocked app, and to show the floating timer |
 | Notifications | To show that a lock is running or has ended |
 | Unrestricted battery | So Android doesn't stop the lock, and routines start on time |
 
@@ -155,7 +173,7 @@ Everything stays on your phone. The normal version doesn't have Android's intern
 
 You need a 64-bit ARM phone with Android 10 or newer.
 
-1. Open [Releases](https://github.com/Tabrezhira/Focus-App/releases) on your phone and download `focus-app-0.3.0.apk`.
+1. Open [Releases](https://github.com/Tabrezhira/Focus-App/releases) on your phone and download `focus-app-0.4.0.apk`.
 2. Open the file. Android warns you because it isn't from the Play Store, and asks if you want to allow it.
 3. Open Focus App and turn on the 4 permissions it shows you.
 4. Pack your apps, and try a **5-minute lock first**.
@@ -164,7 +182,7 @@ You need a 64-bit ARM phone with Android 10 or newer.
 > The lock is meant to be hard to leave. Pack the apps you might really need before you start.
 
 > [!NOTE]
-> 0.3.0 is an early version, tried on one phone only: a Samsung Galaxy A17 with Android 17. The locks were tested there with a separate test version made from the same code. This exact file was installed and opened there.
+> 0.4.0 is an early version, tried on one phone only: a Samsung Galaxy A17 with Android 17. The locks were tested there with a separate test version made from the same code. This exact file was installed and opened there.
 
 ## Questions
 
@@ -209,6 +227,7 @@ No, and none is planned.
 - [x] **Lock:** dial, Suitcase, parachutes and Settings
 - [x] **Tower:** floors, streak and the 7-day chart
 - [x] **Routines:** locks that start by themselves
+- [x] **Floating timer:** the time left on top of your apps
 
 ## For developers
 
@@ -249,6 +268,7 @@ flowchart TB
     Rules --> DB[(SQLite)]
     Rules --> Lock[Lock service<br>Kotlin]
     Lock --> Cover[Cover over blocked apps]
+    Lock --> Timer[Floating timer]
   end
 ```
 

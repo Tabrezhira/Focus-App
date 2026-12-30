@@ -1,6 +1,6 @@
 # Batch 4: Floating timer
 
-Status: Approved by the owner on 2026-12-30
+Status: Approved by the owner on 2026-12-30, before building and again after the phone checks
 
 ## Why
 During a lock, the time left shows only on the Lock screen. In a packed app you can't see how long is left without leaving it.
