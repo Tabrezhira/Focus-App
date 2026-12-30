@@ -16,10 +16,12 @@ import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.WindowManager
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 
 class BlockedCover(private val context: Context, private val remainingMs: () -> Long) {
   private val style = OverlayStyle(context)
+  private val screen by lazy { overlayContext(context) }
   private val windows = context.getSystemService(WindowManager::class.java)
   private var view: View? = null
 
@@ -35,7 +37,12 @@ class BlockedCover(private val context: Context, private val remainingMs: () -> 
       gravity = Gravity.CENTER_HORIZONTAL
       setBackgroundColor(OverlayStyle.BACKGROUND)
       setPadding(dp(24), dp(24), dp(24), dp(24))
-      addView(message(app, untilText), LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
+      // Scrolls if it doesn't fit, for example with very large text on a phone that is turned sideways.
+      val scroll = ScrollView(context).apply {
+        isFillViewport = true
+        addView(message(app, untilText))
+      }
+      addView(scroll, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
       addView(closeButton(), LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
     }
     val params = WindowManager.LayoutParams(
@@ -63,7 +70,8 @@ class BlockedCover(private val context: Context, private val remainingMs: () -> 
     gravity = Gravity.CENTER
     // The app may have been uninstalled a moment ago. Then the page has no icon and a general name.
     val info = runCatching { context.packageManager.getApplicationInfo(app, 0) }.getOrNull()
-    if (info != null) {
+    // On a phone that is turned sideways the time needs the space.
+    if (info != null && screen.resources.configuration.screenHeightDp >= HEIGHT_FOR_ICON_DP) {
       val icon = ImageView(context).apply { setImageDrawable(info.loadIcon(context.packageManager)) }
       addView(icon, LinearLayout.LayoutParams(dp(88), dp(88)).apply { bottomMargin = dp(24) })
     }
@@ -104,4 +112,8 @@ class BlockedCover(private val context: Context, private val remainingMs: () -> 
   }
 
   private fun dp(size: Int): Int = style.dp(size)
+
+  private companion object {
+    const val HEIGHT_FOR_ICON_DP = 480
+  }
 }

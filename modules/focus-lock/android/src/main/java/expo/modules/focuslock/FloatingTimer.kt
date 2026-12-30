@@ -18,7 +18,8 @@ import android.view.WindowInsets
 import android.view.WindowManager
 import kotlin.math.abs
 
-class FloatingTimer(private val context: Context, private val store: LockStore) {
+class FloatingTimer(service: Context, private val store: LockStore) {
+  private val context = overlayContext(service)
   private val windows = context.getSystemService(WindowManager::class.java)
   private val style = OverlayStyle(context)
   private var view: View? = null
@@ -67,7 +68,7 @@ class FloatingTimer(private val context: Context, private val store: LockStore) 
       setStroke(style.dp(1), OverlayStyle.MUTED)
     }
     style.markAsButton(this)
-    setOnClickListener { openApp() }
+    setOnClickListener { withoutCrash(::openApp) }
     followFinger(this)
   }
 
@@ -119,7 +120,7 @@ class FloatingTimer(private val context: Context, private val store: LockStore) 
     val slop = ViewConfiguration.get(context).scaledTouchSlop
     var finger = 0f to 0f
     var start = 0 to 0
-    timer.setOnTouchListener { _, event ->
+    fun follow(event: MotionEvent) {
       val across = event.rawX - finger.first
       val down = event.rawY - finger.second
       when (event.actionMasked) {
@@ -134,6 +135,9 @@ class FloatingTimer(private val context: Context, private val store: LockStore) 
         MotionEvent.ACTION_UP -> if (isDragging) endDrag() else timer.performClick()
         MotionEvent.ACTION_CANCEL -> endDrag()
       }
+    }
+    timer.setOnTouchListener { _, event ->
+      withoutCrash { follow(event) }
       true
     }
   }

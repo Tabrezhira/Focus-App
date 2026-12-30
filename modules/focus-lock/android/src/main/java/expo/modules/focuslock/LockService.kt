@@ -109,7 +109,8 @@ class LockService : Service() {
 
   private fun coverIfBlocked(lock: LockState) {
     if (!knowsAlwaysOpen()) return
-    if (!getSystemService(PowerManager::class.java).isInteractive) return
+    // The timer is taken away, because some phones count an always-on display as a screen that is on.
+    if (!getSystemService(PowerManager::class.java).isInteractive) return updateTimer(isWanted = false)
     val now = SystemClock.elapsedRealtime()
     if (now - lastSaved >= SAVE_EVERY_MS) {
       store.lastFocusedMs = LockRules.focusedMs(lock, store.remainingMs())

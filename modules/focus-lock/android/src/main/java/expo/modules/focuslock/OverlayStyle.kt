@@ -4,10 +4,38 @@ package expo.modules.focuslock
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
+import android.hardware.display.DisplayManager
+import android.os.Build
+import android.util.Log
+import android.view.Display
 import android.view.View
+import android.view.WindowManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
 import androidx.core.content.res.ResourcesCompat
+
+/** A context that knows how the screen is turned now. The service's own one may follow Focus App, which stays upright. */
+fun overlayContext(context: Context): Context {
+  if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return context
+  return try {
+    val display = context.getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY)
+    context.createDisplayContext(display)
+      .createWindowContext(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, null)
+  } catch (e: RuntimeException) {
+    // The timer may then be a little off after turning the phone, but the lock must always start.
+    Log.w("FocusLock", "The screen's own context can't be used", e)
+    context
+  }
+}
+
+/** Runs [action], which only affects what is shown. A failure is logged and never stops the service that blocks apps. */
+fun withoutCrash(action: () -> Unit) {
+  try {
+    action()
+  } catch (e: RuntimeException) {
+    Log.w("FocusLock", "The time left can't be shown", e)
+  }
+}
 
 class OverlayStyle(private val context: Context) {
   val textFont: Typeface? get() = font("xml_space_grotesk")

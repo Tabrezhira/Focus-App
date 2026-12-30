@@ -17,7 +17,7 @@ class CountdownView(
 ) : TextView(context) {
   private var canBeSeen = false
   private var isScreenOn = true
-  private val tick = Runnable { count() }
+  private val tick = Runnable { withoutCrash(::count) }
 
   init {
     gravity = Gravity.CENTER
