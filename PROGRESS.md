@@ -1,6 +1,6 @@
 # Progress
-No task in progress. All planned batches are done, and 0.3.0 is published. Next: the owner merges pull request 3 and starts using the daily version.
-Last update: 2026-12-29 · branch feat/batch-3-routines, pull request 3
+Batch 4, Floating timer: the change folder docs/changes/batch-4-floating-timer/ waits for the owner's approval. No code before that.
+Last update: 2026-12-30 · branch feat/batch-4-floating-timer, not pushed
 
 - Batch 0 done, approved by the owner on 2026-12-29.
 - Batch 1 done, approved by the owner on 2026-12-29. Change folder: docs/changes/archive/2026-12-29-batch-1-lock/
@@ -14,5 +14,5 @@ Notes:
 - The daily version 0.3.0 (commit 599629e, dist/focus-app.apk) is on the phone next to the test version, and published on GitHub. The owner still has to turn on its 4 permissions. Never install 0.1.0: it has the double tap problem.
 - android/ is now the daily variant. Run `pnpm build` before installing a test version again.
 - Use routines in only one of the two apps, or both lock the phone.
-- main has Batches 0, 1 and 2 (pull request 1) and the new README (pull request 2). Batch 3 is in pull request 3.
+- main has Batches 0, 1 and 2 (pull request 1) and the new README (pull request 2). Batch 3 was merged with pull request 3.
 - Push and publish only when the owner asks.

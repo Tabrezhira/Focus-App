@@ -10,6 +10,7 @@ Status: Draft 2 · 2026-12-29
 | 1 | Lock and Settings | Done | `docs/changes/archive/2026-12-29-batch-1-lock/` | Yes, 2026-12-29 | Yes, 2026-12-29 |
 | 2 | Tower | Done | `docs/changes/archive/2026-12-29-batch-2-tower/` | Yes, 2026-12-29 | Yes, 2026-12-29 |
 | 3 | Routines | Done | `docs/changes/archive/2026-12-29-batch-3-routines/` | Yes, 2026-12-29 | Yes, 2026-12-29, with rule 83 and some phone checks skipped |
+| 4 | Floating timer | Waiting for approval | `docs/changes/batch-4-floating-timer/` | No | No |
 
 Batch 0 tests blocking first because it is the biggest risk. If it isn't reliable on the owner's phone, stop and show the owner the options before Batch 1.
 
@@ -22,7 +23,7 @@ Batch 0 tests blocking first because it is the biggest risk. If it isn't reliabl
 
 ## Features
 - **Completed:** Lock, Settings, Tower and Routines. Rules are in `docs/specs/`.
-- **Pending:** nothing planned. Version 0.3.0 has everything.
+- **Pending:** the floating timer, Batch 4. Version 0.3.0 has everything else.
 
 ## Known issues
 - **After a restart, apps can be used for about 12 seconds** after the PIN is entered. It was 53 seconds. The lock now starts before the PIN, but the phone is so busy just after unlocking that one check took 9.5 seconds.
