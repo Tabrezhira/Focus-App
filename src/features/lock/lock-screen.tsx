@@ -6,6 +6,7 @@ import { AppIcon } from '@/components/app-icon';
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
+import { Fade } from '@/components/fade';
 import { Icon } from '@/components/icon';
 import { Page } from '@/components/page';
 import { PixelText } from '@/components/pixel-text';
@@ -44,6 +45,7 @@ export function LockScreen({ session }: { session: Session }) {
   const [parachutes, setParachutes] = useState(() => getSessions().parachutes());
   const [message, setMessage] = useState('');
   const { held } = parachutes;
+  const kind = part.isBreak ? 'break' : 'focus';
 
   useEffect(() => {
     // Only screen readers need the names, so the page doesn't wait for them.
@@ -102,95 +104,101 @@ export function LockScreen({ session }: { session: Session }) {
                 ? nextText(parachutes)
                 : 'This uses 1 parachute. There is no other way out.')}
           </AppText>
-          {part.isBreak ? (
-            <View accessible style={styles.open}>
-              <AppText variant="strong">Your phone is open</AppText>
-              <AppText muted style={styles.center}>
-                {`It locks again by itself at ${timeOf(part.endsAt)}.`}
-              </AppText>
-            </View>
-          ) : (
-            <View style={styles.apps}>
-              <View style={[styles.light, { backgroundColor: colors.accent }]} />
-              {packed.map((app) => (
+          <Fade change={kind} speed="page">
+            {part.isBreak ? (
+              <View accessible style={styles.open}>
+                <AppText variant="strong">Your phone is open</AppText>
+                <AppText muted style={styles.center}>
+                  {`It locks again by itself at ${timeOf(part.endsAt)}.`}
+                </AppText>
+              </View>
+            ) : (
+              <View style={styles.apps}>
+                <View style={[styles.light, { backgroundColor: colors.accent }]} />
+                {packed.map((app) => (
+                  <Pressable
+                    accessibilityLabel={`Open ${names.find(({ id }) => id === app)?.name ?? 'packed app'}`}
+                    accessibilityRole="button"
+                    key={app}
+                    onPress={() => open(app)}
+                    style={styles.touch}
+                  >
+                    <View style={[styles.app, { backgroundColor: colors.card }]}>
+                      <AppIcon app={app} />
+                    </View>
+                  </Pressable>
+                ))}
                 <Pressable
-                  accessibilityLabel={`Open ${names.find(({ id }) => id === app)?.name ?? 'packed app'}`}
+                  accessibilityLabel="Open Phone"
                   accessibilityRole="button"
-                  key={app}
-                  onPress={() => open(app)}
+                  onPress={openPhone}
                   style={styles.touch}
                 >
-                  <View style={[styles.app, { backgroundColor: colors.card }]}>
-                    <AppIcon app={app} />
+                  <View style={[styles.app, styles.phone, { backgroundColor: colors.cardAlt }]}>
+                    <Icon color={colors.text} name="phone" size={24} />
                   </View>
                 </Pressable>
-              ))}
-              <Pressable
-                accessibilityLabel="Open Phone"
-                accessibilityRole="button"
-                onPress={openPhone}
-                style={styles.touch}
-              >
-                <View style={[styles.app, styles.phone, { backgroundColor: colors.cardAlt }]}>
-                  <Icon color={colors.text} name="phone" size={24} />
-                </View>
-              </Pressable>
-            </View>
-          )}
+              </View>
+            )}
+          </Fade>
           {isTestVersion ? <Button label="End test lock" onPress={endTestLock} small /> : null}
         </>
       }
     >
-      <View style={styles.name}>
-        {session.routineName ? (
-          <AppText accessibilityRole="header" style={styles.center} variant="title">
-            {session.routineName}
-          </AppText>
-        ) : (
-          <PixelText
-            label={part.isBreak ? 'Break, phone open' : 'Phone locked'}
-            square={3.5}
-            text="FOCUS"
-          />
-        )}
-      </View>
-      <Card
-        accessibilityLabel={`${spokenRemaining(part.remainingMs)}${pomodoro ? (part.isBreak ? ' of the break' : ' of this focus') : ''}`}
-        accessibilityRole="timer"
-        accessible
-        style={styles.clock}
-      >
-        <PixelText square={16} text={clockText(Math.floor(part.remainingMs / 60_000))} />
-      </Card>
-      <View style={styles.row}>
-        <SecondsCard remainingMs={part.remainingMs} totalMs={partMinutes * 60_000} />
-        {pomodoro ? <PartCard cycles={pomodoro.cycles} part={part} /> : null}
-        {session.isFromRoutine || pomodoro ? null : (
-          <LongerCard
-            added={session.addedMinutes}
-            onLonger={() => attempt(extendSession, 'The lock could not be made longer.')}
-          />
-        )}
-      </View>
-      <View style={styles.row}>
-        {/* After the last focus there is no break. */}
-        {pomodoro && (part.isBreak || part.cycle < pomodoro.cycles)
-          ? time(part.isBreak ? 'LOCKS AT' : 'BREAK AT', part.endsAt)
-          : null}
-        {time(pomodoro ? 'DONE' : 'ENDS', all.endsAt)}
-        <Card accessibilityLabel={`Parachutes left: ${held}`} accessible style={styles.info}>
-          <Icon color={colors.text} name="parachute" size={24} />
-          <AppText maxFontSizeMultiplier={1.5} variant="strong">
-            {held}
-          </AppText>
+      {/* A focus and a break fade into each other. */}
+      <Fade change={kind} speed="page" style={styles.main}>
+        <View style={styles.name}>
+          {session.routineName ? (
+            <AppText accessibilityRole="header" style={styles.center} variant="title">
+              {session.routineName}
+            </AppText>
+          ) : (
+            <PixelText
+              label={part.isBreak ? 'Break, phone open' : 'Phone locked'}
+              square={3.5}
+              text="FOCUS"
+            />
+          )}
+        </View>
+        <Card
+          accessibilityLabel={`${spokenRemaining(part.remainingMs)}${pomodoro ? (part.isBreak ? ' of the break' : ' of this focus') : ''}`}
+          accessibilityRole="timer"
+          accessible
+          style={styles.clock}
+        >
+          <PixelText square={16} text={clockText(Math.floor(part.remainingMs / 60_000))} />
         </Card>
-      </View>
+        <View style={styles.row}>
+          <SecondsCard remainingMs={part.remainingMs} totalMs={partMinutes * 60_000} />
+          {pomodoro ? <PartCard cycles={pomodoro.cycles} part={part} /> : null}
+          {session.isFromRoutine || pomodoro ? null : (
+            <LongerCard
+              added={session.addedMinutes}
+              onLonger={() => attempt(extendSession, 'The lock could not be made longer.')}
+            />
+          )}
+        </View>
+        <View style={styles.row}>
+          {/* After the last focus there is no break. */}
+          {pomodoro && (part.isBreak || part.cycle < pomodoro.cycles)
+            ? time(part.isBreak ? 'LOCKS AT' : 'BREAK AT', part.endsAt)
+            : null}
+          {time(pomodoro ? 'DONE' : 'ENDS', all.endsAt)}
+          <Card accessibilityLabel={`Parachutes left: ${held}`} accessible style={styles.info}>
+            <Icon color={colors.text} name="parachute" size={24} />
+            <AppText maxFontSizeMultiplier={1.5} variant="strong">
+              {held}
+            </AppText>
+          </Card>
+        </View>
+      </Fade>
     </Page>
   );
 }
 
 const styles = StyleSheet.create({
   center: { textAlign: 'center' },
+  main: { gap: 12 },
   name: { minHeight: 40, alignItems: 'center', justifyContent: 'center' },
   clock: { minHeight: 144, justifyContent: 'center' },
   row: { flexDirection: 'row', gap: 8 },

@@ -1,7 +1,8 @@
 // A card for choosing something with one tap. The chosen one is filled.
-import { Pressable, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 
-import { AppText } from '@/components/app-text';
+import { Fill, FillText } from '@/components/fill';
+import { Press } from '@/components/press';
 import { radius } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
 
@@ -19,32 +20,34 @@ interface ChoiceCardProps {
 /** Fills the space it gets. */
 export function ChoiceCard({ isChosen, spoken, title, big, small, onPress }: ChoiceCardProps) {
   const colors = useThemeColors();
-  const color = isChosen ? colors.background : colors.text;
-  const line = { adjustsFontSizeToFit: true, maxFontSizeMultiplier: 1.3, numberOfLines: 1 };
+  const line = {
+    isOn: isChosen,
+    colors: [colors.text, colors.background] as [string, string],
+    adjustsFontSizeToFit: true,
+    maxFontSizeMultiplier: 1.3,
+    numberOfLines: 1,
+  };
   return (
-    <Pressable
+    <Press
       accessibilityLabel={spoken}
       accessibilityRole="button"
       accessibilityState={{ selected: isChosen }}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.card,
-        { backgroundColor: isChosen ? colors.text : colors.card },
-        pressed ? styles.pressed : null,
-      ]}
+      style={[styles.card, { backgroundColor: colors.card }]}
     >
+      <Fill color={colors.text} isOn={isChosen} style={styles.corners} />
       {title ? (
-        <AppText {...line} style={[styles.title, { color }]}>
+        <FillText {...line} style={styles.title}>
           {title}
-        </AppText>
+        </FillText>
       ) : null}
-      <AppText {...line} style={[styles.big, { color }]}>
+      <FillText {...line} style={styles.big}>
         {big}
-      </AppText>
-      <AppText {...line} style={[styles.small, { color }]}>
+      </FillText>
+      <FillText {...line} style={styles.small}>
         {small}
-      </AppText>
-    </Pressable>
+      </FillText>
+    </Press>
   );
 }
 
@@ -58,7 +61,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: radius.card,
   },
-  pressed: { transform: [{ scale: 0.97 }] },
+  corners: { borderRadius: radius.card },
   title: { fontWeight: '600', textAlign: 'center' },
   big: { fontSize: 26, fontWeight: '600', textAlign: 'center' },
   small: { fontSize: 12, textAlign: 'center' },

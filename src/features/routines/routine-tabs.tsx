@@ -2,10 +2,12 @@
 import { useEffect, useRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 
-import { AppText } from '@/components/app-text';
+import { Fill, FillText } from '@/components/fill';
 import { Icon } from '@/components/icon';
+import { Press } from '@/components/press';
 import type { Routine } from '@/lib/api/routine-store';
 import { timesText } from '@/lib/rules/routines';
+import { useLessMotion } from '@/lib/use-accessibility';
 import { fonts, radius, TOUCH_SIZE } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
 
@@ -23,13 +25,18 @@ interface RoutineTabsProps {
 /** Slides sideways if there are more than fit. The plus always stays in view. */
 export function RoutineTabs({ routines, openId, onOpen, onNew }: RoutineTabsProps) {
   const colors = useThemeColors();
+  const lessMotion = useLessMotion();
+  const hasShown = useRef(false);
   const strip = useRef<ScrollViewInstance>(null);
   const place = routines.findIndex(({ id }) => id === openId);
   useEffect(() => {
     // One tab to the left stays in view, so it is clear that there are more.
-    if (place >= 0)
-      strip.current?.scrollTo({ x: (place - 1) * (TAB_WIDTH + GAP), animated: false });
-  }, [place]);
+    if (place < 0) return;
+    // In place when the page opens, and gliding after that.
+    const animated = hasShown.current && !lessMotion;
+    strip.current?.scrollTo({ x: (place - 1) * (TAB_WIDTH + GAP), animated });
+    hasShown.current = true;
+  }, [place, lessMotion]);
 
   return (
     <View style={styles.row}>
@@ -43,23 +50,27 @@ export function RoutineTabs({ routines, openId, onOpen, onNew }: RoutineTabsProp
       >
         {routines.map((routine) => {
           const isOpen = routine.id === openId;
-          const color = isOpen ? colors.background : colors.text;
+          const text = {
+            isOn: isOpen,
+            colors: [colors.text, colors.background] as [string, string],
+          };
           return (
-            <Pressable
+            <Press
               accessibilityLabel={`${routine.name}, ${timesText(routine)}, ${routine.isActive ? 'on' : 'off'}`}
               accessibilityRole="tab"
               accessibilityState={{ selected: isOpen }}
               key={routine.id}
               onPress={() => onOpen(routine)}
-              style={[styles.tab, { backgroundColor: isOpen ? colors.text : colors.card }]}
+              style={[styles.tab, { backgroundColor: colors.card }]}
             >
-              <AppText maxFontSizeMultiplier={1.3} numberOfLines={1} style={{ color }}>
+              <Fill color={colors.text} isOn={isOpen} style={styles.corners} />
+              <FillText {...text} maxFontSizeMultiplier={1.3} numberOfLines={1}>
                 {routine.name}
-              </AppText>
-              <AppText maxFontSizeMultiplier={1.3} style={[styles.time, { color }]}>
+              </FillText>
+              <FillText {...text} maxFontSizeMultiplier={1.3} style={styles.time}>
                 {routine.isActive ? routine.start : 'Off'}
-              </AppText>
-            </Pressable>
+              </FillText>
+            </Press>
           );
         })}
       </ScrollView>
@@ -87,6 +98,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: radius.card,
   },
+  corners: { borderRadius: radius.card },
   time: { fontFamily: fonts.mono, fontSize: 16, fontWeight: '700' },
   plus: {
     width: TOUCH_SIZE + 4,

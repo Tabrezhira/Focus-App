@@ -1,9 +1,10 @@
 // The three small windows of the Routines page: a new routine, its name, and changes that aren't saved.
 import { useState } from 'react';
-import { Pressable, StyleSheet, TextInput } from 'react-native';
+import { StyleSheet, TextInput } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
+import { Press } from '@/components/press';
 import { Sheet } from '@/components/sheet';
 import {
   DEFAULT_NAME,
@@ -28,20 +29,17 @@ interface NewSheetProps {
 export function NewSheet({ onChoose, onClose }: NewSheetProps) {
   const colors = useThemeColors();
   const choice = (title: string, detail: string, draft: RoutineDraft) => (
-    <Pressable
+    <Press
       accessibilityLabel={`${title}, ${detail}`}
       accessibilityRole="button"
       key={title}
       onPress={() => onChoose(draft)}
-      style={({ pressed }) => [
-        styles.choice,
-        { backgroundColor: colors.card },
-        pressed ? styles.pressed : null,
-      ]}
+      sink={0.98}
+      style={[styles.choice, { backgroundColor: colors.card }]}
     >
       <AppText variant="strong">{title}</AppText>
       <AppText muted>{detail}</AppText>
-    </Pressable>
+    </Press>
   );
   return (
     <Sheet onClose={onClose} title="New routine" visible>
@@ -117,7 +115,6 @@ export function LeaveSheet({ problem, onSave, onDrop, onClose }: LeaveSheetProps
 
 const styles = StyleSheet.create({
   choice: { gap: 2, paddingHorizontal: 16, paddingVertical: 12, borderRadius: radius.button },
-  pressed: { transform: [{ scale: 0.98 }] },
   name: {
     minHeight: 52,
     paddingHorizontal: 16,

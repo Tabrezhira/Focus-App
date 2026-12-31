@@ -6,6 +6,7 @@ import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 import { BottomBar } from '@/components/bottom-bar';
 import { Card } from '@/components/card';
+import { Fade } from '@/components/fade';
 import { Page } from '@/components/page';
 import { PartSquares } from '@/components/part-squares';
 import { PixelText } from '@/components/pixel-text';
@@ -95,6 +96,7 @@ export function StartScreen() {
     }
   }
 
+  const mode = isOn ? 'pomodoro' : 'normal';
   return (
     <Page
       bar={<BottomBar current="start" />}
@@ -122,25 +124,27 @@ export function StartScreen() {
       }
     >
       <TopBar />
-      <Card kind="quiet" style={styles.clock}>
-        {isOn ? (
-          <>
+      <Card kind="quiet" style={styles.clockCard}>
+        <Fade change={mode} style={styles.clock}>
+          {isOn ? (
+            <>
+              <PixelText
+                label={`Pomodoro, ${spokenPomodoro(pomodoro)}`}
+                square={16}
+                text={clockText(pomodoro[part])}
+              />
+              <PartSquares parts={dotsOf(pomodoro)} size={8} />
+            </>
+          ) : (
             <PixelText
-              label={`Pomodoro, ${spokenPomodoro(pomodoro)}`}
+              label={`Session length, ${spokenLength(minutes)}`}
               square={16}
-              text={clockText(pomodoro[part])}
+              text={clockText(minutes)}
             />
-            <PartSquares parts={dotsOf(pomodoro)} size={8} />
-          </>
-        ) : (
-          <PixelText
-            label={`Session length, ${spokenLength(minutes)}`}
-            square={16}
-            text={clockText(minutes)}
-          />
-        )}
+          )}
+        </Fade>
       </Card>
-      <View style={styles.choices}>
+      <Fade change={mode} style={styles.choices}>
         {isOn ? (
           <PomodoroCards
             onCycles={more.chooseCycles}
@@ -186,7 +190,7 @@ export function StartScreen() {
             />
           )}
         </View>
-      </View>
+      </Fade>
       {isCustom ? (
         <CustomSheet
           minutes={minutes}
@@ -203,7 +207,8 @@ export function StartScreen() {
 
 const styles = StyleSheet.create({
   center: { textAlign: 'center' },
-  clock: { minHeight: 144, flexDirection: 'column', justifyContent: 'center', gap: 14 },
+  clockCard: { minHeight: 144, justifyContent: 'center' },
+  clock: { alignItems: 'center', gap: 14 },
   choices: { flexGrow: 1, minHeight: 260, flexDirection: 'row', gap: 8 },
   ruler: { width: 88 },
 });

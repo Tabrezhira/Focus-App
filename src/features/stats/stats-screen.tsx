@@ -7,8 +7,10 @@ import { AppText } from '@/components/app-text';
 import { BottomBar } from '@/components/bottom-bar';
 import { Card } from '@/components/card';
 import { Dial } from '@/components/dial';
+import { Fill, FillText } from '@/components/fill';
 import { Icon } from '@/components/icon';
 import { Page } from '@/components/page';
+import { Press } from '@/components/press';
 import { TopBar } from '@/components/top-bar';
 import { getStats } from '@/lib/api/stats';
 import { click, prepareClick } from '@/lib/click';
@@ -127,22 +129,24 @@ export function StatsScreen() {
           {KINDS.map(({ kind, label }) => {
             const isChosen = kind === period.kind;
             return (
-              <Pressable
+              <Press
                 accessibilityLabel={label}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: isChosen }}
                 key={kind}
                 onPress={() => openKind(kind)}
-                style={[styles.kind, { backgroundColor: isChosen ? colors.text : colors.card }]}
+                style={[styles.kind, { backgroundColor: colors.card }]}
               >
-                <AppText
+                <Fill color={colors.text} isOn={isChosen} style={styles.corners} />
+                <FillText
+                  colors={[colors.text, colors.background]}
+                  isOn={isChosen}
                   maxFontSizeMultiplier={1.3}
-                  style={isChosen ? { color: colors.background } : null}
                   variant="strong"
                 >
                   {label}
-                </AppText>
-              </Pressable>
+                </FillText>
+              </Press>
             );
           })}
         </View>
@@ -174,5 +178,6 @@ const styles = StyleSheet.create({
   bottom: { flexGrow: 1, minHeight: 232, flexDirection: 'row', gap: 8 },
   kinds: { width: 84, gap: 8 },
   kind: { flex: 1, alignItems: 'center', justifyContent: 'center', borderRadius: radius.card },
+  corners: { borderRadius: radius.card },
   dial: { flex: 1, justifyContent: 'center', paddingHorizontal: 0 },
 });

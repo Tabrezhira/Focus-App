@@ -1,7 +1,8 @@
 // The bars of one day, month or year.
-import { StyleSheet, View } from 'react-native';
+import { Animated, StyleSheet } from 'react-native';
 
 import { Card } from '@/components/card';
+import { useMotion } from '@/lib/use-motion';
 import { useThemeColors } from '@/theme/use-theme-colors';
 
 const BAR_SPACE = 104;
@@ -18,22 +19,31 @@ interface BarChartProps {
   spoken: string;
 }
 
+/** Always full size and squeezed to its height, because Android can move that by itself. */
+function Bar({ height, color, isLater }: { height: number; color: string; isLater: boolean }) {
+  const scaleY = useMotion(Math.max(LOWEST / BAR_SPACE, height), { from: 0, speed: 'page' });
+  return (
+    <Animated.View
+      style={[
+        styles.bar,
+        { backgroundColor: color, transform: [{ scaleY }] },
+        isLater ? styles.later : null,
+      ]}
+    />
+  );
+}
+
 /** The chosen bar is orange. A screen reader reads all bars that have time as one text. */
 export function BarChart({ heights, chosen, last, spoken }: BarChartProps) {
   const colors = useThemeColors();
   return (
     <Card accessibilityLabel={spoken} accessible kind="quiet" style={styles.card}>
       {heights.map((height, index) => (
-        <View
+        <Bar
+          color={index === chosen ? colors.accent : colors.text}
+          height={height}
+          isLater={last !== null && index > last && index !== chosen}
           key={index}
-          style={[
-            styles.bar,
-            {
-              height: Math.max(LOWEST, height * BAR_SPACE),
-              backgroundColor: index === chosen ? colors.accent : colors.text,
-            },
-            last !== null && index > last && index !== chosen ? styles.later : null,
-          ]}
         />
       ))}
     </Card>
@@ -42,6 +52,6 @@ export function BarChart({ heights, chosen, last, spoken }: BarChartProps) {
 
 const styles = StyleSheet.create({
   card: { minHeight: 144, alignItems: 'flex-end', gap: 3, paddingVertical: 20 },
-  bar: { flex: 1 },
+  bar: { flex: 1, height: BAR_SPACE, transformOrigin: 'bottom' },
   later: { opacity: 0.3 },
 });

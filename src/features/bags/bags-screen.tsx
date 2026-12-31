@@ -9,8 +9,11 @@ import { AppText } from '@/components/app-text';
 import { BottomBar } from '@/components/bottom-bar';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
+import { Fade } from '@/components/fade';
+import { Fill, FillText } from '@/components/fill';
 import { Icon } from '@/components/icon';
 import { Page } from '@/components/page';
+import { Press } from '@/components/press';
 import { TopBar } from '@/components/top-bar';
 import { getSessions } from '@/lib/api/sessions';
 import { BAGS, MAX_APPS } from '@/lib/rules/bags';
@@ -110,30 +113,29 @@ export function BagsScreen() {
           {BAGS.map((bag) => {
             const isChosen = bag === chosen;
             return (
-              <Pressable
+              <Press
                 accessibilityLabel={`Bag ${bag}`}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: isChosen, disabled: locked }}
                 disabled={locked}
                 key={bag}
                 onPress={() => choose(bag)}
-                style={[
-                  styles.tab,
-                  { backgroundColor: isChosen ? colors.accent : colors.background },
-                ]}
+                style={[styles.tab, { backgroundColor: colors.background }]}
               >
-                <AppText
+                <Fill color={colors.accent} isOn={isChosen} style={styles.corners} />
+                <FillText
+                  colors={[colors.text, colors.onAccent]}
+                  isOn={isChosen}
                   maxFontSizeMultiplier={1.3}
-                  style={isChosen ? { color: colors.onAccent } : null}
                   variant="strong"
                 >
                   {`Bag ${bag}`}
-                </AppText>
-              </Pressable>
+                </FillText>
+              </Press>
             );
           })}
         </View>
-        <View style={styles.places}>
+        <Fade change={`${chosen}`} style={styles.places}>
           {Array.from({ length: MAX_APPS }, (_, i) => {
             const app = packed[i];
             return (
@@ -162,7 +164,7 @@ export function BagsScreen() {
               </Pressable>
             );
           })}
-        </View>
+        </Fade>
       </Card>
 
       <AppText accessibilityLiveRegion="polite" muted style={styles.center}>
@@ -208,6 +210,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: radius.button,
   },
+  corners: { borderRadius: radius.button },
   places: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   place: {
     // Three in a row, with the space between them.

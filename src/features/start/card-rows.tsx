@@ -1,8 +1,9 @@
 // Two rows of cards with the round-cornered tomato button where they meet.
 import { useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/icon';
+import { Press } from '@/components/press';
 import { radius, TOUCH_SIZE } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
 
@@ -34,19 +35,16 @@ export function CardRows({ first, second, isPomodoro, onSwitch }: CardRowsProps)
           pointerEvents="box-none"
           style={[styles.middle, { top: firstHeight + (SPACE - TOUCH_SIZE) / 2 }]}
         >
-          <Pressable
+          <Press
             accessibilityLabel="Pomodoro"
             accessibilityRole="switch"
             accessibilityState={{ checked: isPomodoro }}
             onPress={onSwitch}
-            style={({ pressed }) => [
-              styles.button,
-              { backgroundColor: colors.accent },
-              pressed ? styles.pressed : null,
-            ]}
+            sink={0.94}
+            style={[styles.button, { backgroundColor: colors.accent }]}
           >
             <Icon color={colors.onAccent} name="tomato" size={24} />
-          </Pressable>
+          </Press>
         </View>
       )}
     </View>
@@ -66,5 +64,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: radius.button,
   },
-  pressed: { transform: [{ scale: 0.94 }] },
 });

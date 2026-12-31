@@ -1,9 +1,10 @@
 // The app's button. It sinks a little when pressed, like a key on a device.
-import { Pressable, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { fonts, radius, textSizes, TOUCH_SIZE } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
 import { AppText } from './app-text';
+import { Press } from './press';
 
 interface ButtonProps {
   label: string;
@@ -36,18 +37,13 @@ export function Button(props: ButtonProps) {
     off: { back: colors.cardAlt, front: colors.textMuted },
   }[disabled ? 'off' : kind];
   return (
-    <Pressable
+    <Press
       accessibilityLabel={accessibilityLabel}
       accessibilityRole="button"
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.button,
-        small ? styles.small : styles.large,
-        { backgroundColor: look.back },
-        pressed ? styles.pressed : null,
-      ]}
+      style={[styles.button, small ? styles.small : styles.large, { backgroundColor: look.back }]}
     >
       <AppText
         // Several small buttons share one row, so their text can't grow without end.
@@ -56,7 +52,7 @@ export function Button(props: ButtonProps) {
       >
         {label}
       </AppText>
-    </Pressable>
+    </Press>
   );
 }
 
@@ -69,7 +65,6 @@ const styles = StyleSheet.create({
   },
   large: { minHeight: 56, paddingHorizontal: 20, paddingVertical: 12 },
   small: { paddingHorizontal: 8, paddingVertical: 8 },
-  pressed: { transform: [{ scale: 0.97 }, { translateY: 1 }] },
   largeText: {
     fontFamily: fonts.text,
     fontSize: textSizes.bodyLarge,

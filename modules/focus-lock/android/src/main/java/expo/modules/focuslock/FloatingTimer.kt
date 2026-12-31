@@ -80,6 +80,7 @@ class FloatingTimer(service: Context, private val store: LockStore) {
     WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, // Typing and touches next to it go to the app below.
     PixelFormat.TRANSLUCENT,
   ).apply {
+    windowAnimations = R.style.FocusLockOverlay
     gravity = Gravity.TOP or Gravity.LEFT
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
       // Counts from the same edges as room(), also while an app hides the phone's bars.

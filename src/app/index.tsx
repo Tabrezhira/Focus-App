@@ -2,7 +2,9 @@
 // These are not separate routes, because a jump gets lost while other pages are being closed.
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 
+import { Fade } from '@/components/fade';
 import { AllowAccessScreen } from '@/features/allow-access/allow-access-screen';
 import { usePermissions } from '@/features/allow-access/use-permissions';
 import { StartScreen } from '@/features/start/start-screen';
@@ -12,11 +14,13 @@ import { closeResult, useSessionState } from '@/features/session/session-state';
 import { getBags } from '@/lib/api/apps';
 import { packedIn } from '@/lib/rules/bags';
 import { allOn, homePage, mustAsk } from '@/lib/rules/setup';
-import { AlwaysBlack } from '@/theme/use-theme-colors';
+import { colors } from '@/theme/tokens';
+import { AlwaysBlack, useThemeColors } from '@/theme/use-theme-colors';
 
 /** Always the first page. During a lock it is the only one. */
 export default function Home() {
   const router = useRouter();
+  const { background } = useThemeColors();
   const { active, ended } = useSessionState();
   const ready = allOn(usePermissions());
   const shown = { isLocked: active !== null, hasResult: ended !== null };
@@ -38,21 +42,28 @@ export default function Home() {
   }
 
   const page = homePage({ ...shown, isAsking });
-  if (page === 'lock' && active) {
-    return (
-      <AlwaysBlack value>
-        <LockScreen key={active.id} session={active} />
-      </AlwaysBlack>
-    );
-  }
+  const [turn, setTurn] = useState({ page, before: page });
+  if (turn.page !== page) setTurn({ page, before: turn.page });
+  // Behind a page that fades in is the color of the last one, so no other color flashes between them.
+  const wasBlack = turn.before === 'lock' || turn.before === 'result';
+  let content = <StartScreen />;
+  if (page === 'allow-access') content = <AllowAccessScreen onContinue={continueFromAccess} />;
+  if (page === 'lock' && active) content = <LockScreen key={active.id} session={active} />;
   if (page === 'result' && ended) {
     // The Streak page can't open while a phone setting is off, so then the streak can't be tapped.
-    return (
-      <AlwaysBlack value>
-        <DoneScreen key={ended.id} onSeeStreak={ready ? seeStreak : undefined} session={ended} />
-      </AlwaysBlack>
+    content = (
+      <DoneScreen key={ended.id} onSeeStreak={ready ? seeStreak : undefined} session={ended} />
     );
   }
-  if (page === 'allow-access') return <AllowAccessScreen onContinue={continueFromAccess} />;
-  return <StartScreen />;
+  return (
+    <View
+      style={[styles.fill, { backgroundColor: wasBlack ? colors.black.background : background }]}
+    >
+      <Fade change={page} speed="page" style={styles.fill}>
+        <AlwaysBlack value={page === 'lock' || page === 'result'}>{content}</AlwaysBlack>
+      </Fade>
+    </View>
+  );
 }
+
+const styles = StyleSheet.create({ fill: { flex: 1 } });

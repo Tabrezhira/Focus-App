@@ -7,6 +7,7 @@ import { Card } from '@/components/card';
 import { Icon } from '@/components/icon';
 import { Page } from '@/components/page';
 import { PixelText } from '@/components/pixel-text';
+import { Press } from '@/components/press';
 import type { EndedSession } from '@/lib/api/session-store';
 import { getStats } from '@/lib/api/stats';
 import { earnedText } from '@/lib/rules/parachutes';
@@ -48,16 +49,16 @@ export function DoneScreen({ session, onSeeStreak }: DoneScreenProps) {
     <Page
       footer={
         <>
-          <Pressable
+          <Press
             accessibilityLabel="Done"
             accessibilityRole="button"
             onPress={closeResult}
             style={[styles.done, { backgroundColor: colors.text }]}
           >
             <Icon color={colors.background} name="tick" size={28} />
-          </Pressable>
+          </Press>
           {session.status === 'completed' ? (
-            <Pressable
+            <Press
               accessibilityLabel="Share"
               accessibilityRole="button"
               // Android shows its own window. Closing it changes nothing here.
@@ -69,7 +70,7 @@ export function DoneScreen({ session, onSeeStreak }: DoneScreenProps) {
               style={[styles.share, { backgroundColor: colors.cardAlt }]}
             >
               <Icon color={colors.text} name="share" size={22} />
-            </Pressable>
+            </Press>
           ) : null}
         </>
       }
