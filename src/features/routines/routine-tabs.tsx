@@ -90,6 +90,8 @@ const styles = StyleSheet.create({
   time: { fontFamily: fonts.mono, fontSize: 16, fontWeight: '700' },
   plus: {
     width: TOUCH_SIZE + 4,
+    // As high as a tab, also when there are none yet.
+    minHeight: 68,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.card,

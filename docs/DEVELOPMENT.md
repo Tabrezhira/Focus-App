@@ -121,6 +121,27 @@ Batch 0 tests blocking first because it is the biggest risk. If it isn't reliabl
 | 2026-12-31 | The chosen bag's number is kept in the storage that opens before the first unlock | A routine may start right after a restart |
 | 2026-12-31 | Bag 1 keeps the old name of the list in storage | Nothing has to be moved, so nothing can get lost |
 
+## Batch 7: review and phone check, 2026-12-31
+
+The separate review found nothing that loses sessions in normal use. It found 6 points, 5 are fixed:
+- Opening the app while the phone's date was wrong could use up shields. Now they are only used up when a later lock counts.
+- Turning the dial on Stats could scroll the page. The same fix is in the slide button.
+- Stats could open a time before the first lock, and could still show yesterday the next morning.
+- A message on the Routines page depended on a hidden read of the database.
+- Not changed: the 7 day switches are about 43 dp wide on a 360 dp phone. `docs/DESIGN.md` lists the exception.
+
+Checked on the phone with the sound off:
+- Updated from 0.6.0 during a lock: it went on with the same end time, and YouTube stayed blocked. The total time and the bag were kept.
+- Stats: day, month and year agree. The dial turns, also where the page scrolls, and the page stays still.
+- Streak page with a streak of 0.
+- Routines: template, ruler, clock window, saving, Undo, overlap, the question about unsaved changes with the bottom bar and the back button, deleting.
+- A routine started on the second while the clock window was open. The window closed and YouTube was blocked.
+- Stats and Routines at 360 dp with 150% text. Stats, Streak and the top of Routines also in dark.
+
+One more fault found on the phone: the plus button on Routines was too low before the first routine. Fixed.
+
+Not seen on the phone, only tested in code: a streak above 0, shields earned and used, the Done page of a finished lock, more than 3 routines, a real screen reader.
+
 ## Batch 6: review and phone check, 2026-12-31
 
 The separate review found no way around the lock and no double saves. It found 5 problems, all fixed:

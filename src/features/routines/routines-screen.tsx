@@ -204,14 +204,17 @@ export function RoutinesScreen() {
         </Card>
       ) : null}
 
-      <RoutineTabs
-        onNew={() => leave(() => setSheet('new'))}
-        onOpen={(routine) => {
-          if (routine.id !== open?.id) leave(() => show(openRoutine(routine)));
-        }}
-        openId={open?.id ?? null}
-        routines={routines}
-      />
+      {/* The empty page has its own button for the first routine. */}
+      {open || routines.length > 0 ? (
+        <RoutineTabs
+          onNew={() => leave(() => setSheet('new'))}
+          onOpen={(routine) => {
+            if (routine.id !== open?.id) leave(() => show(openRoutine(routine)));
+          }}
+          openId={open?.id ?? null}
+          routines={routines}
+        />
+      ) : null}
 
       {open ? (
         <Card style={styles.card}>
