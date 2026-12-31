@@ -9,6 +9,9 @@ import { useThemeColors } from '@/theme/use-theme-colors';
 // Whole pixels, because Android rounds the distance between two stops.
 const SPACE = PixelRatio.roundToNearestPixel(10);
 const HOUR = 12;
+const HEIGHT = 72;
+/** The line around the box. */
+const EDGE = 1;
 const LINES = Array.from({ length: LAST_LINE + 1 }, (_, i) => i);
 
 interface TimeRulerProps {
@@ -68,8 +71,8 @@ export function TimeRuler({ label, time, jumps, onChange }: TimeRulerProps) {
       onAccessibilityAction={({ nativeEvent }) =>
         stepBy(nativeEvent.actionName === 'increment' ? 1 : -1)
       }
-      onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}
-      style={[styles.box, { backgroundColor: colors.background }]}
+      onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width - 2 * EDGE)}
+      style={[styles.box, { backgroundColor: colors.background, borderColor: colors.border }]}
     >
       {width > 0 ? (
         <ScrollView
@@ -111,19 +114,41 @@ export function TimeRuler({ label, time, jumps, onChange }: TimeRulerProps) {
           ))}
         </ScrollView>
       ) : null}
-      <View
-        pointerEvents="none"
-        style={[styles.needle, { left: width / 2 - 2, backgroundColor: colors.accent }]}
-      />
+      {/* The lines get fainter to the sides. */}
+      {[44, 22].map((size) =>
+        (['left', 'right'] as const).map((side) => (
+          <View
+            key={`${side}-${size}`}
+            pointerEvents="none"
+            style={[styles.veil, { [side]: 0, width: size, backgroundColor: colors.background }]}
+          />
+        )),
+      )}
+      {(['top', 'bottom'] as const).map((side) => (
+        <View
+          key={side}
+          pointerEvents="none"
+          style={[
+            styles.needle,
+            { [side]: 0, left: width / 2 - 1.5, backgroundColor: colors.accent },
+          ]}
+        />
+      ))}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  box: { height: 64, overflow: 'hidden', borderRadius: radius.button },
-  space: { width: SPACE, height: 64, alignItems: 'center', justifyContent: 'center' },
+  box: { height: HEIGHT, overflow: 'hidden', borderRadius: radius.button, borderWidth: EDGE },
+  space: {
+    width: SPACE,
+    height: HEIGHT - 2 * EDGE,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   outside: { position: 'absolute', top: 0 },
-  line: { width: 2, height: 22, borderRadius: 1 },
-  longLine: { width: 2, height: 40, borderRadius: 1 },
-  needle: { position: 'absolute', top: 6, bottom: 6, width: 4, borderRadius: 2 },
+  line: { width: 1, height: 32, borderRadius: 1 },
+  longLine: { width: 2, height: 32, borderRadius: 1 },
+  needle: { position: 'absolute', width: 3, height: 19 },
+  veil: { position: 'absolute', top: 0, bottom: 0, opacity: 0.5 },
 });

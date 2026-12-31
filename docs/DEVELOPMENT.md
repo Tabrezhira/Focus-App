@@ -150,6 +150,8 @@ Improved on 2027-01-01 after the owner tried it (rules 209 and 210), checked on 
 
 Rules 211 to 217, checked on the phone on 2027-01-01: a new routine and a changed day were saved without a tap, also when the page was left at once. An overlap was not saved and asked before leaving. With 3 routines the strip slides and one free place follows. The arrows work 8 pixels outside their edge. Start and Routines at 360 dp with 150% text. These changes had no separate review yet.
 
+Rules 218 to 221, checked on the phone on 2027-01-01: light and dark, 360 dp with 150% text, a fourth place, the switch on a new routine, renaming panel and deleting. Tapping another tab while a ruler still rolls changes only the first routine. Less motion was not checked for the building times.
+
 Not seen on the phone: a real screen reader, and less motion turned on in the middle of a motion.
 
 ## Batch 8: review and phone check, 2026-12-31

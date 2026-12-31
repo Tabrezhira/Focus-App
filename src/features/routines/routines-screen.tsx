@@ -1,7 +1,15 @@
 // The Routines page: locks that start by themselves. One routine is open at a time and can be changed here.
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useEffectEvent, useState } from 'react';
-import { AppState, BackHandler, Keyboard, Pressable, StyleSheet, View } from 'react-native';
+import {
+  Animated,
+  AppState,
+  BackHandler,
+  Keyboard,
+  Pressable,
+  StyleSheet,
+  View,
+} from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { BottomBar } from '@/components/bottom-bar';
@@ -9,9 +17,8 @@ import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Icon } from '@/components/icon';
 import { Page } from '@/components/page';
-import { PixelText } from '@/components/pixel-text';
+import { PixelBuild } from '@/components/pixel-build';
 import { SteadyText } from '@/components/steady-text';
-import { Switch } from '@/components/switch';
 import { TimeRuler } from '@/components/time-ruler';
 import { TopBar } from '@/components/top-bar';
 import { closeTimeWindow, pickTime } from '@/lib/api/lock';
@@ -26,22 +33,22 @@ import {
   lengthText,
   nextRoutine,
   problemIn,
+  shortLength,
   timesText,
   type RoutineDraft,
 } from '@/lib/rules/routines';
-import { fonts, TOUCH_SIZE } from '@/theme/tokens';
+import { useMotion } from '@/lib/use-motion';
+import { TOUCH_SIZE } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
 import { DaySwitches } from './day-switches';
 import { LeaveSheet, NameSheet, NewSheet } from './routine-sheets';
+import { RoutineSwitch } from './routine-switch';
 import { RoutineTabs } from './routine-tabs';
 
 const TIMES = [
   { key: 'start', label: 'Start' },
   { key: 'end', label: 'End' },
 ] as const;
-
-/** The times and days that take the most words. */
-const LONGEST_TIMES = { days: [2, 3, 4, 6, 7], start: '08:00', end: '19:55' };
 
 /** The routine on the page. The id is null while it can't be saved yet. */
 interface Open {
@@ -61,14 +68,14 @@ export function RoutinesScreen() {
   const colors = useThemeColors();
   const [routines, setRoutines] = useState(readList);
   const [open, setOpen] = useState(() => openRoutine(nextRoutine(routines, new Date())));
-  /** One higher each time another routine is shown. */
-  const [shown, setShown] = useState(0);
   /** One higher when the times change without a ruler, so the rulers follow. */
   const [jumps, setJumps] = useState(0);
   const [sheet, setSheet] = useState<'new' | 'name' | null>(null);
   /** What to do after the question about changes that can't be saved. */
   const [leaving, setLeaving] = useState<{ go: () => void } | null>(null);
   const [failure, setFailure] = useState('');
+  // The lower part comes from the side of its button in the bottom bar.
+  const translateX = useMotion(0, { speed: 'page', from: 120 });
 
   useFocusEffect(useCallback(() => setRoutines(readList()), []));
   useEffect(prepareClick, []);
@@ -76,6 +83,7 @@ export function RoutinesScreen() {
   useEffect(() => closeTimeWindow, []);
 
   const saved = routines.find(({ id }) => id === open?.id);
+  const isActive = saved?.isActive ?? false;
   const hasChanges = open !== null && (!saved || isChanged(saved, open.draft));
   const problem = open ? problemIn(open.draft, open.id ?? undefined, routines) : null;
 
@@ -130,7 +138,8 @@ export function RoutinesScreen() {
 
   function show(next: Open | null) {
     setOpen(next);
-    setShown((before) => before + 1);
+    // The rulers go to its times, and a movement that was still going on no longer counts.
+    setJumps((before) => before + 1);
     setFailure('');
     setSheet(null);
   }
@@ -182,18 +191,12 @@ export function RoutinesScreen() {
     setJumps((before) => before + 1);
   }
 
+  const message = failure || problem;
+  // Quieter while it is off, as it then doesn't lock.
+  const timeColor = isActive ? colors.text : colors.textMuted;
   return (
     <Page bar={<BottomBar current="routines" onLeave={leave} />}>
       <TopBar />
-      <RoutineTabs
-        onNew={() => leave(() => setSheet('new'))}
-        onOpen={(routine) => {
-          if (routine.id !== open?.id) leave(() => show(openRoutine(routine)));
-        }}
-        openId={open?.id ?? null}
-        routines={routines}
-        unsaved={open && !open.id ? { ...open.draft, name: cleanName(open.draft.name) } : null}
-      />
       {open ? (
         <Card
           accessibilityLabel={timesText(open.draft)}
@@ -202,8 +205,8 @@ export function RoutinesScreen() {
           style={styles.times}
         >
           <View style={styles.big}>
-            <PixelText square={7} text={open.draft.start} />
-            <PixelText square={7} text={open.draft.end} />
+            <PixelBuild color={timeColor} square={7} text={open.draft.start} />
+            <PixelBuild color={timeColor} square={7} text={open.draft.end} />
           </View>
           <View style={styles.line}>
             {dayLine(open.draft).map((isOn, i) => (
@@ -211,8 +214,9 @@ export function RoutinesScreen() {
                 key={i}
                 style={[
                   styles.half,
-                  isOn ? styles.halfOn : null,
-                  { backgroundColor: isOn ? colors.accent : colors.textMuted },
+                  isOn
+                    ? { backgroundColor: colors.accent }
+                    : [styles.free, { backgroundColor: colors.textMuted }],
                 ]}
               />
             ))}
@@ -220,91 +224,88 @@ export function RoutinesScreen() {
         </Card>
       ) : null}
 
-      {open ? (
-        <Card style={styles.card}>
-          <View style={styles.top}>
-            <Pressable
-              accessibilityHint="Changes the name or deletes the routine"
-              accessibilityLabel={cleanName(open.draft.name)}
-              accessibilityRole="button"
-              onPress={() => setSheet('name')}
-              style={styles.name}
-            >
-              <AppText numberOfLines={2} style={styles.shrink} variant="strong">
-                {cleanName(open.draft.name)}
-              </AppText>
-              <Icon color={colors.textMuted} name="pen" size={18} />
-            </Pressable>
-            {saved ? (
-              <Pressable
-                accessibilityLabel={`${saved.name} is on`}
-                accessibilityRole="switch"
-                accessibilityState={{ checked: saved.isActive }}
-                onPress={() => switchTo(saved)}
-                style={styles.switch}
-              >
-                <Switch isOn={saved.isActive} />
-              </Pressable>
-            ) : (
-              <AppText muted>New</AppText>
-            )}
-          </View>
-
-          <DaySwitches
-            days={open.draft.days}
-            onChange={(days) => {
-              click(false);
-              edit({ days });
+      <Animated.View style={[styles.folder, { transform: [{ translateX }] }]}>
+        <View style={styles.tabs}>
+          <RoutineTabs
+            onName={() => setSheet('name')}
+            onNew={() => leave(() => setSheet('new'))}
+            onOpen={(routine) => {
+              if (routine.id === open?.id) setSheet('name');
+              else leave(() => show(openRoutine(routine)));
             }}
+            openId={open?.id ?? null}
+            routines={routines}
+            unsaved={open && !open.id ? { ...open.draft, name: cleanName(open.draft.name) } : null}
           />
-          <SteadyText
-            accessibilityLiveRegion="polite"
-            longest={[lengthText(LONGEST_TIMES)]}
-            style={styles.center}
-          >
-            {failure || problem || lengthText(open.draft)}
-          </SteadyText>
-
-          <View style={styles.rulers}>
-            {TIMES.map(({ key, label }) => (
-              <View key={key} style={styles.fill}>
-                <TimeRuler
-                  // Another routine gets new rulers, so an old finger movement can't change it.
-                  key={shown}
-                  jumps={jumps}
-                  label={`${label} time`}
-                  onChange={(time) => {
-                    click(time.endsWith(':00'));
-                    edit({ [key]: time });
-                  }}
-                  time={open.draft[key]}
-                />
-                <Pressable
-                  accessibilityHint="Opens a clock for an exact minute"
-                  accessibilityLabel={`${label} time, ${open.draft[key]}`}
-                  accessibilityRole="button"
-                  onPress={() => void chooseTime(key, label, open.draft[key])}
-                  style={styles.exact}
-                >
-                  <AppText maxFontSizeMultiplier={1.5} muted>
-                    {label}
-                  </AppText>
-                  <AppText maxFontSizeMultiplier={1.5} style={styles.exactTime}>
-                    {open.draft[key]}
-                  </AppText>
-                </Pressable>
-              </View>
-            ))}
-          </View>
-        </Card>
-      ) : (
-        <View style={styles.empty}>
-          <AppText style={styles.center} variant="strong">
-            No routines yet. Add one and your phone locks by itself.
-          </AppText>
-          <Button kind="main" label="Add a routine" onPress={() => setSheet('new')} />
+          {open ? (
+            <RoutineSwitch
+              disabled={!saved}
+              isOn={isActive}
+              name={cleanName(open.draft.name)}
+              onPress={() => {
+                if (saved) switchTo(saved);
+              }}
+            />
+          ) : null}
         </View>
-      )}
+
+        {open ? (
+          <Card style={styles.card}>
+            <DaySwitches
+              days={open.draft.days}
+              onChange={(days) => {
+                click(false);
+                edit({ days });
+              }}
+            />
+            <SteadyText
+              accessibilityLiveRegion="polite"
+              accessibilityLabel={
+                message || `${isActive ? 'On' : 'Off'}. ${lengthText(open.draft)}`
+              }
+              longest={['Must be 15 minutes or longer']}
+              style={styles.center}
+            >
+              {message || `${isActive ? 'On' : 'Off'}  ·  ${shortLength(open.draft)}`}
+            </SteadyText>
+
+            <View style={styles.rulers}>
+              {TIMES.map(({ key, label }) => (
+                <View key={key} style={styles.fill}>
+                  <TimeRuler
+                    jumps={jumps}
+                    label={`${label} time`}
+                    onChange={(time) => {
+                      click(time.endsWith(':00'));
+                      edit({ [key]: time });
+                    }}
+                    time={open.draft[key]}
+                  />
+                  <Pressable
+                    accessibilityHint="Opens a clock for an exact minute"
+                    accessibilityLabel={`${label} time, ${open.draft[key]}`}
+                    accessibilityRole="button"
+                    onPress={() => void chooseTime(key, label, open.draft[key])}
+                    style={styles.exact}
+                  >
+                    <AppText maxFontSizeMultiplier={1.5} style={styles.label}>
+                      {label.toUpperCase()}
+                    </AppText>
+                    <Icon color={colors.textMuted} name="pen" size={12} />
+                  </Pressable>
+                </View>
+              ))}
+            </View>
+          </Card>
+        ) : (
+          <View style={styles.empty}>
+            <AppText style={styles.center} variant="strong">
+              No routines yet. Add one and your phone locks by itself.
+            </AppText>
+            <Button kind="main" label="Add a routine" onPress={() => setSheet('new')} />
+          </View>
+        )}
+      </Animated.View>
 
       {sheet === 'new' ? (
         <NewSheet onChoose={(draft) => show({ id: null, draft })} onClose={() => setSheet(null)} />
@@ -337,14 +338,16 @@ export function RoutinesScreen() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  shrink: { flexShrink: 1 },
   center: { textAlign: 'center' },
-  times: { minHeight: 144, flexDirection: 'column', justifyContent: 'center', gap: 20 },
-  big: { alignSelf: 'stretch', flexDirection: 'row', justifyContent: 'space-around' },
+  times: { minHeight: 176, flexDirection: 'column', justifyContent: 'center', gap: 24 },
+  big: { alignSelf: 'stretch', flexDirection: 'row', justifyContent: 'space-between' },
   line: { alignSelf: 'stretch', height: 12, flexDirection: 'row', alignItems: 'center', gap: 2 },
-  // Higher where it is locked, so it doesn't depend on color.
-  half: { flex: 1, height: 4 },
-  halfOn: { height: 12 },
+  half: { flex: 1, height: 6 },
+  // Fainter, so the locked part doesn't depend on color.
+  free: { opacity: 0.45 },
+  folder: { flexGrow: 1 },
+  // On top of the card without a gap, like a folder.
+  tabs: { flexDirection: 'row', gap: 8 },
   card: {
     flexGrow: 1,
     flexDirection: 'column',
@@ -352,10 +355,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 12,
     padding: 12,
+    paddingTop: 16,
+    borderTopLeftRadius: 0,
+    borderTopRightRadius: 0,
   },
-  top: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  name: { flex: 1, minHeight: TOUCH_SIZE, flexDirection: 'row', alignItems: 'center', gap: 8 },
-  switch: { minWidth: TOUCH_SIZE, minHeight: TOUCH_SIZE, justifyContent: 'center' },
   rulers: { flexDirection: 'row', gap: 8 },
   exact: {
     minHeight: TOUCH_SIZE,
@@ -365,6 +368,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     columnGap: 6,
   },
-  exactTime: { fontFamily: fonts.mono, fontSize: 16, fontWeight: '700' },
+  label: { fontSize: 12, letterSpacing: 1 },
   empty: { flexGrow: 1, justifyContent: 'center', gap: 20 },
 });

@@ -11,10 +11,12 @@ interface PixelTextProps {
   square: number;
   /** Read aloud in place of the drawing. Without it, a screen reader skips the drawing. */
   label?: string;
+  /** Without it, the page's text color. */
+  color?: string;
 }
 
 /** Draws the text in the page's text color. */
-export function PixelText({ text, square, label }: PixelTextProps) {
+export function PixelText({ text, square, label, color }: PixelTextProps) {
   const colors = useThemeColors();
   const width = pixelWidth(text);
   return (
@@ -25,7 +27,7 @@ export function PixelText({ text, square, label }: PixelTextProps) {
         viewBox={`0 0 ${width} ${PIXEL_HEIGHT}`}
         width={width * square}
       >
-        <Path d={pixelPath(text)} fill={colors.text} />
+        <Path d={pixelPath(text)} fill={color ?? colors.text} />
       </Svg>
     </View>
   );

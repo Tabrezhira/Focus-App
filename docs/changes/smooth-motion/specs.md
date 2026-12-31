@@ -19,6 +19,11 @@
 215. **Changes that aren't allowed are not saved,** and the page says why. Leaving then asks: "Leave without saving?". This replaces rule 166. If a lock starts, they are dropped. P
 216. **A changed routine still never starts in the middle** (rule 71), so moving a time past now can't lock the phone.
 217. **A tab stays in its place while its time changes.** The next time the page opens, they are in order of start time.
+218. **Routines has the big times on top, then the 3 places as folder tabs on their card.** The open tab is higher and has a pen: tapping it again changes the name or deletes the routine. This replaces the place in rule 213 and rule 168. P
+219. **A tall switch beside the tabs turns the open routine on or off.** Up with a lock is on, down is off. The big times are gray while it is off, and a closed tab shows a line for on and a dot for off. P
+220. **The card says "On · 1 h 30 min",** or why a change isn't saved. A screen reader also hears the days. This replaces rule 62 for the eye. P
+221. **When Routines opens, the times build up from squares and the lower part comes from the side.** Not if the phone asks for less motion. P
 
+Rules 218 to 221 follow the owner's video of 2027-01-01.
 Rules 211 to 217 were asked for by the owner on 2027-01-01.
 Rules 209 and 210 were asked for by the owner on 2027-01-01, after trying it.

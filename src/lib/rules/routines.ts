@@ -114,15 +114,21 @@ export function daysText(days: readonly number[]): string {
   return names.length > 0 ? `${names.join(', ')} and ${last}` : last;
 }
 
-/** How long and when it locks, for example "Locks for 1 h 30 min, Monday to Friday". */
-export function lengthText(times: RoutineTimes): string {
+/** How long a routine locks, for example "1 h 30 min". */
+export function shortLength(times: Pick<RoutineTimes, 'start' | 'end'>): string {
   const length = lengthOf(times);
-  const parts = [
+  return [
     length >= 60 ? `${Math.floor(length / 60)} h` : '',
     length % 60 > 0 ? `${length % 60} min` : '',
-  ];
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
+
+/** How long and when it locks, for example "Locks for 1 h 30 min, Monday to Friday". */
+export function lengthText(times: RoutineTimes): string {
   const days = daysText(times.days);
-  return `Locks for ${parts.filter(Boolean).join(' ')}${days ? `, ${days}` : ''}`;
+  return `Locks for ${shortLength(times)}${days ? `, ${days}` : ''}`;
 }
 
 /** Start and end, for example "22:30 to 07:00 next day". */

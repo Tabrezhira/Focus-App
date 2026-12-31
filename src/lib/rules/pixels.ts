@@ -54,3 +54,22 @@ export function pixelPath(text: string): string {
   }
   return path;
 }
+
+/** The squares of a text spread over a number of paths, so they can appear one group after another. */
+export function pixelParts(text: string, count: number): string[] {
+  const parts = Array.from({ length: count }, () => '');
+  let left = 0;
+  let n = 0;
+  for (const character of text) {
+    rowsOf(character).forEach((row, y) => {
+      for (const { index } of row.matchAll(/#/g)) {
+        // Steps of 7 look scattered, and each group gets about the same number of squares.
+        const part = (n * 7 + y * 3) % count;
+        parts[part] += `M${left + index} ${y}h1v1h-1Z`;
+        n += 1;
+      }
+    });
+    left += widthOf(character) + 1;
+  }
+  return parts;
+}

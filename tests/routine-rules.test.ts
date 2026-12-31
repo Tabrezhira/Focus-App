@@ -7,6 +7,7 @@ import {
   daysText,
   isChanged,
   lengthText,
+  shortLength,
   lineOf,
   nextRoutine,
   problemWith,
@@ -184,4 +185,10 @@ it('keeps every tab in its place while times change, with a new one last', () =>
   const three = { id: 'c' };
   expect(keepOrder([one, two], [two, three, one])).toEqual([one, two, three]);
   expect(keepOrder([one, two, three], [three, one])).toEqual([one, three]);
+});
+
+it('says in a few words how long a routine locks', () => {
+  expect(shortLength({ start: '08:25', end: '15:30' })).toBe('7 h 5 min');
+  expect(shortLength({ start: '22:00', end: '07:00' })).toBe('9 h');
+  expect(shortLength({ start: '20:00', end: '20:45' })).toBe('45 min');
 });
