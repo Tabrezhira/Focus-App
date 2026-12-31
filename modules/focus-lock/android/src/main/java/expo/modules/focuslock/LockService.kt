@@ -84,19 +84,12 @@ class LockService : Service() {
   /** Warns while a permission is off. Returns false once the minute to turn it back on is over. */
   private fun permissionsInTime(isBreak: Boolean): Boolean {
     val missing = permissions.missingForBlocking()
-    if (isBreak && missing != null) {
-      // Nothing is blocked now, so the minute only starts when the break ends.
-      permissionLimit.check(true, SystemClock.elapsedRealtime())
-      if (missing == Permissions.OVERLAY) hideAll()
-      notifications.warn(missing, isBreak = true)
-      return true
-    }
-    when (permissionLimit.check(missing == null, SystemClock.elapsedRealtime())) {
+    when (permissionLimit.check(missing == null, SystemClock.elapsedRealtime(), isBreak)) {
       PermissionLimit.State.OK -> notifications.hideWarning()
       PermissionLimit.State.WARN -> {
         // Android removes what is drawn over apps by itself, so forget it. It is shown again once the permission is back.
         if (missing == Permissions.OVERLAY) hideAll()
-        missing?.let { notifications.warn(it, isBreak = false) }
+        missing?.let { notifications.warn(it, isBreak) }
       }
       PermissionLimit.State.TOO_LATE -> return false
     }
@@ -125,7 +118,7 @@ class LockService : Service() {
     val isNewPart = lastStep?.substringBeforeLast('|') != step.substringBeforeLast('|')
     lastStep = step
     PartAlarm.set(this, PomodoroRules.untilNextStep(lock, store.remainingMs(lock)))
-    if (lock.focusMs == 0L) return
+    if (lock.focusMs == 0L) return notifications.hideBreak() // Of a Pomodoro just before it.
     if (isNewPart) startAsForeground() // Shows the end of this part.
     if (message == null) return notifications.hideBreak()
     if (store.lastBreakMessage == step) return
@@ -136,7 +129,8 @@ class LockService : Service() {
   private fun openForBreak(lock: LockState) {
     hideAll()
     saveFocusedTime(lock)
-    knowsAlwaysOpen() // So that nothing has to be read first when the break ends.
+    // Read here too: if the clock was turned back in the break, a later read would miss the app that is open.
+    if (knowsAlwaysOpen()) openApps.read()
   }
 
   private fun saveFocusedTime(lock: LockState) {
@@ -227,6 +221,15 @@ class LockService : Service() {
       service.handler.removeCallbacks(service.check)
       service.check.run()
       return true
+    }
+
+    /** Shows the right times after the clock or the time zone changed. The message about a break goes, because its time is wrong. */
+    fun clockChanged() {
+      val service = running ?: return
+      service.startAsForeground()
+      service.notifications.hideBreak()
+      service.cover.hide()
+      checkNow() // Shows the cover again.
     }
 
     /** Starts the service, or wakes it so it notices a change. */

@@ -13,6 +13,8 @@ Status: Draft 2 · 2026-12-29
 |---|---|---|---|
 | Allow access | `/`, and `/allow-access` from Settings | 1 | `customer-allow-access` |
 | Start | `/` | 5 | `design/v2-pages.html` |
+| Start, Pomodoro | `/` | 8 | `design/v2-pages.html` |
+| Lock screen, focus and break | `/` | 8 | `design/v2-pages.html` |
 | Bags | `/bags` | 6 | `v2-pages.html` |
 | Lock screen | `/` | 1 | `customer-lock-screen` |
 | Blocked app | shown over the blocked app | 1 | `customer-blocked-app` |

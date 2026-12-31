@@ -6,8 +6,12 @@ class PermissionLimit {
 
   private var offSince: Long? = null
 
-  /** Call on every check, with the phone's internal timer. */
-  fun check(allOn: Boolean, nowElapsed: Long): State {
+  /** Call on every check, with the phone's internal timer. Nothing is blocked in a break, so the minute starts after it. */
+  fun check(allOn: Boolean, nowElapsed: Long, isBreak: Boolean = false): State {
+    if (!allOn && isBreak) {
+      offSince = null
+      return State.WARN
+    }
     if (allOn) {
       offSince = null
       return State.OK

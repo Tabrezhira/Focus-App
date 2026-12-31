@@ -1,7 +1,11 @@
 # Progress
 Batch 7 done, approved by the owner on 2026-12-31. Version 0.7.0 is the daily app on the phone. Nothing after 0.4.0 is on GitHub.
 
-Next: Batch 8, Pomodoro · change docs/changes/batch-8-pomodoro/, waiting for the owner's approval. No code before that.
+Current: Batch 8, Pomodoro · change docs/changes/batch-8-pomodoro/, approved by the owner on 2026-12-31. Version 0.8.0.
+
+- [x] Parts in Kotlin and the app, lock module, saving and Stats, Start page, Lock page (commit c688a16)
+- [ ] Separate review and silent phone checks   ← next, with a restart in a break and an update during a lock. The owner enters the PIN
+- [ ] Docs, then the owner tries the test version and approves
 
 Last update: 2026-12-31 · branch feat/v2-new-look, not pushed
 

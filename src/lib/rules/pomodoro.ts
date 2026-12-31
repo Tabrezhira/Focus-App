@@ -65,7 +65,7 @@ export function planText(now: Date, pomodoro: Pomodoro): string {
 
 /** All of it in words, for a screen reader. */
 export function spokenPomodoro({ focus, rest, cycles }: Pomodoro): string {
-  return `${cycles} times ${spokenLength(focus)} focus, with ${spokenLength(rest)} break`;
+  return `${cycles} times ${spokenLength(focus)} of focus, with breaks of ${spokenLength(rest)}`;
 }
 
 /** What the Lock page says about the part that is going on. */

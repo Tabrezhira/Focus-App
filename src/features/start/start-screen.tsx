@@ -116,7 +116,7 @@ export function StartScreen() {
             }
           />
           <AppText muted style={styles.center}>
-            {`${isOn ? planText(now, pomodoro) : opensText(now, minutes)}. ${bagText(bags.chosen, packed.length)}. You can’t cancel once it starts.`}
+            {`${isOn ? `${planText(now, pomodoro)}\n` : `${opensText(now, minutes)}. `}${bagText(bags.chosen, packed.length)}. You can’t cancel once it starts.`}
           </AppText>
         </>
       }
