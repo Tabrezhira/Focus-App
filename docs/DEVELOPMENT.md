@@ -15,7 +15,7 @@ Status: Draft 2 · 2026-12-29
 | 6 | Bags, Lock page, earned parachutes, Done page | Done | `docs/changes/archive/2026-12-31-batch-6-bags-lock/` | Yes, 2026-12-31 | Yes, 2026-12-31 |
 | 7 | Stats, Streak page with shields, Routines page | Done | `docs/changes/archive/2026-12-31-batch-7-stats-streak-routines/` | Yes, 2026-12-31 | Yes, 2026-12-31 |
 | 8 | Pomodoro | Building | `docs/changes/batch-8-pomodoro/` | Yes, 2026-12-31 | No |
-| 8b | Smooth motion | Waiting for approval | `docs/changes/smooth-motion/` | No | No |
+| 8b | Smooth motion | Built, being checked | `docs/changes/smooth-motion/` | 2026-12-31 | No |
 | 9 | Dim screen and sounds | Planned | `docs/changes/v2-new-look/` | Overall plan, 2026-12-31 | No |
 
 Batch 0 tests blocking first because it is the biggest risk. If it isn't reliable on the owner's phone, stop and show the owner the options before Batch 1.
@@ -127,6 +127,27 @@ Batch 0 tests blocking first because it is the biggest risk. If it isn't reliabl
 | 2026-12-31 | The big number on the Pomodoro page is the part that the slider changes | It must show what the finger does |
 | 2026-12-31 | After a change of the clock in a break, the message about the break goes away | Its time would be wrong. The running message shows the new one |
 
+## Smooth motion: review and phone check, 2026-12-31
+
+The separate review found no way for a double tap to start or end a lock. It found 5 problems, all fixed:
+- In the dark theme a light color could show through while two pages faded.
+- A double tap on "Delete routine" could also hit "Delete", because the panel slid up again under the finger.
+- A quick tap on a panel that was still sliding could be lost. It now starts 24 dp below its place.
+- Turning on less motion in the middle of a motion could leave something half faded.
+- A screen reader lost its place each time focus changed to a break.
+
+Checked on the phone with the sound off, on screen recordings:
+- Pages change in 0.15 to 0.2 seconds, without a flash of another color in light and dark. The orange mark glides.
+- Two quick taps on Stats and Bags open Bags. A double tap on Stats opens it once.
+- Cards, Pomodoro, the Custom panel, the start of a lock, focus to break, the end and the way back to Start fade.
+- YouTube was covered at once, and again at the end of a break. The blocked page faded away after Close or Home.
+- With the phone's animations off, everything changes at once.
+- The bars in Stats grow, and end right when Month and Day are tapped quickly. A day switch tapped 3 times ends right.
+- A double tap on "Delete routine" deletes nothing.
+- Start, Bags, Stats and Custom at 360 dp with 150% text.
+
+Not seen on the phone: a real screen reader, and less motion turned on in the middle of a motion.
+
 ## Batch 8: review and phone check, 2026-12-31
 
 The separate review found 1 serious problem and 3 small ones. All are fixed:
@@ -146,7 +167,9 @@ Checked on the phone with the sound off, with Pomodoros of 5 and 1, and 5 and 3 
 - Start and Lock page at 360 dp with 150% text, Start also in dark.
 - A routine due at 23:10 waited through the focus part and the break. It started by itself once the Pomodoro was ended.
 
-Still to do with the owner, because each needs the PIN: a restart in a break, and a break that starts and ends with the screen off. A parachute in a break can be tried once the test version has one again, on 1 January.
+Still to do with the owner, because each needs the PIN: a restart in a break, and a break that starts and ends with the screen off.
+
+A parachute in a break was used on 1 January 2027: the Pomodoro ended, counted 5 minutes, and the break messages were gone.
 
 ## Batch 7: review and phone check, 2026-12-31
 

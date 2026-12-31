@@ -1,6 +1,6 @@
 # Smooth motion
 
-Status: Waiting for the owner's approval · asked for by the owner on 2026-12-31 · part of version 0.8.0
+Status: Approved by the owner on 2026-12-31 · asked for by the owner on 2026-12-31 · part of version 0.8.0
 
 ## Why
 Most changes in the app happen in one jump: a new page, another card, focus turning into a break. The owner wants smooth motion everywhere.
