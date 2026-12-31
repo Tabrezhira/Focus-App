@@ -8,7 +8,7 @@ Current: Batch 8, Pomodoro · change docs/changes/batch-8-pomodoro/, approved by
 - [ ] Restart in a break, and a break with the screen off   ← next, the owner enters the PIN. Use 5 and 10 minutes.
 - [x] Smooth motion, approved by the owner on 2026-12-31 · change docs/changes/smooth-motion/ (commits 84e4b46, 850ed1b), reviewed and checked without sound
 - [x] Better tomato switch and text that never moves the page, asked for by the owner on 2027-01-01 (rules 209 and 210)
-- [x] No text below the slide button, small arrows, large dial, 3 places for routines at the top, changes saved by themselves (rules 211 to 217). Not all seen on the phone yet, see docs/DEVELOPMENT.md
+- [x] No text below the slide button, small arrows, large dial, 3 places for routines at the top, changes saved by themselves (rules 211 to 217, commit d4fd935). Checked on the phone, no separate review yet
 - [ ] The owner tries Pomodoro and smooth motion in the test version and approves
 
 Last update: 2027-01-01 · branch feat/v2-new-look, not pushed

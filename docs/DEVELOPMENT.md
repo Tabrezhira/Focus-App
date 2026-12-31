@@ -148,6 +148,8 @@ Checked on the phone with the sound off, on screen recordings:
 
 Improved on 2027-01-01 after the owner tried it (rules 209 and 210), checked on the phone: Start keeps every place when Pomodoro is switched, also with 150% text on 360 dp. Routines stays still through 7 changes of the days. The message on the Lock page uses the same part, but was not seen there yet.
 
+Rules 211 to 217, checked on the phone on 2027-01-01: a new routine and a changed day were saved without a tap, also when the page was left at once. An overlap was not saved and asked before leaving. With 3 routines the strip slides and one free place follows. The arrows work 8 pixels outside their edge. Start and Routines at 360 dp with 150% text. These changes had no separate review yet.
+
 Not seen on the phone: a real screen reader, and less motion turned on in the middle of a motion.
 
 ## Batch 8: review and phone check, 2026-12-31

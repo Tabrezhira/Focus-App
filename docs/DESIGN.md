@@ -42,7 +42,7 @@ There are no admin pages, web pages or `/dev` page. Progress is in `PROGRESS.md`
 - The smallest text is 12, not 9 to 11.
 
 ## Rules
-- Touch targets are at least 48 × 48 dp. Exception: the 7 day switches on Routines are about 43 dp wide on a 360 dp phone, because all 7 are in one row. They are much higher than 48.
+- Touch targets are at least 48 × 48 dp. The ruler's arrows look 36 dp high, and the space next to them counts too. Exception: the 7 day switches on Routines are about 43 dp wide on a 360 dp phone, because all 7 are in one row. They are much higher than 48.
 - Every page has loading, empty and error states where they can happen.
 - Everything works at 360 dp wide and with larger system text.
 - Never use color alone to show a state.
