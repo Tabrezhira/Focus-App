@@ -116,6 +116,9 @@ it('deletes a routine but keeps its sessions', () => {
   routines.remove(id);
   expect(saved()).toEqual([]);
   expect(sent.at(-1)).toEqual([]);
+  // A change that was still waiting doesn't bring it back.
+  routines.save({ ...work, name: 'Late' }, id);
+  expect(saved()).toEqual([]);
   expect(db.all('SELECT id, routine_id FROM focus_sessions')).toEqual([
     { id: 's', routine_id: null },
   ]);

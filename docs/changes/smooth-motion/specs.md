@@ -27,7 +27,9 @@
 223. **Fast taps end on the page that was tapped last,** and the back button leads to Start from every main page. P
 224. **The main pages stay ready beside each other,** so there is no gap. Routines still opens on the routine that starts next and Stats on today, but coming back from Settings changes nothing. During a lock only the first page exists, as before. P
 225. **The 4 main pages fit on the owner's phone at normal text size,** so they don't move up and down under a finger. With larger text they scroll, and start at the top each time they are opened. P
+226. **A routine that would lock the phone within 5 minutes is not saved by itself.** The card says "Starts within 5 min. Leave to save it." Going to another page or routine saves it, and it then starts on time. This also holds while the app is in the background. Example: a new routine for 20:00 made at 19:58 → nothing locks while you are still choosing. P
 
+Rule 226 comes from the review of 2027-01-01.
 Rule 225 fixes what the owner saw on 2027-01-01.
 Rules 222 to 224 were asked for by the owner on 2027-01-01.
 Rules 218 to 221 follow the owner's video of 2027-01-01.

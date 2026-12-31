@@ -1,5 +1,5 @@
 // The Routines page: locks that start by themselves. One routine is open at a time and can be changed here.
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, useIsFocused } from 'expo-router';
 import { useCallback, useEffect, useEffectEvent, useState } from 'react';
 import { AppState, BackHandler, Keyboard, Pressable, StyleSheet, View } from 'react-native';
 
@@ -29,7 +29,9 @@ import {
   lengthText,
   nextRoutine,
   problemIn,
+  saveState,
   shortLength,
+  startsSoon,
   timesText,
   type RoutineDraft,
 } from '@/lib/rules/routines';
@@ -55,6 +57,9 @@ interface Open {
 /** Long enough that a moving ruler doesn't save every line. */
 const SAVE_AFTER_MS = 600;
 
+const SOON = 'Starts within 5 min. Leave to save it.';
+const NOT_SAVED = 'Not saved. Change it to try again.';
+
 const readList = () => getRoutines().list();
 const openRoutine = (routine: Routine | undefined): Open | null =>
   routine ? { id: routine.id, draft: routine } : null;
@@ -70,8 +75,9 @@ export function RoutinesScreen() {
   /** What to do after the question about changes that can't be saved. */
   const [leaving, setLeaving] = useState<{ go: () => void } | null>(null);
   const [failure, setFailure] = useState('');
+  const [now, setNow] = useState(() => new Date());
 
-  useFocusEffect(useCallback(() => setRoutines(readList()), []));
+  useFocusEffect(useCallback(() => setRoutines((before) => keepOrder(before, readList())), []));
   useEffect(prepareClick, []);
   // The clock window belongs to Android, so it would stay open over the Lock screen when a lock starts.
   useEffect(() => closeTimeWindow, []);
@@ -81,6 +87,15 @@ export function RoutinesScreen() {
   const hasChanges = open !== null && (!saved || isChanged(saved, open.draft));
   const problem = open ? problemIn(open.draft, open.id ?? undefined, routines) : null;
 
+  // A new routine is on as soon as it is saved.
+  const willBeOn = saved?.isActive ?? true;
+  const state = saveState({
+    hasChanges,
+    problem,
+    willBeOn,
+    isSoon: open !== null && startsSoon(open.draft, now),
+  });
+
   /** Saves the changes, if there are any and they are allowed. Returns false if they would be lost. */
   function save(): boolean {
     if (!open || !hasChanges) return true;
@@ -89,7 +104,7 @@ export function RoutinesScreen() {
       const found = getRoutines().save(open.draft, open.id ?? undefined);
       if (found) return false;
     } catch {
-      setFailure('It could not be saved. Change it again to try once more.');
+      setFailure(NOT_SAVED);
       return false;
     }
     const list = keepOrder(routines, readList());
@@ -100,12 +115,23 @@ export function RoutinesScreen() {
     return true;
   }
 
-  const saveNow = useEffectEvent(() => save());
+  /** Without a tap, so not if the phone would lock a moment later. */
+  const saveNow = useEffectEvent(() => {
+    const time = new Date();
+    if (open && willBeOn && startsSoon(open.draft, time)) setNow(time);
+    else save();
+  });
   const draft = open?.draft;
   useEffect(() => {
     const timer = setTimeout(() => saveNow(), SAVE_AFTER_MS);
     return () => clearTimeout(timer);
-  }, [draft]);
+    // Also when only the reason that it couldn't be saved is gone.
+  }, [draft, state]);
+  useEffect(() => {
+    if (state !== 'soon') return;
+    const timer = setInterval(() => setNow(new Date()), 5000);
+    return () => clearInterval(timer);
+  }, [state]);
   // Another app or the end of this page doesn't wait for the timer.
   useEffect(() => {
     const listener = AppState.addEventListener('change', (state) => {
@@ -116,19 +142,6 @@ export function RoutinesScreen() {
       saveNow();
     };
   }, []);
-
-  // Only while something would be lost.
-  const isStuck = hasChanges && problem !== null;
-  useFocusEffect(
-    useCallback(() => {
-      if (!isStuck) return;
-      const listener = BackHandler.addEventListener('hardwareBackPress', () => {
-        setLeaving({ go: () => router.back() });
-        return true;
-      });
-      return () => listener.remove();
-    }, [isStuck]),
-  );
 
   function show(next: Open | null) {
     setOpen(next);
@@ -151,8 +164,21 @@ export function RoutinesScreen() {
     else setLeaving({ go });
   }
 
+  // The back button saves or asks too, like the bottom bar. Only in front, because this page stays ready.
+  const isInFront = useIsFocused();
+  const goBack = useEffectEvent(() => leave(() => router.back()));
+  useEffect(() => {
+    if (!hasChanges || !isInFront) return;
+    const listener = BackHandler.addEventListener('hardwareBackPress', () => {
+      goBack();
+      return true;
+    });
+    return () => listener.remove();
+  }, [hasChanges, isInFront]);
+
   function edit(part: Partial<RoutineDraft>) {
     setFailure('');
+    setNow(new Date());
     setOpen((before) => before && { ...before, draft: { ...before.draft, ...part } });
   }
 
@@ -192,7 +218,7 @@ export function RoutinesScreen() {
     setJumps((before) => before + 1);
   }
 
-  const message = failure || problem;
+  const message = failure || problem || (state === 'soon' ? SOON : '');
   // Quieter while it is off, as it then doesn't lock.
   const timeColor = isActive ? colors.text : colors.textMuted;
   return (
@@ -268,7 +294,7 @@ export function RoutinesScreen() {
               accessibilityLabel={
                 message || `${isActive ? 'On' : 'Off'}. ${lengthText(open.draft)}`
               }
-              longest={['Must be 15 minutes or longer']}
+              longest={[SOON, NOT_SAVED, ...routines.map(({ name }) => `Overlaps ${name}`)]}
               style={styles.center}
             >
               {message || `${isActive ? 'On' : 'Off'}  ·  ${shortLength(open.draft)}`}
@@ -319,7 +345,7 @@ export function RoutinesScreen() {
         <NameSheet
           name={open.draft.name}
           onClose={() => setSheet(null)}
-          onDelete={saved ? () => remove(saved.id) : undefined}
+          onDelete={saved ? () => remove(saved.id) : drop}
           onRename={(name) => {
             edit({ name });
             setSheet(null);

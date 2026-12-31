@@ -202,3 +202,32 @@ export function keepOrder<T extends { id: string }>(before: readonly T[], now: r
 
 /** How many places for routines there always are. */
 export const PLACES = 3;
+
+/** As long as the notice before a start, which a routine saved this late doesn't get. */
+const SOON_MINUTES = 5;
+
+/** True if a routine with these days and times would lock the phone within 5 minutes. */
+export function startsSoon(times: Pick<RoutineTimes, 'days' | 'start'>, now: Date): boolean {
+  const today = (now.getDay() + 6) % 7;
+  const minute = today * DAY + now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+  return times.days.some((day) => {
+    const start = (day - 1) * DAY + minuteOf(times.start);
+    const left = (start - minute + WEEK) % WEEK;
+    return left > 0 && left <= SOON_MINUTES;
+  });
+}
+
+/**
+ * What to do with the changes on the page. "soon" is saved only when the page is left on purpose, or the
+ * phone could lock in the middle of making a routine. "stuck" can't be saved, so leaving asks first.
+ */
+export function saveState(page: {
+  hasChanges: boolean;
+  problem: string | null;
+  willBeOn: boolean;
+  isSoon: boolean;
+}): 'saved' | 'stuck' | 'soon' | 'ready' {
+  if (!page.hasChanges) return 'saved';
+  if (page.problem) return 'stuck';
+  return page.willBeOn && page.isSoon ? 'soon' : 'ready';
+}

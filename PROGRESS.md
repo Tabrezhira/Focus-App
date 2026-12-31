@@ -8,10 +8,11 @@ Current: Batch 8, Pomodoro · change docs/changes/batch-8-pomodoro/, approved by
 - [ ] Restart in a break, and a break with the screen off   ← next, the owner enters the PIN. Use 5 and 10 minutes.
 - [x] Smooth motion, approved by the owner on 2026-12-31 · change docs/changes/smooth-motion/ (commits 84e4b46, 850ed1b), reviewed and checked without sound
 - [x] Better tomato switch and text that never moves the page, asked for by the owner on 2027-01-01 (rules 209 and 210)
-- [x] No text below the slide button, small arrows, large dial, 3 places for routines at the top, changes saved by themselves (rules 211 to 217, commit d4fd935). Checked on the phone, no separate review yet
-- [x] Routines like the owner's video: big times on top, folder tabs, tall switch, times that build up (rules 218 to 221). Checked on the phone, no separate review yet
-- [x] The same motion on Start, Bags, Routines and Stats (rules 222 to 224). The main pages are now tabs in `src/app/(tabs)`. Checked on the phone, no separate review yet
+- [x] No text below the slide button, small arrows, large dial, 3 places for routines at the top, changes saved by themselves (rules 211 to 217, commit d4fd935). Checked on the phone
+- [x] Routines like the owner's video: big times on top, folder tabs, tall switch, times that build up (rules 218 to 221). Checked on the phone
+- [x] The same motion on Start, Bags, Routines and Stats (rules 222 to 224). The main pages are now tabs in `src/app/(tabs)`. Checked on the phone
 - [x] Bags fits on the screen and no longer scrolls under a finger (rule 225). Checked on the phone
+- [x] Separate review of everything since 850ed1b (rules 209 to 225): 5 findings, all fixed (rule 226). Next: the restart in a break, with the owner
 - [ ] The owner tries Pomodoro and smooth motion in the test version and approves
 
 Last update: 2027-01-01 · branch feat/v2-new-look, not pushed

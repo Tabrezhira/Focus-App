@@ -7,7 +7,9 @@ import {
   daysText,
   isChanged,
   lengthText,
+  saveState,
   shortLength,
+  startsSoon,
   lineOf,
   nextRoutine,
   problemWith,
@@ -191,4 +193,33 @@ it('says in a few words how long a routine locks', () => {
   expect(shortLength({ start: '08:25', end: '15:30' })).toBe('7 h 5 min');
   expect(shortLength({ start: '22:00', end: '07:00' })).toBe('9 h');
   expect(shortLength({ start: '20:00', end: '20:45' })).toBe('45 min');
+});
+
+describe('a routine that would start very soon', () => {
+  // 1 January 2027 is a Friday.
+  const at = (time: string) => new Date(`2027-01-01T${time}`);
+  const evening = { days: [5], start: '20:00' };
+
+  it('is soon in the last 5 minutes, and not from the start on', () => {
+    expect(startsSoon(evening, at('19:54:59'))).toBe(false);
+    expect(startsSoon(evening, at('19:55:00'))).toBe(true);
+    expect(startsSoon(evening, at('19:59:59'))).toBe(true);
+    expect(startsSoon(evening, at('20:00:00'))).toBe(false);
+  });
+
+  it('looks at the chosen days, also past midnight and past Sunday', () => {
+    expect(startsSoon({ days: [4], start: '20:00' }, at('19:58:00'))).toBe(false);
+    expect(startsSoon({ days: [6], start: '00:01' }, at('23:58:00'))).toBe(true);
+    expect(startsSoon({ days: [1], start: '00:01' }, new Date('2027-01-03T23:58:00'))).toBe(true);
+    expect(startsSoon({ days: [], start: '20:00' }, at('19:58:00'))).toBe(false);
+  });
+
+  it('is not saved by itself, but one that is off is', () => {
+    const page = { hasChanges: true, problem: null, willBeOn: true, isSoon: true };
+    expect(saveState(page)).toBe('soon');
+    expect(saveState({ ...page, willBeOn: false })).toBe('ready');
+    expect(saveState({ ...page, isSoon: false })).toBe('ready');
+    expect(saveState({ ...page, problem: 'Choose at least one day' })).toBe('stuck');
+    expect(saveState({ ...page, hasChanges: false })).toBe('saved');
+  });
 });

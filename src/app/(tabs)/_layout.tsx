@@ -26,10 +26,16 @@ export default function MainPages() {
   const ready = allOn(usePermissions());
   const lessMotion = useLessMotion();
   const [isWarm, setIsWarm] = useState(false);
+  const isOpen = ready && !active && !ended;
   useEffect(() => {
+    if (!isOpen) return;
     const timer = setTimeout(() => setIsWarm(true), READY_AFTER_MS);
-    return () => clearTimeout(timer);
-  }, []);
+    return () => {
+      clearTimeout(timer);
+      // After a lock, Start comes first again.
+      setIsWarm(false);
+    };
+  }, [isOpen]);
   return (
     <Tabs
       backBehavior="initialRoute"
@@ -44,7 +50,7 @@ export default function MainPages() {
     >
       <Tabs.Screen name="index" />
       {/* These close when a lock starts, a result shows or a phone setting is turned off. */}
-      <Tabs.Protected guard={ready && !active && !ended}>
+      <Tabs.Protected guard={isOpen}>
         <Tabs.Screen name="bags" />
         <Tabs.Screen name="routines" />
         <Tabs.Screen name="stats" />
