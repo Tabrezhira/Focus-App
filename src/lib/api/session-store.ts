@@ -24,7 +24,11 @@ export interface LockForSessions {
 }
 
 /** A session that is over. */
-export type EndedSession = Session & { status: Ending['reason'] };
+export type EndedSession = Session & {
+  status: Ending['reason'];
+  /** A parachute was earned since the last result, by this session or one saved together with it. */
+  hasEarned: boolean;
+};
 
 /** One focus session. */
 export interface Session {
@@ -91,12 +95,11 @@ const toSession = (row: SessionRow): Session => ({
 const SESSIONS = `SELECT s.*, r.name AS routine_name
   FROM focus_sessions s LEFT JOIN routines r ON r.id = s.routine_id`;
 
-const isEnded = (session: Session): session is EndedSession => session.status !== 'active';
-
 /** Creates the session functions. Each one first saves endings that are still waiting. */
 export function createSessions({ db, lock, now, newId }: Needs) {
   /** Ended since the app opened, and its result not shown yet. */
   let endedId: string | null = null;
+  let hasEarned = false;
 
   const findRow = (id: string) => db.all<SessionRow>(`${SESSIONS} WHERE s.id = ?`, [id])[0];
 
@@ -146,6 +149,20 @@ export function createSessions({ db, lock, now, newId }: Needs) {
     );
   }
 
+  /** Gives the parachute of the 1st, if one was due at this time. */
+  function giveRefill(at: Date): void {
+    const used = db.all<{ created_at: string }>(
+      "SELECT created_at FROM parachute_events WHERE reason = 'used' ORDER BY created_at DESC LIMIT 1",
+    )[0];
+    const month = used && refillMonth(held(), new Date(used.created_at), at);
+    if (!month) return;
+    db.run(
+      `INSERT INTO parachute_events (id, change, reason, refill_month, created_at) VALUES (?, 1, 'refill', ?, ?)
+       ON CONFLICT DO NOTHING`,
+      [`refill-${month}`, month, at.toISOString()],
+    );
+  }
+
   /** Saves one ending: session, floor and parachute together, or nothing. */
   function saveEnding(ending: Ending): void {
     const row = findRow(ending.id);
@@ -157,7 +174,10 @@ export function createSessions({ db, lock, now, newId }: Needs) {
       ending.focusedMs,
     );
     const endedAt = new Date(ending.endedAt).toISOString();
+    let earned = 0;
     inTransaction(db, () => {
+      // First, so that a refill from before this ending isn't lost to a parachute that it earns.
+      giveRefill(new Date(ending.endedAt));
       saveAdded(row, ending.addedMinutes);
       db.run(
         'UPDATE focus_sessions SET status = ?, focused_seconds = ?, ended_at = ? WHERE id = ?',
@@ -171,7 +191,7 @@ export function createSessions({ db, lock, now, newId }: Needs) {
         );
         // Only the session that made the day count can earn a parachute.
         if (isNewDay > 0 && earnsParachute(streakOn(row.local_date), held())) {
-          db.run(
+          earned = db.run(
             `INSERT INTO parachute_events (id, change, reason, session_id, earned_on, created_at)
              VALUES (?, 1, 'streak', ?, ?, ?) ON CONFLICT DO NOTHING`,
             [`streak-${row.local_date}`, row.id, row.local_date, endedAt],
@@ -186,27 +206,20 @@ export function createSessions({ db, lock, now, newId }: Needs) {
       }
     });
     endedId = row.id;
+    if (earned > 0) hasEarned = true;
   }
 
   /** The session whose result should be shown now, or null. Gives each one only once. */
   function takeEnded(): EndedSession | null {
     sync();
     const session = endedId ? get(endedId) : null;
+    const result =
+      session && session.status !== 'active'
+        ? { ...session, status: session.status, hasEarned }
+        : null;
     endedId = null;
-    return session && isEnded(session) ? session : null;
-  }
-
-  function giveRefill(): void {
-    const used = db.all<{ created_at: string }>(
-      "SELECT created_at FROM parachute_events WHERE reason = 'used' ORDER BY created_at DESC LIMIT 1",
-    )[0];
-    const month = used && refillMonth(held(), new Date(used.created_at), now());
-    if (!month) return;
-    db.run(
-      `INSERT INTO parachute_events (id, change, reason, refill_month, created_at) VALUES (?, 1, 'refill', ?, ?)
-       ON CONFLICT DO NOTHING`,
-      [`refill-${month}`, month, now().toISOString()],
-    );
+    hasEarned = false;
+    return result;
   }
 
   /** Brings the database in line with the lock. Safe to call at any time, any number of times. */
@@ -229,7 +242,7 @@ export function createSessions({ db, lock, now, newId }: Needs) {
     ]);
     const row = running && findRow(running.id);
     if (row) saveAdded(row, running.addedMinutes);
-    giveRefill();
+    giveRefill(now());
   }
 
   function active(): Session | null {

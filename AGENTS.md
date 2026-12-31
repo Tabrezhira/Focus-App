@@ -90,7 +90,7 @@ src/components/ shared parts: text, button, card, switch, sheet, page
 src/features/<feature>/
 src/lib/api/   the only way to reach data and the lock
 src/lib/db/    SQLite tables and migrations
-src/lib/rules/ the rules for the dial, Suitcase, parachutes and sessions
+src/lib/rules/ the rules for lengths, bags, parachutes and sessions
 modules/       the Kotlin lock module
 tests/
 ```

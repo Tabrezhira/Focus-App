@@ -156,9 +156,11 @@ class LockStore(private val context: Context) {
   }
 
   /** Time left in the saved lock, 0 if none. */
-  fun remainingMs(): Long = load()?.let {
-    LockRules.remainingMs(it, SystemClock.elapsedRealtime(), System.currentTimeMillis(), bootCount())
-  } ?: 0
+  fun remainingMs(): Long = load()?.let(::remainingMs) ?: 0
+
+  /** Time left in [lock], as it was when it was read. */
+  fun remainingMs(lock: LockState): Long =
+    LockRules.remainingMs(lock, SystemClock.elapsedRealtime(), System.currentTimeMillis(), bootCount())
 
   /** Switches the saved lock to the current internal timer if the phone was restarted. */
   fun reanchorAfterRestart() {

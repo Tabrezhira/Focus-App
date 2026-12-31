@@ -77,20 +77,21 @@ Everything stays on the phone, in the app's private storage. Google's cloud back
 | `routines` | Automatic schedules | name, days, start_time, end_time, is_active |
 | `focus_sessions` | Every lock that was started | source, status, planned_minutes, focused_seconds, local_date |
 | `tower_floors` | One floor per focus day | floor_date, session_id |
-| `parachute_events` | Parachutes given and used; the balance is the sum | change, reason, session_id, refill_month |
+| `parachute_events` | Parachutes given and used; the balance is the sum | change, reason, session_id, refill_month, earned_on |
 
-The lock module keeps the Suitcase app list. Table changes use numbered migrations that run when the app opens, and must never lose data.
+The lock module keeps the 3 bags and the chosen one. Table changes use numbered migrations that run when the app opens, and must never lose data.
 
 ## Main functions in `src/lib/api/`
 
 | Function | What it does | Batch |
 |---|---|---|
 | `getPermissionStatus`, `openPermissionSettings` | Permission checklist | 1 |
-| `listApps`, `getSuitcase`, `saveSuitcase` | Suitcase, at most 4 apps | 1 |
+| `listApps`, `getBags`, `saveBag`, `chooseBag` | 3 bags, at most 6 apps each | 1, 6 |
+| `extendLock` | 15 more minutes, at most 4 times | 6 |
 | `startSession`, `getActiveSession`, `finishSession` | The lock | 1 |
 | `useParachute`, `getParachuteBalance` | Early exit and refills | 1 |
 | `getSettings`, `updateSettings` | Theme and sound | 1 |
-| `getTower().read()`, `getTower().after(id)` | The Tower page, and the floor on the result | 2 |
+| `getTower().read()`, `getTower().result(id)` | The Tower page, and the numbers on the Done page | 2, 6 |
 | `getRoutines()`: `list`, `save`, `remove`, `setActive`, `sendAll` | Schedules | 3 |
 
 ## Rules that must always hold

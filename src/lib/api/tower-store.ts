@@ -1,6 +1,5 @@
 // Reads the Tower from the saved sessions and floors. It saves nothing of its own, so it can't disagree with the history.
 import type { Db } from '../db/db';
-import { DAYS_TO_EARN } from '../rules/parachutes';
 import { FLOOR_MINUTES, localDay } from '../rules/sessions';
 import {
   average,
@@ -32,7 +31,7 @@ export interface Result {
   todayMinutes: number;
   streak: number;
   week: WeekDay[];
-  /** Says that a parachute was earned, or why a short lock doesn't count. */
+  /** Why a short lock doesn't count, or null. */
   note: string | null;
   /** The day that this session made count, or null if it already did. */
   newDay: string | null;
@@ -102,19 +101,11 @@ export function createTower({ db, sync, now }: Needs) {
       [sessionId],
     )[0];
     const isTooShort = session?.status === 'completed' && session.minutes < FLOOR_MINUTES;
-    const hasEarned =
-      db.all("SELECT id FROM parachute_events WHERE reason = 'streak' AND session_id = ?", [
-        sessionId,
-      ]).length > 0;
     return {
       todayMinutes: Math.floor(seconds / 60),
       streak: streak(days, today),
       week: thisWeek(days, today),
-      note: hasEarned
-        ? `You earned a parachute for ${DAYS_TO_EARN} days in a row`
-        : isTooShort
-          ? `Locks of ${FLOOR_MINUTES} minutes or more count for your streak`
-          : null,
+      note: isTooShort ? `Locks of ${FLOOR_MINUTES} minutes or more count for your streak` : null,
       newDay:
         db.all<{ floor_date: string }>('SELECT floor_date FROM tower_floors WHERE session_id = ?', [
           sessionId,

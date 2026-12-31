@@ -27,22 +27,35 @@ import { useThemeColors } from '@/theme/use-theme-colors';
 import { LongerCard } from './longer-card';
 import { SecondsCard } from './seconds-card';
 
-/** Time left, rounded up to whole seconds. The lock module keeps the real time. */
-function useRemaining(): number {
-  const read = () => Math.ceil(getLockStatus().remainingMs / 1000) * 1000;
-  const [remainingMs, setRemaining] = useState(read);
-  useWhenOpened(() => setRemaining(read()));
+/** The end moves a few milliseconds with each reading. Only a bigger difference is a new end. */
+const SAME_END_MS = 2000;
+
+function readLock(before?: { remainingMs: number; endsAt: number }) {
+  const { remainingMs } = getLockStatus();
+  // From the time left and not from the database, so it follows a changed clock like the notification does.
+  const endsAt = Date.now() + remainingMs;
+  return {
+    // Rounded up to whole seconds. The lock module keeps the real time.
+    remainingMs: Math.ceil(remainingMs / 1000) * 1000,
+    endsAt: before && Math.abs(endsAt - before.endsAt) < SAME_END_MS ? before.endsAt : endsAt,
+  };
+}
+
+/** The time left and when the lock ends. */
+function useLock() {
+  const [lock, setLock] = useState(() => readLock());
+  useWhenOpened(() => setLock(readLock));
   useEffect(() => {
-    const timer = setInterval(() => setRemaining(read()), 250);
+    const timer = setInterval(() => setLock(readLock), 250);
     return () => clearInterval(timer);
   }, []);
-  return remainingMs;
+  return lock;
 }
 
 /** Replaces the whole app while a lock is running. */
 export function LockScreen({ session }: { session: Session }) {
   const colors = useThemeColors();
-  const remainingMs = useRemaining();
+  const { remainingMs, endsAt } = useLock();
   const [packed] = useState(() => packedIn(getBags()));
   const [names, setNames] = useState<InstalledApp[]>([]);
   const [parachutes, setParachutes] = useState(() => getSessions().parachutes());
@@ -101,18 +114,22 @@ export function LockScreen({ session }: { session: Session }) {
                 accessibilityRole="button"
                 key={app}
                 onPress={() => open(app)}
-                style={[styles.app, { backgroundColor: colors.card }]}
+                style={styles.touch}
               >
-                <AppIcon app={app} />
+                <View style={[styles.app, { backgroundColor: colors.card }]}>
+                  <AppIcon app={app} />
+                </View>
               </Pressable>
             ))}
             <Pressable
               accessibilityLabel="Open Phone"
               accessibilityRole="button"
               onPress={openPhone}
-              style={[styles.app, styles.phone, { backgroundColor: colors.cardAlt }]}
+              style={styles.touch}
             >
-              <Icon color={colors.text} name="phone" size={24} />
+              <View style={[styles.app, styles.phone, { backgroundColor: colors.cardAlt }]}>
+                <Icon color={colors.text} name="phone" size={24} />
+              </View>
             </Pressable>
           </View>
           {isTestVersion ? <Button label="End test lock" onPress={endTestLock} small /> : null}
@@ -154,7 +171,7 @@ export function LockScreen({ session }: { session: Session }) {
             ENDS
           </AppText>
           <AppText maxFontSizeMultiplier={1.5} variant="title">
-            {unlockTime(session.plannedEndAt, 0)}
+            {unlockTime(new Date(endsAt), 0)}
           </AppText>
         </Card>
         <Card accessibilityLabel={`Parachutes left: ${held}`} accessible style={styles.info}>
@@ -174,12 +191,16 @@ const styles = StyleSheet.create({
   clock: { minHeight: 144, justifyContent: 'center' },
   row: { flexDirection: 'row', gap: 8 },
   info: { flex: 1, minHeight: 84, flexDirection: 'column', justifyContent: 'center', gap: 4 },
-  apps: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
-  light: { width: 8, height: 8, borderRadius: 4, marginRight: 2 },
+  // Reaches into the page's edges, so 6 apps and Phone keep their full touch size on a narrow phone.
+  apps: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginHorizontal: -12,
+  },
+  light: { width: 8, height: 8, borderRadius: 4 },
+  touch: { flex: 1, maxWidth: 60, paddingHorizontal: 3 },
   app: {
-    // Smaller with 6 apps on a narrow phone.
-    flexShrink: 1,
-    width: 54,
     height: 54,
     alignItems: 'center',
     justifyContent: 'center',

@@ -10,6 +10,7 @@ import { PixelText } from '@/components/pixel-text';
 import { rememberNewFloor } from '@/features/tower/new-floor';
 import type { EndedSession } from '@/lib/api/session-store';
 import { getTower } from '@/lib/api/tower';
+import { DAYS_TO_EARN } from '@/lib/rules/parachutes';
 import { resultText, shareText } from '@/lib/rules/sessions';
 import { spokenWeek } from '@/lib/rules/tower';
 import { useWhenOpened } from '@/lib/use-when-opened';
@@ -30,7 +31,10 @@ export function DoneScreen({ session, onSeeTower }: DoneScreenProps) {
   const [result, setResult] = useState(() => getTower().result(session.id));
   // The page can stay open until the next day, and then "today" is no longer right.
   useWhenOpened(() => setResult(getTower().result(session.id)));
-  const { todayMinutes, streak, week, note, newDay } = result;
+  const { todayMinutes, streak, week, newDay } = result;
+  const note = session.hasEarned
+    ? `You earned a parachute for ${DAYS_TO_EARN} days in a row`
+    : result.note;
   useEffect(() => {
     if (newDay) rememberNewFloor(newDay);
   }, [newDay]);
@@ -120,7 +124,7 @@ export function DoneScreen({ session, onSeeTower }: DoneScreenProps) {
                 <AppText
                   maxFontSizeMultiplier={1.3}
                   muted={!isToday}
-                  variant={isToday ? 'label' : 'body'}
+                  style={isToday ? styles.todayLetter : null}
                 >
                   {letter}
                 </AppText>
@@ -153,6 +157,7 @@ const styles = StyleSheet.create({
   day: { alignItems: 'center', gap: 4 },
   square: { width: 22, height: 22, alignItems: 'center', justifyContent: 'center' },
   today: { width: 10, height: 10 },
+  todayLetter: { fontWeight: '700' },
   note: { justifyContent: 'center' },
   done: {
     minHeight: 64,

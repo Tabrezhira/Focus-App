@@ -151,14 +151,6 @@ it('counts today by the calendar, also after midnight', () => {
   expect(tower().result('a')).toMatchObject({ todayMinutes: 0, streak: 1 });
 });
 
-it('says when the session earned a parachute', () => {
-  save('a', '2027-01-06', 45);
-  db.run(
-    "INSERT INTO parachute_events (id, change, reason, session_id, earned_on) VALUES ('s', 1, 'streak', 'a', '2027-01-06')",
-  );
-  expect(tower().result('a').note).toBe('You earned a parachute for 7 days in a row');
-});
-
 it('reads 400 floors', () => {
   for (let i = 0; i < 400; i++) {
     const day = new Date(Date.UTC(2027, 0, 6 - i)).toISOString().slice(0, 10);

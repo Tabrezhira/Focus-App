@@ -456,6 +456,37 @@ describe('parachutes for days in a row', () => {
     ).toEqual([{ earned_on: '2027-01-07', session_id: 'd7' }]);
   });
 
+  it('gives the refill of the 1st before a later streak, also if both are saved at once', () => {
+    clock.now = at(1, 28);
+    sessions.start(45, BAG);
+    sessions.useParachute();
+    expect(held()).toBe(0);
+    for (let day = 28; day <= 35; day++) {
+      clock.now = at(1, day, 14);
+      lock.startRoutine(`d${day}`, 'r1', 60);
+      clock.now = at(1, day, 15);
+      lock.resume();
+    }
+    expect(open().parachutes().held).toBe(2);
+  });
+
+  it('says so on the Done page, also if a later session is shown', () => {
+    daysOn(1, 6);
+    expect(sessions.takeEnded()?.hasEarned).toBe(false);
+    clock.now = at(1, 7);
+    for (const id of ['a', 'b']) {
+      lock.startRoutine(id, 'r1', 60);
+      clock.now += minutes(60);
+      lock.resume();
+    }
+    sessions.sync();
+    expect(sessions.takeEnded()).toMatchObject({ id: 'b', hasEarned: true });
+    clock.now += minutes(5);
+    sessions.start(5, BAG);
+    clock.now += minutes(5);
+    expect(sessions.takeEnded()?.hasEarned).toBe(false);
+  });
+
   it('is saved together with the day, or not at all', () => {
     daysOn(1, 6);
     clock.now = at(1, 7);

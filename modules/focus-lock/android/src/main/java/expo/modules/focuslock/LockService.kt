@@ -113,7 +113,7 @@ class LockService : Service() {
     if (!getSystemService(PowerManager::class.java).isInteractive) return updateTimer(isWanted = false)
     val now = SystemClock.elapsedRealtime()
     if (now - lastSaved >= SAVE_EVERY_MS) {
-      store.lastFocusedMs = LockRules.focusedMs(lock, store.remainingMs())
+      store.lastFocusedMs = LockRules.focusedMs(lock, store.remainingMs(lock)) // Both from one copy, because +15 can come in between.
       lastSaved = now
     }
 
