@@ -6,6 +6,7 @@ Current: Batch 8, Pomodoro · change docs/changes/batch-8-pomodoro/, approved by
 - [x] Parts in Kotlin and the app, lock module, saving and Stats, Start page, Lock page (commit c688a16)
 - [x] Separate review, 4 points fixed (commit fb2bb84), and silent phone checks. Results are in docs/DEVELOPMENT.md
 - [ ] Restart in a break, and a break with the screen off   ← next, the owner enters the PIN. Use 5 and 10 minutes. Then a parachute in a break, from 1 January
+- [ ] Smooth motion, asked for by the owner on 2026-12-31 · change docs/changes/smooth-motion/, waiting for approval. No code before that
 - [ ] The owner tries the test version and approves
 
 Last update: 2026-12-31 · branch feat/v2-new-look, not pushed

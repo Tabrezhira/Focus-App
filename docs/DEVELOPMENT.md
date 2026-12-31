@@ -15,6 +15,7 @@ Status: Draft 2 · 2026-12-29
 | 6 | Bags, Lock page, earned parachutes, Done page | Done | `docs/changes/archive/2026-12-31-batch-6-bags-lock/` | Yes, 2026-12-31 | Yes, 2026-12-31 |
 | 7 | Stats, Streak page with shields, Routines page | Done | `docs/changes/archive/2026-12-31-batch-7-stats-streak-routines/` | Yes, 2026-12-31 | Yes, 2026-12-31 |
 | 8 | Pomodoro | Building | `docs/changes/batch-8-pomodoro/` | Yes, 2026-12-31 | No |
+| 8b | Smooth motion | Waiting for approval | `docs/changes/smooth-motion/` | No | No |
 | 9 | Dim screen and sounds | Planned | `docs/changes/v2-new-look/` | Overall plan, 2026-12-31 | No |
 
 Batch 0 tests blocking first because it is the biggest risk. If it isn't reliable on the owner's phone, stop and show the owner the options before Batch 1.
