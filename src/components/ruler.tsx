@@ -85,6 +85,9 @@ export function Ruler(props: RulerProps) {
     onChange(next);
   }
 
+  // The empty part above the first line and below the last one. It gets gray lines that can't be reached.
+  const room = Math.max(0, (height - SPACE) / 2);
+  const extra = Array.from({ length: Math.ceil(room / SPACE) }, (_, i) => (i + 1) * SPACE);
   const lines = Array.from({ length: lastLine - min + 1 }, (_, i) => min + i);
   return (
     <View style={styles.all}>
@@ -102,7 +105,7 @@ export function Ruler(props: RulerProps) {
       >
         {height > 0 ? (
           <ScrollView
-            contentContainerStyle={{ paddingVertical: (height - SPACE) / 2 }}
+            contentContainerStyle={{ paddingVertical: room }}
             contentOffset={start}
             // The box around it speaks for the whole strip.
             importantForAccessibility="no-hide-descendants"
@@ -120,6 +123,16 @@ export function Ruler(props: RulerProps) {
             // Outside the layout, or the box would grow as tall as all the lines.
             style={StyleSheet.absoluteFill}
           >
+            {(['top', 'bottom'] as const).map((side) =>
+              extra.map((distance) => (
+                <View
+                  key={`${side}-${distance}`}
+                  style={[styles.space, styles.outside, { [side]: room - distance }]}
+                >
+                  <View style={[styles.line, { backgroundColor: colors.border }]} />
+                </View>
+              )),
+            )}
             {lines.map((n) => (
               <View key={n} style={styles.space}>
                 <View
@@ -168,6 +181,7 @@ const styles = StyleSheet.create({
   all: { flex: 1, gap: 8 },
   box: { flex: 1, minHeight: 100, overflow: 'hidden', borderRadius: radius.card },
   space: { height: SPACE, alignItems: 'center', justifyContent: 'center' },
+  outside: { position: 'absolute', left: 0, right: 0 },
   line: { width: 28, height: 2, borderRadius: 1 },
   longLine: { width: 52, height: 2, borderRadius: 1 },
   needle: {
