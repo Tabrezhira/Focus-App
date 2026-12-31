@@ -18,9 +18,9 @@ Status: Draft 2 · 2026-12-29
 | Blocked app | shown over the blocked app | 1 | `customer-blocked-app` |
 | Session complete | `/` | 1 | `customer-session-complete` |
 | Settings | `/settings` | 1 | `customer-settings` |
-| Tower | `/tower` | 2 | `customer-tower` |
-| Routines | `/routines` | 3 | `customer-routines` |
-| Edit routine | `/routines/[id]`, `/routines/new` | 3 | `customer-edit-routine` |
+| Stats | `/stats` | 7 | `design/v2-pages.html` |
+| Streak | `/streak` | 7 | `design/v2-pages.html` |
+| Routines | `/routines` | 7 | `design/v2-pages.html` |
 
 There are no admin pages, web pages or `/dev` page. Progress is in `PROGRESS.md`.
 
@@ -49,4 +49,4 @@ There are no admin pages, web pages or `/dev` page. Progress is in `PROGRESS.md`
 - English only.
 
 ## Components
-Button, icon button, card, bottom sheet, switch, ruler with arrows, length card, slide button, square numbers, app row, permission step, slide to exit, square of lights, tower, bar chart, day picker, time field, empty state, message bar.
+Button, icon button, card, bottom sheet, switch, ruler with arrows, length card, slide button, square numbers, app row, permission step, slide to exit, square of lights, bar chart, round dial, day switches, time ruler, empty state, message bar.

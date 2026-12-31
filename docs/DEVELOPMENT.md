@@ -13,7 +13,7 @@ Status: Draft 2 · 2026-12-29
 | 4 | Floating timer | Done | `docs/changes/archive/2026-12-30-batch-4-floating-timer/` | Yes, 2026-12-30 | Yes, 2026-12-30 |
 | 5 | New look and Start page | Done | `docs/changes/archive/2026-12-31-batch-5-new-look/` | Yes, 2026-12-31 | Yes, 2026-12-31 |
 | 6 | Bags, Lock page, earned parachutes, Done page | Done | `docs/changes/archive/2026-12-31-batch-6-bags-lock/` | Yes, 2026-12-31 | Yes, 2026-12-31 |
-| 7 | Stats, Streak page with shields, Routines page | Waiting for approval | `docs/changes/batch-7-stats-streak-routines/` | No | No |
+| 7 | Stats, Streak page with shields, Routines page | Building | `docs/changes/batch-7-stats-streak-routines/` | Yes, 2026-12-31 | No |
 | 8 to 9 | Pomodoro, dim screen and sounds | Planned | `docs/changes/v2-new-look/` | Overall plan, 2026-12-31 | No |
 
 Batch 0 tests blocking first because it is the biggest risk. If it isn't reliable on the owner's phone, stop and show the owner the options before Batch 1.
@@ -40,8 +40,7 @@ Batch 0 tests blocking first because it is the biggest risk. If it isn't reliabl
 - The daily version 0.6.0 was installed over 0.5.0 on 2026-12-31. It opens with its data. No lock was tried with this exact file.
 - The daily version 0.4.0 was installed over 0.3.0 on the owner's phone on 2026-12-30 and opens on the dial. A lock was not tried with this exact file yet.
 - Up to version 0.2.0 the phone's Clock app is covered during a lock. A ringing alarm can still be stopped: tried on the phone on 2026-12-29, its popup and its full page with the screen off both show above the cover. Rule 79 opens the Clock app too.
-- If the phone's date was ahead when a session finished, that floor stays on top of the Tower until the date is reached. New floors appear below it.
-- If the app is first opened two or more days after a session ended, its result can show a new floor together with "Streak: 0 days".
+- If the phone's date is moved ahead, the app sees missed days. It can then use up shields to save them, and moving the date back does not return them.
 - If the default phone app is changed during a lock, the new one is blocked until the lock ends. Emergency calls and the old one still open.
 
 **Fixed on 2026-12-29**
@@ -347,8 +346,7 @@ Install the test version, turn on the 4 permissions, then:
 | 3 | Open Phone and phone Settings | Both open normally | Pass. The Phone keypad was opened, no call was made |
 | 4 | Wait for the timer | Cover is gone and apps open | Pass. Ended after 120.5 s |
 | 5 | Lock for 30 minutes, swipe the app away from recent apps | Apps still blocked | Pass, in a 2-minute lock |
-| 6 | Bags, Lock page, earned parachutes, Done page | Done | `docs/changes/archive/2026-12-31-batch-6-bags-lock/` | Yes, 2026-12-31 | Yes, 2026-12-31 |
-| 7 | Stats, Streak page with shields, Routines page | Waiting for approval | `docs/changes/batch-7-stats-streak-routines/` | No | No |
+| 6 | Turn the screen off for 10 minutes, then open an app | Still blocked | Pass. Covered in 0.4 s after 13 minutes, 10 of them in forced deep sleep. Power saving was off |
 | 7 | Restart the phone during a lock | Blocking comes back by itself | Pass. Back 53 s after unlocking, and the time left was right |
 | 8 | Move the clock 1 hour forward | Lock does not end | Pass. Clock moved 1, then 2 hours forward. The lock kept running and YouTube was covered |
 | 9 | Turn on battery saver | Still blocked | Pass. YouTube covered 1 s after opening, phone charging. Not tested while running on battery |

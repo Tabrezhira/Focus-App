@@ -25,7 +25,7 @@ Phone
 ┌───────────────────────────────────────────┐
 │ Screens (Expo)                            │
 │   └ src/lib/api/                          │
-│       ├ SQLite: sessions, tower, routines │
+│       ├ SQLite: sessions, streak, routines│
 │       └ Lock module (Kotlin)              │
 │           ├ keeps running during a lock   │
 │           ├ checks which app is open      │
@@ -76,8 +76,9 @@ Everything stays on the phone, in the app's private storage. Google's cloud back
 | `settings` | One row of choices | theme, sound_enabled, last_dial_minutes |
 | `routines` | Automatic schedules | name, days, start_time, end_time, is_active |
 | `focus_sessions` | Every lock that was started | source, status, planned_minutes, focused_seconds, local_date |
-| `tower_floors` | One floor per focus day | floor_date, session_id |
+| `tower_floors` | One row per day that counts for the streak. The old name is kept | floor_date, session_id |
 | `parachute_events` | Parachutes given and used; the balance is the sum | change, reason, session_id, refill_month, earned_on |
+| `shield_events` | Shields given and used; the balance is the sum | change, reason, earned_on, saved_day |
 
 The lock module keeps the 3 bags and the chosen one. Table changes use numbered migrations that run when the app opens, and must never lose data.
 
@@ -91,11 +92,11 @@ The lock module keeps the 3 bags and the chosen one. Table changes use numbered 
 | `startSession`, `getActiveSession`, `finishSession` | The lock | 1 |
 | `useParachute`, `getParachuteBalance` | Early exit and refills | 1 |
 | `getSettings`, `updateSettings` | Theme and sound | 1 |
-| `getTower().read()`, `getTower().result(id)` | The Tower page, and the numbers on the Done page | 2, 6 |
+| `getStats()`: `chart`, `streakPage`, `streak`, `result` | Stats, the Streak page, and the numbers on the Done page | 7 |
 | `getRoutines()`: `list`, `save`, `remove`, `setActive`, `sendAll` | Schedules | 3 |
 
 ## Rules that must always hold
-- Ending a session saves the session, the floor and any parachute together, or not at all.
+- Ending a session saves the session, its day, and any parachute or shield together, or not at all.
 - Only one session can be active at a time.
 - The home screen, Phone, emergency calls, the keyboard and phone Settings are never blocked.
 - The lock uses the phone's internal timer, so changing the clock can't end it early.
@@ -104,7 +105,7 @@ The lock module keeps the 3 bags and the chosen one. Table changes use numbered 
 
 ## Testing
 - Tests come first for every rule in a change folder.
-- Vitest: timer, streak, floors, parachute balance, routine times, overlaps, migrations.
+- Vitest: timer, streak, shields, stats, parachute balance, routine times, overlaps, migrations.
 - Real phone, every batch: allowed app, blocked app, parachute, app closed, phone restarted, permission removed, low battery mode, no internet, clock changed.
 
 ## Code standards

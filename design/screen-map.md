@@ -2,7 +2,7 @@
 
 Status: version 0.6.0 · 2026-12-31 · personal use on one Android phone
 
-Page order: allow access, start, bags, lock screen, blocked app, done, settings, tower, routines, edit routine.
+Page order: allow access, start, bags, lock screen, blocked app, done, settings, stats, streak, routines.
 
 The start page `/` shows the Lock screen, a session's result, Allow access or Start, in that order.
 
@@ -18,11 +18,11 @@ Android app for the owner, used without an account. The bottom bar has Start, Ba
 - Lock screen (/): shows hours, minutes, seconds, the end time, parachutes, packed apps and Phone · user can open an app or Phone, add 15 minutes up to 4 times, or slide to exit with a parachute · goes to Done · Batch 6 · done
 - Blocked app (shown over the blocked app): shows that the app is blocked and the time left · user can close it · goes to Lock screen · Batch 1 · done
 - Floating timer (shown over packed apps, the home screen and Clock): shows the time left · user can move it or tap it · goes to Lock screen · Batch 4 · done
-- Done (/): shows minutes of this session and today, the streak and this week · user can share, finish or open the Tower · goes to Start or Tower · Batch 6 · done
+- Done (/): shows minutes of this session and today, the streak and this week · user can share, finish or open the streak · goes to Start or Streak · Batch 6 · done
 - Settings (/settings): shows parachutes left, next refill, permission status, theme, sound, floating timer and app version · user can change theme, sound and floating timer, and open Allow access · goes to Start or Allow access · Batch 1 · done
-- Tower (/tower, the Stats tab): shows floors, streak, total hours, session count and a 7-day chart · user can scroll through the floors · goes to Start · Batch 2 · done
-- Routines (/routines): shows each schedule with its days, times and switch · user can switch a routine on or off, never during a lock · goes to Edit routine · Batch 3 · done
-- Edit routine (/routines/[id] and /routines/new): shows built-in templates, name, days, start and end time · user can create, change or delete a routine · goes to Routines · Batch 3 · done
+- Stats (/stats): shows focus time as bars for a day, month or year, with the total · user can turn the dial, use the arrows and switch between Day, Month and Year · goes to Start, Bags, Routines, Streak or Settings · Batch 7 · building
+- Streak (/streak): shows days in a row, saved days, shields, best day, total time, average a day and the longest streak · opened with the streak at the top of a page · goes back · Batch 7 · building
+- Routines (/routines): shows one routine at a time with its times, days and switch, and tabs for the others · user can add, change, rename, switch or delete a routine, never during a lock · goes to Start, Bags, Stats, Streak or Settings · Batch 7 · building
 
 ## Admin side
 
