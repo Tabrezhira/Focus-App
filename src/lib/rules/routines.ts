@@ -184,3 +184,15 @@ export function isChanged(saved: RoutineDraft, draft: RoutineDraft): boolean {
     JSON.stringify([cleanName(name), [...days].sort(), start, end]);
   return text(saved) !== text(draft);
 }
+
+/** The new list in the order of the old one, with new ones last. So a tab stays in its place while its time changes. */
+export function keepOrder<T extends { id: string }>(before: readonly T[], now: readonly T[]): T[] {
+  const placeOf = ({ id }: T) => {
+    const place = before.findIndex((one) => one.id === id);
+    return place < 0 ? before.length : place;
+  };
+  return [...now].sort((a, b) => placeOf(a) - placeOf(b));
+}
+
+/** How many places for routines there always are. */
+export const PLACES = 3;

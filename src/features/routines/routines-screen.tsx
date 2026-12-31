@@ -1,7 +1,7 @@
 // The Routines page: locks that start by themselves. One routine is open at a time and can be changed here.
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
-import { BackHandler, Keyboard, Pressable, StyleSheet, View } from 'react-native';
+import { useCallback, useEffect, useEffectEvent, useState } from 'react';
+import { AppState, BackHandler, Keyboard, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { BottomBar } from '@/components/bottom-bar';
@@ -22,6 +22,7 @@ import {
   cleanName,
   dayLine,
   isChanged,
+  keepOrder,
   lengthText,
   nextRoutine,
   problemIn,
@@ -42,11 +43,14 @@ const TIMES = [
 /** The times and days that take the most words. */
 const LONGEST_TIMES = { days: [2, 3, 4, 6, 7], start: '08:00', end: '19:55' };
 
-/** The routine on the page. The id is null while it isn't saved yet. */
+/** The routine on the page. The id is null while it can't be saved yet. */
 interface Open {
   id: string | null;
   draft: RoutineDraft;
 }
+
+/** Long enough that a moving ruler doesn't save every line. */
+const SAVE_AFTER_MS = 600;
 
 const readList = () => getRoutines().list();
 const openRoutine = (routine: Routine | undefined): Open | null =>
@@ -57,10 +61,12 @@ export function RoutinesScreen() {
   const colors = useThemeColors();
   const [routines, setRoutines] = useState(readList);
   const [open, setOpen] = useState(() => openRoutine(nextRoutine(routines, new Date())));
+  /** One higher each time another routine is shown. */
+  const [shown, setShown] = useState(0);
   /** One higher when the times change without a ruler, so the rulers follow. */
   const [jumps, setJumps] = useState(0);
   const [sheet, setSheet] = useState<'new' | 'name' | null>(null);
-  /** What to do after the question about changes that aren't saved. */
+  /** What to do after the question about changes that can't be saved. */
   const [leaving, setLeaving] = useState<{ go: () => void } | null>(null);
   const [failure, setFailure] = useState('');
 
@@ -73,29 +79,66 @@ export function RoutinesScreen() {
   const hasChanges = open !== null && (!saved || isChanged(saved, open.draft));
   const problem = open ? problemIn(open.draft, open.id ?? undefined, routines) : null;
 
-  // Only while this page is in front and something would be lost.
+  /** Saves the changes, if there are any and they are allowed. Returns false if they would be lost. */
+  function save(): boolean {
+    if (!open || !hasChanges) return true;
+    if (problem) return false;
+    try {
+      const found = getRoutines().save(open.draft, open.id ?? undefined);
+      if (found) return false;
+    } catch {
+      setFailure('It could not be saved. Change it again to try once more.');
+      return false;
+    }
+    const list = keepOrder(routines, readList());
+    setRoutines(list);
+    // The rest stays as it is, because a finger may still be on a ruler.
+    const added = list.find(({ id }) => !routines.some((before) => before.id === id));
+    if (!open.id && added) setOpen((before) => before && { ...before, id: added.id });
+    return true;
+  }
+
+  const saveNow = useEffectEvent(() => save());
+  const draft = open?.draft;
+  useEffect(() => {
+    const timer = setTimeout(() => saveNow(), SAVE_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, [draft]);
+  // Another app or the end of this page doesn't wait for the timer.
+  useEffect(() => {
+    const listener = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') saveNow();
+    });
+    return () => {
+      listener.remove();
+      saveNow();
+    };
+  }, []);
+
+  // Only while something would be lost.
+  const isStuck = hasChanges && problem !== null;
   useFocusEffect(
     useCallback(() => {
-      if (!hasChanges) return;
+      if (!isStuck) return;
       const listener = BackHandler.addEventListener('hardwareBackPress', () => {
         setLeaving({ go: () => router.back() });
         return true;
       });
       return () => listener.remove();
-    }, [hasChanges]),
+    }, [isStuck]),
   );
 
   function show(next: Open | null) {
     setOpen(next);
+    setShown((before) => before + 1);
     setFailure('');
     setSheet(null);
-    setJumps((before) => before + 1);
   }
 
-  /** Does it now, or after asking if there are changes. */
+  /** Does it now, or after asking if changes would be lost. */
   function leave(go: () => void) {
-    if (hasChanges) setLeaving({ go });
-    else go();
+    if (save()) go();
+    else setLeaving({ go });
   }
 
   function edit(part: Partial<RoutineDraft>) {
@@ -103,31 +146,10 @@ export function RoutinesScreen() {
     setOpen((before) => before && { ...before, draft: { ...before.draft, ...part } });
   }
 
-  /** Returns false if it could not be saved. */
-  function save(): boolean {
-    if (!open) return false;
-    const id = open.id ?? undefined;
-    try {
-      const found = getRoutines().save(open.draft, id);
-      if (found) {
-        setFailure(found);
-        return false;
-      }
-    } catch {
-      setFailure('It could not be saved. Try again.');
-      return false;
-    }
-    const list = readList();
-    const isNew = ({ id }: Routine) => !routines.some((before) => before.id === id);
-    setRoutines(list);
-    show(openRoutine(list.find(open.id ? ({ id }) => id === open.id : isNew)));
-    return true;
-  }
-
   function remove(id: string) {
     try {
       getRoutines().remove(id);
-      const list = readList();
+      const list = keepOrder(routines, readList());
       setRoutines(list);
       show(openRoutine(nextRoutine(list, new Date())));
     } catch {
@@ -137,6 +159,7 @@ export function RoutinesScreen() {
   }
 
   function switchTo(routine: Routine) {
+    save();
     let found: string | null;
     try {
       found = getRoutines().setActive(routine.id, !routine.isActive);
@@ -144,7 +167,7 @@ export function RoutinesScreen() {
       found = 'This could not be changed. Try again.';
     }
     setFailure(found ?? '');
-    setRoutines(readList());
+    setRoutines(keepOrder(routines, readList()));
   }
 
   /** Forgets the changes, or a new routine as a whole. */
@@ -160,29 +183,17 @@ export function RoutinesScreen() {
   }
 
   return (
-    <Page
-      bar={<BottomBar current="routines" onLeave={leave} />}
-      footer={
-        // Always there, so the page stays still when the first change is made.
-        open ? (
-          <View style={styles.buttons}>
-            <View style={styles.fill}>
-              <Button disabled={!hasChanges} label={saved ? 'Undo' : 'Don’t add'} onPress={drop} />
-            </View>
-            <View style={styles.fill}>
-              <Button
-                accessibilityLabel="Save routine"
-                disabled={problem !== null || !hasChanges}
-                kind="main"
-                label="Save"
-                onPress={save}
-              />
-            </View>
-          </View>
-        ) : null
-      }
-    >
+    <Page bar={<BottomBar current="routines" onLeave={leave} />}>
       <TopBar />
+      <RoutineTabs
+        onNew={() => leave(() => setSheet('new'))}
+        onOpen={(routine) => {
+          if (routine.id !== open?.id) leave(() => show(openRoutine(routine)));
+        }}
+        openId={open?.id ?? null}
+        routines={routines}
+        unsaved={open && !open.id ? { ...open.draft, name: cleanName(open.draft.name) } : null}
+      />
       {open ? (
         <Card
           accessibilityLabel={timesText(open.draft)}
@@ -207,18 +218,6 @@ export function RoutinesScreen() {
             ))}
           </View>
         </Card>
-      ) : null}
-
-      {/* The empty page has its own button for the first routine. */}
-      {open || routines.length > 0 ? (
-        <RoutineTabs
-          onNew={() => leave(() => setSheet('new'))}
-          onOpen={(routine) => {
-            if (routine.id !== open?.id) leave(() => show(openRoutine(routine)));
-          }}
-          openId={open?.id ?? null}
-          routines={routines}
-        />
       ) : null}
 
       {open ? (
@@ -271,7 +270,7 @@ export function RoutinesScreen() {
               <View key={key} style={styles.fill}>
                 <TimeRuler
                   // Another routine gets new rulers, so an old finger movement can't change it.
-                  key={open.id}
+                  key={shown}
                   jumps={jumps}
                   label={`${label} time`}
                   onChange={(time) => {
@@ -297,9 +296,6 @@ export function RoutinesScreen() {
               </View>
             ))}
           </View>
-          <AppText muted style={styles.center}>
-            Uses the bag that is open on the Bags page when it starts.
-          </AppText>
         </Card>
       ) : (
         <View style={styles.empty}>
@@ -332,11 +328,7 @@ export function RoutinesScreen() {
             drop();
             leaving.go();
           }}
-          onSave={() => {
-            setLeaving(null);
-            if (save()) leaving.go();
-          }}
-          problem={problem}
+          problem={problem ?? 'Try again'}
         />
       ) : null}
     </Page>
@@ -347,14 +339,20 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   shrink: { flexShrink: 1 },
   center: { textAlign: 'center' },
-  buttons: { flexDirection: 'row', gap: 8 },
   times: { minHeight: 144, flexDirection: 'column', justifyContent: 'center', gap: 20 },
   big: { alignSelf: 'stretch', flexDirection: 'row', justifyContent: 'space-around' },
   line: { alignSelf: 'stretch', height: 12, flexDirection: 'row', alignItems: 'center', gap: 2 },
   // Higher where it is locked, so it doesn't depend on color.
   half: { flex: 1, height: 4 },
   halfOn: { height: 12 },
-  card: { flexDirection: 'column', alignItems: 'stretch', gap: 12, padding: 12 },
+  card: {
+    flexGrow: 1,
+    flexDirection: 'column',
+    alignItems: 'stretch',
+    justifyContent: 'space-between',
+    gap: 12,
+    padding: 12,
+  },
   top: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   name: { flex: 1, minHeight: TOUCH_SIZE, flexDirection: 'row', alignItems: 'center', gap: 8 },
   switch: { minWidth: TOUCH_SIZE, minHeight: TOUCH_SIZE, justifyContent: 'center' },

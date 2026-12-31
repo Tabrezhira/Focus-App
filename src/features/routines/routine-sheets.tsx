@@ -1,4 +1,4 @@
-// The three small windows of the Routines page: a new routine, its name, and changes that aren't saved.
+// The three small windows of the Routines page: a new routine, its name, and changes that can't be saved.
 import { useState } from 'react';
 import { StyleSheet, TextInput } from 'react-native';
 
@@ -25,7 +25,7 @@ interface NewSheetProps {
   onClose: () => void;
 }
 
-/** An empty routine or a template. Everything can still be changed before saving. */
+/** An empty routine or a template. Everything can still be changed afterwards. */
 export function NewSheet({ onChoose, onClose }: NewSheetProps) {
   const colors = useThemeColors();
   const choice = (title: string, detail: string, draft: RoutineDraft) => (
@@ -95,20 +95,19 @@ export function NameSheet({ name, onRename, onDelete, onClose }: NameSheetProps)
 }
 
 interface LeaveSheetProps {
-  /** Why it can't be saved, or null. */
-  problem: string | null;
-  onSave: () => void;
+  /** Why the changes can't be saved. */
+  problem: string;
   onDrop: () => void;
   onClose: () => void;
 }
 
-/** Asked before changes would be lost. Closing it stays on the routine. */
-export function LeaveSheet({ problem, onSave, onDrop, onClose }: LeaveSheetProps) {
+/** Asked only when changes would be lost, because all others are saved by themselves. */
+export function LeaveSheet({ problem, onDrop, onClose }: LeaveSheetProps) {
   return (
-    <Sheet onClose={onClose} title="Save your changes?" visible>
-      {problem ? <AppText>{`They can’t be saved yet: ${problem}`}</AppText> : null}
-      <Button disabled={problem !== null} kind="main" label="Save" onPress={onSave} />
-      <Button label="Don’t save" onPress={onDrop} />
+    <Sheet onClose={onClose} title="Leave without saving?" visible>
+      <AppText>{`Your changes can’t be saved: ${problem}.`}</AppText>
+      <Button kind="dark" label="Stay and change it" onPress={onClose} />
+      <Button label="Leave without saving" onPress={onDrop} />
     </Sheet>
   );
 }

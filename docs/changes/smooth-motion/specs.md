@@ -11,6 +11,14 @@
 207. **Motion never hides a state.** If it is interrupted, the page shows the right end state. Example: a break starts while the card still fades → the page shows the break. P
 208. **It looks right in dark and light,** with no flash of another color between pages. P
 209. **The tomato button turns one state into the other.** The page is never empty in between. Digits, cards and lines blend, each wide card splits into two, and the tomato turns once. It takes 380 milliseconds. P
-210. **Changing text never moves the page.** The space is kept for the longest text, at any text size. This holds for Start, the Lock page and Routines, where Undo and Save are now always there. P
+210. **Changing text never moves the page.** The space is kept for the longest text, at any text size. This holds for Start, the Lock page and Routines. P
+211. **There is no text below "Slide to start".** This replaces rule 101 for the eye. A screen reader still hears when the phone opens and which bag is used. If a lock can't start, the button says so.
+212. **The arrows are small and the dial is large.** An arrow looks 36 dp high and can be touched on 48 dp. P
+213. **The top of Routines always has 3 places.** A free one shows a plus and adds a routine. With 3 or more there is one free place after them, and they slide sideways. This replaces the first part of rule 162. P
+214. **Changes to a routine are saved by themselves,** 0.6 seconds after the last one, or at once when you leave the page or the app. There is no Undo or Save. This replaces rules 164 and 167. P
+215. **Changes that aren't allowed are not saved,** and the page says why. Leaving then asks: "Leave without saving?". This replaces rule 166. If a lock starts, they are dropped. P
+216. **A changed routine still never starts in the middle** (rule 71), so moving a time past now can't lock the phone.
+217. **A tab stays in its place while its time changes.** The next time the page opens, they are in order of start time.
 
+Rules 211 to 217 were asked for by the owner on 2027-01-01.
 Rules 209 and 210 were asked for by the owner on 2027-01-01, after trying it.

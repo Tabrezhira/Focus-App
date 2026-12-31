@@ -10,7 +10,6 @@ import { PartSquares } from '@/components/part-squares';
 import { PixelText } from '@/components/pixel-text';
 import { Ruler } from '@/components/ruler';
 import { SlideButton } from '@/components/slide-button';
-import { SteadyText } from '@/components/steady-text';
 import { TopBar } from '@/components/top-bar';
 import { startPomodoro, startSession } from '@/features/session/session-state';
 import { getBags } from '@/lib/api/apps';
@@ -36,10 +35,6 @@ import { LengthCards } from './length-cards';
 import { ModeLayer } from './mode-layer';
 import { PomodoroCards } from './pomodoro-cards';
 import { usePomodoro } from './use-pomodoro';
-
-/** As long as these texts can get. */
-const LONGEST_OPENS = 'Opens at 00:00 tomorrow';
-const LONGEST_PLAN = 'First break 00:00 to 00:00 · Done at 00:00 tomorrow';
 
 /** The clock, updated often enough for a time in minutes. */
 function useNow(): Date {
@@ -111,8 +106,8 @@ export function StartScreen() {
   }
 
   const turn = useMotion(isOn ? 1 : 0, { speed: 'turn' });
-  const about = (when: string, isLong = false) =>
-    `${when}${isLong ? '\n' : '. '}${bagText(bags.chosen, packed.length)}. You can’t cancel once it starts.`;
+  // Only read aloud. For the eye, the page has no text below the button.
+  const about = `${isOn ? planText(now, pomodoro) : opensText(now, minutes)}. ${bagText(bags.chosen, packed.length)}. You can’t cancel once it starts.`;
   const lengthCards = { minutes, onChoose: jumpTo, onCustom: () => setIsCustom(true) };
   const pomodoroCards = {
     onCycles: more.chooseCycles,
@@ -127,28 +122,15 @@ export function StartScreen() {
       footer={
         <>
           <SlideButton
-            label="Slide to start"
+            label={failed ? 'Could not start. Try again.' : 'Slide to start'}
             onDone={start}
-            spoken={
+            spoken={`${
               isOn
                 ? `Start Pomodoro, ${spokenPomodoro(pomodoro)}`
                 : // As in "45 minute lock", without the s.
                   `Start ${spokenLength(minutes).replace(/s\b/g, '')} lock`
-            }
+            }. ${about}`}
           />
-          {/* The longest texts keep the space, so the page stays still when this one changes. */}
-          <SteadyText
-            accessibilityLiveRegion={failed ? 'polite' : 'none'}
-            longest={[about(LONGEST_OPENS), about(LONGEST_PLAN, true)]}
-            muted={!failed}
-            style={styles.center}
-          >
-            {failed
-              ? 'The lock could not start. Try again.'
-              : isOn
-                ? about(planText(now, pomodoro), true)
-                : about(opensText(now, minutes))}
-          </SteadyText>
         </>
       }
     >
@@ -232,11 +214,10 @@ export function StartScreen() {
 }
 
 const styles = StyleSheet.create({
-  center: { textAlign: 'center' },
   fill: { flex: 1 },
   clock: { minHeight: 144, paddingVertical: 0 },
   numbers: { flex: 1, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' },
   squares: { position: 'absolute', bottom: 13, left: 0, right: 0 },
   choices: { flexGrow: 1, minHeight: 260, flexDirection: 'row', gap: 8 },
-  ruler: { width: 88 },
+  ruler: { width: 100 },
 });

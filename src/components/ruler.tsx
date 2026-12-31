@@ -17,6 +17,9 @@ import { Icon } from './icon';
 
 // Whole pixels, because Android rounds the distance between two stops.
 const SPACE = PixelRatio.roundToNearestPixel(10);
+/** The arrows look smaller than what can be touched. */
+const ARROW_HEIGHT = 36;
+const BEYOND = (TOUCH_SIZE - ARROW_HEIGHT) / 2;
 
 interface RulerProps {
   label: string;
@@ -161,6 +164,7 @@ export function Ruler(props: RulerProps) {
               accessibilityRole="button"
               accessibilityState={{ disabled: isOff }}
               delayLongPress={350}
+              hitSlop={{ top: by === 1 ? 2 * BEYOND : 0, bottom: by === 1 ? 0 : 2 * BEYOND }}
               key={by}
               onLongPress={() => setHeld(by)}
               onPress={() => stepBy(by)}
@@ -168,7 +172,7 @@ export function Ruler(props: RulerProps) {
               // Never really switched off, because then a held arrow would not notice that it is let go.
               style={[styles.arrow, isOff ? styles.off : null]}
             >
-              <Icon color={colors.text} name={by === 1 ? 'up' : 'down'} size={24} />
+              <Icon color={colors.text} name={by === 1 ? 'up' : 'down'} size={20} />
             </Pressable>
           );
         })}
@@ -182,17 +186,17 @@ const styles = StyleSheet.create({
   box: { flex: 1, minHeight: 100, overflow: 'hidden', borderRadius: radius.card },
   space: { height: SPACE, alignItems: 'center', justifyContent: 'center' },
   outside: { position: 'absolute', left: 0, right: 0 },
-  line: { width: 28, height: 2, borderRadius: 1 },
-  longLine: { width: 52, height: 2, borderRadius: 1 },
+  line: { width: 36, height: 2, borderRadius: 1 },
+  longLine: { width: 60, height: 2, borderRadius: 1 },
   needle: {
     position: 'absolute',
     left: '50%',
-    width: 56,
+    width: 68,
     height: 6,
-    marginLeft: -28,
+    marginLeft: -34,
     borderRadius: 3,
   },
   arrows: { borderRadius: radius.card, paddingVertical: 2 },
-  arrow: { minHeight: TOUCH_SIZE, alignItems: 'center', justifyContent: 'center' },
+  arrow: { height: ARROW_HEIGHT, alignItems: 'center', justifyContent: 'center' },
   off: { opacity: 0.35 },
 });

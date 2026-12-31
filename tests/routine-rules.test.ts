@@ -14,6 +14,7 @@ import {
   TEMPLATES,
   timesText,
   type RoutineTimes,
+  keepOrder,
 } from '@/lib/rules/routines';
 
 const times = (days: number[], start: string, end: string): RoutineTimes => ({ days, start, end });
@@ -175,4 +176,12 @@ it('knows if something was changed, but not only the order of the days', () => {
   expect(isChanged(work, { ...work, end: '11:05' })).toBe(true);
   expect(isChanged(work, { ...work, name: 'Work' })).toBe(true);
   expect(isChanged(work, { ...work, name: ' Deep Work  Morning ' })).toBe(false);
+});
+
+it('keeps every tab in its place while times change, with a new one last', () => {
+  const one = { id: 'a' };
+  const two = { id: 'b' };
+  const three = { id: 'c' };
+  expect(keepOrder([one, two], [two, three, one])).toEqual([one, two, three]);
+  expect(keepOrder([one, two, three], [three, one])).toEqual([one, three]);
 });
