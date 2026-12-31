@@ -1,5 +1,28 @@
-// Rules for parachutes: at most 1 is held, and a refill comes on the 1st if none is held then.
+// Rules for parachutes and shields: at most 3 of each are held, and every 7 days in a row give one of each.
+// A parachute also comes on the 1st if none is held then.
 import { localDay } from './sessions';
+
+/** Most parachutes, and most shields, that can be held. */
+export const MAX_HELD = 3;
+
+/** Days in a row for one of each. */
+export const DAYS_TO_EARN = 7;
+
+/** Days until the next one, after this many days in a row. */
+export const daysToNext = (streak: number): number => DAYS_TO_EARN - (streak % DAYS_TO_EARN);
+
+/** What a streak can earn. */
+export type Reward = 'parachute' | 'shield';
+
+/** What the Done page says about it, or null if nothing was earned. */
+export const earnedText = (earned: Reward[]): string | null =>
+  earned.length > 0
+    ? `You earned ${earned.map((one) => `a ${one}`).join(' and ')} for ${DAYS_TO_EARN} days in a row`
+    : null;
+
+/** Whether the day that made the streak this long earns one more. */
+export const earnsOne = (streak: number, held: number): boolean =>
+  streak > 0 && streak % DAYS_TO_EARN === 0 && held < MAX_HELD;
 
 const monthOf = (date: Date) => localDay(date).slice(0, 7);
 
@@ -41,13 +64,8 @@ export function shortDate(day: string): string {
   return `${date} ${monthName(month)}`;
 }
 
-/** The parachute button on the Lock screen, and the line below it. */
-export function parachuteButton({ held, nextRefill }: { held: number; nextRefill: string }): {
-  isOff: boolean;
-  label: string;
-  note: string;
-} {
-  return held < 1
-    ? { isOff: true, label: 'No parachute left', note: `Next refill: ${shortDate(nextRefill)}` }
-    : { isOff: false, label: `Use parachute (${held} left)`, note: 'There is no cancel button.' };
+/** How to get the next one, for the Lock page when none is left. */
+export function nextText({ daysToNext, nextRefill }: { daysToNext: number; nextRefill: string }) {
+  const days = `${daysToNext} more ${daysToNext === 1 ? 'day' : 'days'}`;
+  return `Next one: ${days} in a row, or ${shortDate(nextRefill)}`;
 }

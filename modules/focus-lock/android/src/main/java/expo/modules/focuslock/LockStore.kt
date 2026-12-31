@@ -24,6 +24,10 @@ class LockStore(private val context: Context) {
       endWall = prefs.getLong("endWall", 0),
       bootCount = prefs.getInt("bootCount", 0),
       allowed = prefs.getStringSet("allowed", emptySet()).orEmpty().toSet(),
+      timesLonger = prefs.getInt("timesLonger", 0),
+      isFromRoutine = prefs.getBoolean("isFromRoutine", false),
+      focusMs = prefs.getLong("focusPartMs", 0),
+      breakMs = prefs.getLong("breakPartMs", 0),
     )
   }
 
@@ -32,15 +36,32 @@ class LockStore(private val context: Context) {
    * A lock from a routine is saved together with its [start] and [turn], so it can't start twice or get lost.
    */
   fun create(id: String, durationMs: Long, allowed: Set<String>, start: RoutineStart? = null, turn: String? = null): Boolean =
+    create(newLock(id, durationMs, allowed).copy(isFromRoutine = start != null), start, turn)
+
+  /** Starts a Pomodoro. Returns false if a lock is already saved. */
+  fun createPomodoro(id: String, focusMs: Long, breakMs: Long, cycles: Int, allowed: Set<String>): Boolean =
+    create(newLock(id, PomodoroRules.lengthMs(focusMs, breakMs, cycles), allowed).copy(focusMs = focusMs, breakMs = breakMs))
+
+  private fun newLock(id: String, durationMs: Long, allowed: Set<String>): LockState {
+    val now = SystemClock.elapsedRealtime()
+    return LockState(id, durationMs, now, now + durationMs, System.currentTimeMillis() + durationMs, bootCount(), allowed)
+  }
+
+  private fun create(lock: LockState, start: RoutineStart? = null, turn: String? = null): Boolean =
     synchronized(LockStore::class.java) {
       if (load() != null) return false
-      val now = SystemClock.elapsedRealtime()
-      val lock = LockState(id, durationMs, now, now + durationMs, System.currentTimeMillis() + durationMs, bootCount(), allowed)
       val edit = prefs.edit().remove("focusedMs").put(lock)
       if (start != null) edit.putStringSet("starts", texts("starts") + start.toText())
       if (turn != null) edit.putStringSet("handled", texts("handled") + turn)
       edit.commit()
     }
+
+  /** Makes lock [id] 15 minutes longer. Returns false if that isn't allowed, for example because it has just ended. */
+  fun makeLonger(id: String): Boolean = synchronized(LockStore::class.java) {
+    val lock = load()?.takeIf { it.id == id } ?: return false
+    val longer = LockRules.longer(lock, SystemClock.elapsedRealtime(), System.currentTimeMillis(), bootCount())
+    longer?.let(::save) != null
+  }
 
   /**
    * Ends lock [id] and keeps how it ended, in one write. Returns false if that lock is no longer running,
@@ -53,7 +74,7 @@ class LockStore(private val context: Context) {
     skippedTurns: Set<String> = emptySet(),
   ): Boolean = synchronized(LockStore::class.java) {
     val lock = load()?.takeIf { it.id == id } ?: return false
-    val ending = Ending(id, reason, focusedMs ?: LockRules.focusedMs(lock, remainingMs()), System.currentTimeMillis())
+    val ending = Ending(id, reason, focusedMs ?: LockRules.focusedMs(lock, remainingMs()), System.currentTimeMillis(), lock.timesLonger)
     prefs.edit()
       .remove("id")
       .putStringSet("endings", texts("endings") + ending.toText())
@@ -82,12 +103,17 @@ class LockStore(private val context: Context) {
       prefs.edit().putStringSet("routines", value.map { it.toText() }.toSet()).commit()
     }
 
-  /** The packed apps as last seen. The real list can't be read before the first unlock after a restart. */
-  var lastSuitcase: Set<String>
-    get() = texts("suitcase")
-    set(value) {
-      if (value != texts("suitcase")) prefs.edit().putStringSet("suitcase", value).commit()
-    }
+  /** The bag that a lock uses, 1 to 3. */
+  val chosenBag: Int get() = prefs.getInt("bag", 1)
+
+  /** The apps in the chosen bag as last seen. The real list can't be read before the first unlock after a restart. */
+  val lastPacked: Set<String> get() = texts("suitcase")
+
+  /** Remembers the chosen bag and its apps, in one write. */
+  fun rememberBag(bag: Int, apps: Set<String>) {
+    if (bag == chosenBag && apps == lastPacked) return
+    prefs.edit().putInt("bag", bag).putStringSet("suitcase", apps).commit()
+  }
 
   /** The floating timer's switch in Settings, sent by the app. */
   var floatingTimer: Boolean
@@ -98,6 +124,16 @@ class LockStore(private val context: Context) {
   var timerPlace: Pair<Float, Float>
     get() = prefs.getFloat("timerAcross", 1f) to prefs.getFloat("timerDown", 0f)
     set(value) = prefs.edit().putFloat("timerAcross", value.first).putFloat("timerDown", value.second).apply()
+
+  /** False if messages about breaks must be silent. The same switch as for clicks in Settings, sent by the app. */
+  var messageSound: Boolean
+    get() = prefs.getBoolean("messageSound", true)
+    set(value) = prefs.edit().putBoolean("messageSound", value).apply()
+
+  /** The last message about a break, so a restart doesn't show it again. */
+  var lastBreakMessage: String?
+    get() = prefs.getString("breakMessage", null)
+    set(value) = prefs.edit().putString("breakMessage", value).apply()
 
   /** Turns that started, or were skipped with a parachute. */
   val handledTurns: Set<String> get() = texts("handled")
@@ -142,9 +178,17 @@ class LockStore(private val context: Context) {
   }
 
   /** Time left in the saved lock, 0 if none. */
-  fun remainingMs(): Long = load()?.let {
-    LockRules.remainingMs(it, SystemClock.elapsedRealtime(), System.currentTimeMillis(), bootCount())
-  } ?: 0
+  fun remainingMs(): Long = load()?.let(::remainingMs) ?: 0
+
+  /** Time left in [lock], as it was when it was read. */
+  fun remainingMs(lock: LockState): Long =
+    LockRules.remainingMs(lock, SystemClock.elapsedRealtime(), System.currentTimeMillis(), bootCount())
+
+  /** The part that [lock] is in now. */
+  fun part(lock: LockState): Part = PomodoroRules.partAt(lock, remainingMs(lock))
+
+  /** Time left in the part that is going on, 0 if there is no lock. */
+  fun partRemainingMs(): Long = load()?.let(::part)?.leftMs ?: 0
 
   /** Switches the saved lock to the current internal timer if the phone was restarted. */
   fun reanchorAfterRestart() {
@@ -195,6 +239,10 @@ class LockStore(private val context: Context) {
       .putLong("endWall", lock.endWall)
       .putInt("bootCount", lock.bootCount)
       .putStringSet("allowed", lock.allowed)
+      .putInt("timesLonger", lock.timesLonger)
+      .putBoolean("isFromRoutine", lock.isFromRoutine)
+      .putLong("focusPartMs", lock.focusMs)
+      .putLong("breakPartMs", lock.breakMs)
 
   private fun texts(name: String): Set<String> = prefs.getStringSet(name, emptySet()).orEmpty().toSet()
 

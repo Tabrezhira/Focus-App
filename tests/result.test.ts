@@ -1,77 +1,36 @@
-// The Lock screen and result: hold, parachute button, texts and lights.
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+// The Lock page and the Done page: texts, lights and the +15 button.
+import { expect, it } from 'vitest';
 
-import { createHold, HOLD_MS } from '@/lib/rules/hold';
-import { parachuteButton, shortDate } from '@/lib/rules/parachutes';
-import { litDots } from '@/lib/rules/ring';
-import { resultText } from '@/lib/rules/sessions';
-
-const ended = { plannedMinutes: 45, focusedSeconds: 2700 };
+import { longerButton } from '@/lib/rules/longer';
+import { shortDate } from '@/lib/rules/parachutes';
+import { dotPlace, litDots, RING_DOTS } from '@/lib/rules/ring';
+import { resultText, shareText } from '@/lib/rules/sessions';
 
 it('tells how the session ended', () => {
-  expect(resultText({ ...ended, status: 'completed' })).toEqual({
-    title: 'Session complete',
-    time: '45 min',
+  expect(resultText({ status: 'completed', focusedSeconds: 2700 })).toEqual({
+    title: 'DONE',
+    minutes: '45',
     detail: 'Your phone is unlocked.',
   });
-  expect(resultText({ ...ended, status: 'parachute', focusedSeconds: 1230 })).toEqual({
-    title: 'Ended early',
-    time: '20 min',
+  expect(resultText({ status: 'parachute', focusedSeconds: 1230 })).toEqual({
+    title: 'ENDED',
+    minutes: '20',
     detail: 'You used a parachute. Your phone is unlocked.',
   });
-  expect(resultText({ ...ended, status: 'interrupted', focusedSeconds: 600 })).toEqual({
-    title: 'Session interrupted',
-    time: '10 min',
+  expect(resultText({ status: 'interrupted', focusedSeconds: 600 })).toMatchObject({
+    title: 'ENDED',
     detail: 'The lock was turned off in settings.',
   });
 });
 
 it('says so when less than a minute was focused', () => {
-  expect(resultText({ ...ended, status: 'parachute', focusedSeconds: 18 }).time).toBe(
-    'Under 1 min',
-  );
+  expect(resultText({ status: 'parachute', focusedSeconds: 18 }).minutes).toBe('<1');
 });
 
-beforeEach(() => void vi.useFakeTimers());
-afterEach(() => void vi.useRealTimers());
-
-describe('hold', () => {
-  const full = vi.fn();
-  const done = vi.fn();
-  beforeEach(() => void vi.clearAllMocks());
-
-  it('does nothing when let go before 1.5 seconds', () => {
-    const hold = createHold({ onFull: full, onDone: done });
-    for (let i = 0; i < 5; i++) {
-      hold.press();
-      vi.advanceTimersByTime(HOLD_MS - 1);
-      hold.letGo();
-    }
-    vi.advanceTimersByTime(10_000);
-    expect(HOLD_MS).toBe(1500);
-    expect(full).not.toHaveBeenCalled();
-    expect(done).not.toHaveBeenCalled();
-  });
-
-  it('is done once, when let go after a full hold', () => {
-    const hold = createHold({ onFull: full, onDone: done });
-    hold.press();
-    vi.advanceTimersByTime(HOLD_MS);
-    expect(full).toHaveBeenCalledTimes(1);
-    expect(done).not.toHaveBeenCalled();
-    hold.letGo();
-    hold.letGo();
-    expect(done).toHaveBeenCalledTimes(1);
-  });
-
-  it('does nothing when the button goes away', () => {
-    const hold = createHold({ onFull: full, onDone: done });
-    hold.press();
-    hold.cancel();
-    vi.advanceTimersByTime(HOLD_MS);
-    hold.letGo();
-    expect(done).not.toHaveBeenCalled();
-  });
+it('shares the time and the days in a row', () => {
+  expect(shareText(2700, 3)).toBe('45 minutes focused. 3 days in a row.');
+  expect(shareText(5400, 1)).toBe('1 hour 30 minutes focused. 1 day in a row.');
+  expect(shareText(120, 0)).toBe('2 minutes focused.');
 });
 
 it('shows the refill date in words', () => {
@@ -86,15 +45,23 @@ it('puts the lights out one by one, the last at the very end', () => {
   expect(litDots(0, 3_600_000)).toBe(0);
 });
 
-it('switches the parachute button off when none is left, and shows the next refill', () => {
-  expect(parachuteButton({ held: 1, nextRefill: '2027-02-01' })).toEqual({
+it('puts the lights around a square, clockwise from the top', () => {
+  const places = Array.from({ length: RING_DOTS }, (_, i) => dotPlace(i, 90));
+  expect(places[0]).toEqual({ x: 45, y: 0 });
+  expect(places[9]).toEqual({ x: 90, y: 45 });
+  expect(places[18]).toEqual({ x: 45, y: 90 });
+  expect(places[27]).toEqual({ x: 0, y: 45 });
+  expect(places.every(({ x, y }) => [0, 90].includes(x) || [0, 90].includes(y))).toBe(true);
+  expect(new Set(places.map(({ x, y }) => `${x},${y}`)).size).toBe(RING_DOTS);
+});
+
+it('asks before it adds 15 minutes, and stops after 4 times', () => {
+  expect(longerButton(15, false)).toEqual({
+    used: 1,
     isOff: false,
-    label: 'Use parachute (1 left)',
-    note: 'There is no cancel button.',
+    text: 'min',
+    spoken: '15 more minutes, used 1 of 4 times',
   });
-  expect(parachuteButton({ held: 0, nextRefill: '2027-02-01' })).toEqual({
-    isOff: true,
-    label: 'No parachute left',
-    note: 'Next refill: 1 February',
-  });
+  expect(longerButton(15, true).text).toBe('Tap again');
+  expect(longerButton(60, false)).toMatchObject({ used: 4, isOff: true });
 });

@@ -28,7 +28,7 @@ describe('home page', () => {
   const calm = { isLocked: false, hasResult: false, isAsking: false };
 
   it('is the dial when nothing else is going on', () => {
-    expect(homePage(calm)).toBe('dial');
+    expect(homePage(calm)).toBe('start');
   });
 
   it('is always the Lock screen during a lock', () => {

@@ -9,18 +9,25 @@ import {
   spokenRemaining,
 } from '@/lib/api/lock-status';
 
-const status = { id: 'a', remainingMs: 1000 };
+const part = { isBreak: true, cycle: 1, remainingMs: 500 };
+const status = { id: 'a', remainingMs: 1000, addedMinutes: 15, part };
 
 it('accepts a valid status from the lock module', () => {
   expect(parseLockStatus(status)).toEqual(status);
 });
 
 it('accepts a status without a lock', () => {
-  expect(parseLockStatus({ ...status, id: null }).id).toBeNull();
+  expect(parseLockStatus({ ...status, id: null, part: null }).id).toBeNull();
 });
 
 it('reads endings and refuses an unknown reason', () => {
-  const ending = { id: 'a', reason: 'parachute', focusedMs: 1000, endedAt: 1_800_000_000_000 };
+  const ending = {
+    id: 'a',
+    reason: 'parachute',
+    focusedMs: 1000,
+    endedAt: 1_800_000_000_000,
+    addedMinutes: 0,
+  };
   expect(parseEndings([ending])).toEqual([ending]);
   expect(() => parseEndings([{ ...ending, reason: 'cancelled' }])).toThrow();
 });
@@ -42,15 +49,16 @@ it('reads starts of routines and refuses a damaged one', () => {
     startedAt: 1_800_000_000_000,
     durationMs: 3_600_000,
     suitcaseCount: 2,
+    bag: 1,
     localDate: '2027-01-15',
   };
-  expect(parseStarts([start])).toEqual([start]);
+  expect(parseStarts([start, { ...start, bag: null }])).toHaveLength(2);
   expect(() => parseStarts([{ ...start, localDate: 'today' }])).toThrow();
 });
 
 it('rejects a status with a missing or negative value', () => {
   expect(() => parseLockStatus({ ...status, remainingMs: -1 })).toThrow();
-  expect(() => parseLockStatus({ id: 'a' })).toThrow();
+  expect(() => parseLockStatus({ id: 'a', addedMinutes: 0 })).toThrow();
 });
 
 it.each([

@@ -39,9 +39,9 @@ object RoutineKeeper {
   private fun start(context: Context, store: LockStore, step: Step.Start, now: Long, today: LocalDate): Boolean {
     val id = UUID.randomUUID().toString()
     val turn = step.turn
-    val allowed = suitcase(context, store)
+    val allowed = packed(context, store)
     // Today and not the turn's day, because a late start can be after midnight.
-    val start = RoutineStart(id, turn.routine.id, now, step.durationMs, allowed.size, today)
+    val start = RoutineStart(id, turn.routine.id, now, step.durationMs, allowed.size, today, store.chosenBag)
     if (!store.create(id, step.durationMs, allowed, start, turn.key)) return false
     return try {
       LockService.start(context)
@@ -67,12 +67,12 @@ object RoutineKeeper {
     show()
   }
 
-  /** The packed apps. Before the first unlock after a restart, the ones that were packed before it. */
-  fun suitcase(context: Context, store: LockStore): Set<String> {
+  /** The apps in the chosen bag. Before the first unlock after a restart, the ones that were in it before. */
+  fun packed(context: Context, store: LockStore): Set<String> {
     if (context.getSystemService(UserManager::class.java).isUserUnlocked) {
-      store.lastSuitcase = InstalledApps(context).suitcase().toSet()
+      store.rememberBag(store.chosenBag, InstalledApps(context).chosenBag().toSet())
     }
-    return store.lastSuitcase
+    return store.lastPacked
   }
 
   // Always 24-hour, like the rest of the app.

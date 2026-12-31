@@ -11,18 +11,18 @@ flowchart TD
   A([App opened]) --> C{All permissions on?}
   C -->|No| D[Allow access]
   C -->|Yes| F[Focus dial]
-  D -->|All steps ticked| E[Suitcase: pack up to 4 apps]
+  D -->|All steps ticked| E[Bags: pack up to 6 apps in each of 3 bags]
   D -->|A step is missing| D
   E --> F
   F -->|Change apps| E
   F -->|Set 5 to 180 min, tap Start| G[Lock screen]
-  G -->|Opens an allowed app| H([Suitcase app opens])
+  G -->|Opens an allowed app| H([Packed app opens])
   H --> G
   G -->|Opens any other app| I[Blocked app]
   I --> G
   G -->|Timer ends| J([Phone unlocks])
   J --> K[Session complete]
-  G -->|Hold 1.5 s, parachute left| L([Parachute used, phone unlocks])
+  G -->|Slide to exit, parachute left| L([Parachute used, phone unlocks])
   L --> K
   G -->|Permission removed in phone settings| M([Session marked interrupted])
   M --> K

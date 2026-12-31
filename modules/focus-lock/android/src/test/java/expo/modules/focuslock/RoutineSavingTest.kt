@@ -11,12 +11,15 @@ import org.junit.Test
 class RoutineSavingTest {
   private val routine =
     Routine("r1", "Read | relax", setOf(MONDAY, SUNDAY), LocalTime.of(22, 30), LocalTime.of(7, 5), since = 1_800_000_000_000)
-  private val start = RoutineStart("s1", "r1", 1_800_000_000_000, 3_600_000, suitcaseCount = 3, date = LocalDate.of(2027, 1, 4))
+  private val start = RoutineStart("s1", "r1", 1_800_000_000_000, 3_600_000, suitcaseCount = 3, date = LocalDate.of(2027, 1, 4), bag = 2)
 
   @Test fun `a routine comes back the same after saving, also with a bar in its name`() =
     assertEquals(routine, Routine.fromText(routine.toText()))
 
   @Test fun `a start comes back the same after saving`() = assertEquals(start, RoutineStart.fromText(start.toText()))
+
+  @Test fun `reads a start that was saved by version 0_5`() =
+    assertEquals(start.copy(bag = null), RoutineStart.fromText("s1|r1|1800000000000|3600000|3|2027-01-04"))
 
   @Test fun `ignores text it can't read`() {
     assertNull(Routine.fromText(""))

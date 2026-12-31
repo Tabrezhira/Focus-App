@@ -51,13 +51,13 @@ class BlockedCover(private val context: Context, private val remainingMs: () -> 
       WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
       WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
       PixelFormat.OPAQUE,
-    )
+    ).apply { windowAnimations = R.style.FocusLockOverlay }
     windows.addView(page, params)
     view = page
     this.app = app
   }
 
-  /** Removes the page. */
+  /** Removes the page. Android fades it out afterwards, when it can't be touched any more. */
   fun hide() {
     // Android may already have removed it, if the permission was turned off.
     view?.takeIf { it.isAttachedToWindow }?.let(windows::removeViewImmediate)
@@ -84,9 +84,9 @@ class BlockedCover(private val context: Context, private val remainingMs: () -> 
     addView(text("You're focusing until $untilText.", 16f, OverlayStyle.MUTED, style.textFont, Typeface.NORMAL))
   }
 
-  private fun closeButton() = text("Close", 16f, OverlayStyle.ON_ACCENT, style.numberFont, Typeface.BOLD).apply {
+  private fun closeButton() = text("Close", 16f, OverlayStyle.ON_ACCENT, style.textFont, Typeface.BOLD).apply {
     val shape = GradientDrawable().apply {
-      cornerRadius = dp(12).toFloat()
+      cornerRadius = dp(16).toFloat()
       setColor(OverlayStyle.ACCENT)
     }
     background = RippleDrawable(ColorStateList.valueOf(Color.argb(60, 0, 0, 0)), shape, null)

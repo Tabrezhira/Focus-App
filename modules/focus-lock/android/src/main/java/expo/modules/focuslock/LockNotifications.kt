@@ -15,28 +15,50 @@ class LockNotifications(private val context: Context) {
   private var warnedAbout: String? = "unknown"
 
   /** Always visible during a lock. Android needs it to keep the service running. */
-  fun running(untilText: String): Notification {
+  fun running(untilText: String, isBreak: Boolean): Notification {
     manager.createNotificationChannel(
       NotificationChannel("lock", "Running lock", NotificationManager.IMPORTANCE_LOW),
     )
-    return builder("lock", "Phone locked", "Until $untilText")
+    val (title, text) = if (isBreak) "Break" to "Your phone locks at $untilText" else "Phone locked" to "Until $untilText"
+    return builder("lock", title, text)
       .setContentIntent(openApp())
       .setOngoing(true)
       .build()
   }
 
   /** Asks the user to turn a permission back on. Tapping it opens the right phone setting. */
-  fun warn(permission: String) {
-    if (warnedAbout == permission) return
+  fun warn(permission: String, isBreak: Boolean) {
+    val about = "$permission $isBreak"
+    if (warnedAbout == about) return
     manager.createNotificationChannel(
       NotificationChannel("warning", "Lock warnings", NotificationManager.IMPORTANCE_HIGH),
     )
-    val warning = builder("warning", "Turn on ${nameOf(permission)}", "Your session ends in 1 minute without it.")
+    val text = if (isBreak) "Your phone can't lock again without it." else "Your session ends in 1 minute without it."
+    val warning = builder("warning", "Turn on ${nameOf(permission)}", text)
       .setContentIntent(open(Permissions(context).settingsIntent(permission)))
       .build()
     manager.notify(WARNING, warning)
-    warnedAbout = permission
+    warnedAbout = about
   }
+
+  /** Says that a break started or is almost over. It goes away when the phone locks at [time], in [leftMs]. */
+  fun showBreak(message: BreakMessage, time: String, leftMs: Long, withSound: Boolean) {
+    // Android can't change the sound of a channel later, so there are two.
+    val channel = if (withSound) "break" else "break_silent"
+    val importance = if (withSound) NotificationManager.IMPORTANCE_DEFAULT else NotificationManager.IMPORTANCE_LOW
+    manager.createNotificationChannel(
+      NotificationChannel(channel, if (withSound) "Pomodoro breaks" else "Pomodoro breaks, silent", importance),
+    )
+    val shown = when (message) {
+      BreakMessage.STARTED -> builder(channel, "Break", "Your phone is open until $time.")
+      BreakMessage.ENDS_SOON -> builder(channel, "Your phone locks at $time", "Your break is almost over.")
+    }
+    // Removed first, because Android may keep quiet about a message that only changes.
+    manager.cancel(BREAK)
+    manager.notify(BREAK, shown.setContentIntent(openApp()).setAutoCancel(true).setTimeoutAfter(leftMs.coerceAtLeast(1)).build())
+  }
+
+  fun hideBreak() = manager.cancel(BREAK)
 
   /** Says that a routine starts soon. */
   fun announce(turn: Turn, time: String) {
@@ -112,5 +134,6 @@ class LockNotifications(private val context: Context) {
     private const val WARNING = 2
     private const val COMPLETED = 3
     private const val ROUTINE = 4
+    private const val BREAK = 5
   }
 }

@@ -12,10 +12,19 @@ data class LockState(
   val endWall: Long,
   val bootCount: Int,
   val allowed: Set<String>,
+  /** How often it was made 15 minutes longer. [durationMs] and both end times already have that time in them. */
+  val timesLonger: Int = 0,
+  val isFromRoutine: Boolean = false,
+  /** The length of one focus part and one break of a Pomodoro. Both are 0 in a normal lock. */
+  val focusMs: Long = 0,
+  val breakMs: Long = 0,
 )
 
 object LockRules {
   private const val CLOCK_DRIFT_MS = 1_000L
+  const val MINUTES_LONGER = 15
+  private const val LONGER_MS = MINUTES_LONGER * 60_000L
+  private const val MAX_TIMES_LONGER = 4
   private val PHONE_CLOCKS =
     setOf("com.sec.android.app.clockpackage", "com.google.android.deskclock", "com.android.deskclock")
 
@@ -67,8 +76,8 @@ object LockRules {
   /** Only the test version has a way to cancel a lock. */
   fun canCancel(packageName: String): Boolean = packageName.endsWith(".test")
 
-  /** Time that has passed during the lock. */
-  fun focusedMs(lock: LockState, remainingMs: Long): Long = lock.durationMs - remainingMs
+  /** Time focused so far. The breaks of a Pomodoro don't count. */
+  fun focusedMs(lock: LockState, remainingMs: Long): Long = PomodoroRules.focusedMs(lock, remainingMs)
 
   /** How a lock that lost its service must end, or null if it continues. */
   fun endingAfterStop(remainingMs: Long, forceStopped: Boolean): EndReason? = when {
@@ -80,6 +89,22 @@ object LockRules {
   /** A parachute pulled when the time is already up isn't used. */
   fun reasonForParachute(remainingMs: Long): EndReason =
     if (remainingMs == 0L) EndReason.COMPLETED else EndReason.PARACHUTE
+
+  /**
+   * The lock with 15 more minutes, or null if that isn't allowed: its time is up, it was made longer 4 times,
+   * it is a Pomodoro, or a routine started it. The end only ever moves later.
+   */
+  fun longer(lock: LockState, nowElapsed: Long, nowWall: Long, bootCount: Int): LockState? {
+    if (lock.isFromRoutine || lock.focusMs > 0 || lock.timesLonger >= MAX_TIMES_LONGER) return null
+    if (remainingMs(lock, nowElapsed, nowWall, bootCount) == 0L) return null
+    val now = if (isSameBoot(lock, nowElapsed, bootCount)) lock else reanchor(lock, nowElapsed, nowWall, bootCount)
+    return now.copy(
+      durationMs = now.durationMs + LONGER_MS,
+      endElapsed = now.endElapsed + LONGER_MS,
+      endWall = now.endWall + LONGER_MS,
+      timesLonger = now.timesLonger + 1,
+    )
+  }
 
   /** Moves a lock onto the current internal timer after a restart. */
   fun reanchor(lock: LockState, nowElapsed: Long, nowWall: Long, bootCount: Int): LockState {

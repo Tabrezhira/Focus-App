@@ -1,8 +1,8 @@
 // Colors, sizes and spacing from ui-theme/theme.json, the single source for the app's look.
 import theme from '../../ui-theme/theme.json';
 
-/** Colors for the light and dark themes. */
-export const colors = { light: theme.light, dark: theme.dark };
+/** Colors for the light and dark themes, and for the pages during and after a lock. */
+export const colors = { light: theme.light, dark: theme.dark, black: theme.black };
 
 /** One theme's colors. */
 export type ThemeColors = typeof theme.light;

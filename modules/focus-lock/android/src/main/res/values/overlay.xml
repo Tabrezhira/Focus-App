@@ -1,0 +1,6 @@
+<resources>
+  <!-- For the blocked page and the floating timer. There is no enter animation, so an app is covered at once. -->
+  <style name="FocusLockOverlay">
+    <item name="android:windowExitAnimation">@anim/focus_lock_fade_out</item>
+  </style>
+</resources>

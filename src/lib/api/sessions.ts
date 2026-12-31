@@ -4,11 +4,13 @@ import {
   clearEnding,
   clearStart,
   endWithParachute,
+  extendLock,
   getEndings,
   getLockStatus,
   getStarts,
   resumeLock,
   startLock,
+  startPomodoro,
 } from './lock';
 import { newId } from './new-id';
 import { createSessions } from './session-store';
@@ -21,8 +23,13 @@ export function getSessions() {
     db: openDb(),
     lock: {
       start: startLock,
+      startPomodoro,
       resume: resumeLock,
-      runningId: () => getLockStatus().id,
+      running: () => {
+        const { id, addedMinutes } = getLockStatus();
+        return id === null ? null : { id, addedMinutes };
+      },
+      extend: extendLock,
       endWithParachute,
       listEndings: getEndings,
       clearEnding,

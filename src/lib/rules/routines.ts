@@ -49,7 +49,7 @@ const minuteOf = (time: string): number => {
 };
 
 /** Length in minutes. The same start and end is a whole day, which is too long to save. */
-function lengthOf({ start, end }: RoutineTimes): number {
+function lengthOf({ start, end }: Pick<RoutineTimes, 'start' | 'end'>): number {
   const length = minuteOf(end) - minuteOf(start);
   return length > 0 ? length : length + DAY;
 }
@@ -72,6 +72,17 @@ export function problemWith(times: RoutineTimes, others: readonly RoutineDraft[]
   if (lengthOf(times) > LONGEST) return `Must be ${LONGEST / 60} hours or shorter`;
   const other = others.find((routine) => overlap(times, routine));
   return other ? `Overlaps ${other.name}` : null;
+}
+
+/** Why a draft can't be saved, or null. The id is left out for a new routine, which is switched on when saved. */
+export function problemIn(
+  draft: RoutineTimes,
+  id: string | undefined,
+  routines: readonly (RoutineDraft & { id: string; isActive: boolean })[],
+): string | null {
+  // Overlaps don't matter for a routine that is switched off.
+  const isActive = id ? routines.find((one) => one.id === id)?.isActive : true;
+  return problemWith(draft, isActive ? routines.filter((r) => r.isActive && r.id !== id) : []);
 }
 
 /** The name to save: on one line, at most 40 characters, never empty. */
@@ -103,18 +114,120 @@ export function daysText(days: readonly number[]): string {
   return names.length > 0 ? `${names.join(', ')} and ${last}` : last;
 }
 
-/** How long and when it locks, for example "Locks for 1 h 30 min, Monday to Friday". */
-export function lengthText(times: RoutineTimes): string {
+/** How long a routine locks, for example "1 h 30 min". */
+export function shortLength(times: Pick<RoutineTimes, 'start' | 'end'>): string {
   const length = lengthOf(times);
-  const parts = [
+  return [
     length >= 60 ? `${Math.floor(length / 60)} h` : '',
     length % 60 > 0 ? `${length % 60} min` : '',
-  ];
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
+
+/** How long and when it locks, for example "Locks for 1 h 30 min, Monday to Friday". */
+export function lengthText(times: RoutineTimes): string {
   const days = daysText(times.days);
-  return `Locks for ${parts.filter(Boolean).join(' ')}${days ? `, ${days}` : ''}`;
+  return `Locks for ${shortLength(times)}${days ? `, ${days}` : ''}`;
 }
 
 /** Start and end, for example "22:30 to 07:00 next day". */
 export function timesText({ start, end }: RoutineTimes): string {
   return `${start} to ${end}${minuteOf(end) <= minuteOf(start) ? ' next day' : ''}`;
+}
+
+/** Minutes from one line of the time ruler to the next. */
+const STEP = 5;
+
+/** The last line of the time ruler, for 23:55. */
+export const LAST_LINE = DAY / STEP - 1;
+
+/** The line of a time, or the nearest one. */
+export const lineOf = (time: string): number =>
+  Math.min(LAST_LINE, Math.round(minuteOf(time) / STEP));
+
+/** The time of a line, for example 09:05. */
+export function timeOf(line: number): string {
+  const minute = line * STEP;
+  return [Math.floor(minute / 60), minute % 60].map((n) => String(n).padStart(2, '0')).join(':');
+}
+
+const HALF_HOURS = 48;
+
+/** The 48 half hours of a day, true where the phone is locked. */
+export function dayLine(times: Pick<RoutineTimes, 'start' | 'end'>): boolean[] {
+  const start = minuteOf(times.start);
+  const length = lengthOf(times);
+  return Array.from({ length: HALF_HOURS }, (_, i) => {
+    // From the start of the routine to this half hour. The day is a circle.
+    const after = (i * 30 - start + DAY) % DAY;
+    return after < length || after > DAY - 30;
+  });
+}
+
+/** The routine that starts next. One that is switched off only if no other is on. */
+export function nextRoutine<T extends RoutineTimes & { isActive: boolean }>(
+  routines: readonly T[],
+  now: Date,
+): T | undefined {
+  // Sunday is 0 on the phone, but the last day here.
+  const minuteNow = ((now.getDay() + 6) % 7) * DAY + now.getHours() * 60 + now.getMinutes();
+  const wait = ({ days, start }: T) =>
+    Math.min(
+      ...days.map((day) => {
+        const until = ((day - 1) * DAY + minuteOf(start) - minuteNow + WEEK) % WEEK;
+        // One that starts this very minute has started already.
+        return until === 0 ? WEEK : until;
+      }),
+    );
+  const active = routines.filter(({ isActive }) => isActive);
+  return [...(active.length > 0 ? active : routines)].sort((a, b) => wait(a) - wait(b))[0];
+}
+
+/** Whether saving would change anything. */
+export function isChanged(saved: RoutineDraft, draft: RoutineDraft): boolean {
+  const text = ({ name, days, start, end }: RoutineDraft) =>
+    JSON.stringify([cleanName(name), [...days].sort(), start, end]);
+  return text(saved) !== text(draft);
+}
+
+/** The new list in the order of the old one, with new ones last. So a tab stays in its place while its time changes. */
+export function keepOrder<T extends { id: string }>(before: readonly T[], now: readonly T[]): T[] {
+  const placeOf = ({ id }: T) => {
+    const place = before.findIndex((one) => one.id === id);
+    return place < 0 ? before.length : place;
+  };
+  return [...now].sort((a, b) => placeOf(a) - placeOf(b));
+}
+
+/** How many places for routines there always are. */
+export const PLACES = 3;
+
+/** As long as the notice before a start, which a routine saved this late doesn't get. */
+const SOON_MINUTES = 5;
+
+/** True if a routine with these days and times would lock the phone within 5 minutes. */
+export function startsSoon(times: Pick<RoutineTimes, 'days' | 'start'>, now: Date): boolean {
+  const today = (now.getDay() + 6) % 7;
+  const minute = today * DAY + now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+  return times.days.some((day) => {
+    const start = (day - 1) * DAY + minuteOf(times.start);
+    const left = (start - minute + WEEK) % WEEK;
+    return left > 0 && left <= SOON_MINUTES;
+  });
+}
+
+/**
+ * What to do with the changes on the page. "soon" is saved only when the page is left on purpose, or the
+ * phone could lock in the middle of making a routine. "stuck" can't be saved, so leaving asks first.
+ */
+export function saveState(page: {
+  hasChanges: boolean;
+  problem: string | null;
+  willBeOn: boolean;
+  isSoon: boolean;
+}): 'saved' | 'stuck' | 'soon' | 'ready' {
+  if (!page.hasChanges) return 'saved';
+  if (page.problem) return 'stuck';
+  return page.willBeOn && page.isSoon ? 'soon' : 'ready';
 }

@@ -51,7 +51,7 @@ class FloatingTimer(service: Context, private val store: LockStore) {
     endDrag()
   }
 
-  private fun timer(): View = CountdownView(context, store::remainingMs) { "$it. Open Focus App" }.apply {
+  private fun timer(): View = CountdownView(context, store::partRemainingMs) { "$it. Open Focus App" }.apply {
     textSize = 16f
     minHeight = style.dp(48)
     setPadding(style.dp(14), style.dp(6), style.dp(16), style.dp(6))
@@ -80,6 +80,7 @@ class FloatingTimer(service: Context, private val store: LockStore) {
     WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, // Typing and touches next to it go to the app below.
     PixelFormat.TRANSLUCENT,
   ).apply {
+    windowAnimations = R.style.FocusLockOverlay
     gravity = Gravity.TOP or Gravity.LEFT
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
       // Counts from the same edges as room(), also while an app hides the phone's bars.

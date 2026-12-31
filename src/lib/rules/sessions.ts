@@ -1,7 +1,17 @@
 // Rules for how a session counts once it has ended.
+import { spokenLength } from './length';
 
 /** How a lock can end. */
 export type EndReason = 'completed' | 'parachute' | 'interrupted';
+
+/** A finished lock of at least this long makes a day of the streak. */
+export const FLOOR_MINUTES = 5;
+
+/** One tap on +15 adds this. */
+export const MINUTES_TO_ADD = 15;
+
+/** Most minutes that can be added to one lock, 4 times 15. */
+export const MAX_ADDED = 60;
 
 /** The time that counts, and whether the day's floor is earned. */
 export function sessionResult(
@@ -10,7 +20,9 @@ export function sessionResult(
   focusedMs: number,
 ): { focusedSeconds: number; earnsFloor: boolean } {
   const planned = plannedMinutes * 60;
-  if (reason === 'completed') return { focusedSeconds: planned, earnsFloor: true };
+  if (reason === 'completed') {
+    return { focusedSeconds: planned, earnsFloor: plannedMinutes >= FLOOR_MINUTES };
+  }
   const soFar = Math.floor(focusedMs / 1000);
   return { focusedSeconds: Math.min(planned, Math.max(0, soFar)), earnsFloor: false };
 }
@@ -21,25 +33,28 @@ export function localDay(date: Date): string {
   return parts.map((n) => String(n).padStart(2, '0')).join('-');
 }
 
-/** What the result page says about an ended session. */
+/** What the Done page says about an ended session. */
 export function resultText(session: { status: EndReason; focusedSeconds: number }): {
   title: string;
-  time: string;
+  /** Big, for example 45. */
+  minutes: string;
   detail: string;
 } {
-  const minutes = Math.floor(session.focusedSeconds / 60);
-  const time = minutes < 1 ? 'Under 1 min' : `${minutes} min`;
-  return {
-    completed: { title: 'Session complete', time, detail: 'Your phone is unlocked.' },
-    parachute: {
-      title: 'Ended early',
-      time,
-      detail: 'You used a parachute. Your phone is unlocked.',
-    },
-    interrupted: {
-      title: 'Session interrupted',
-      time,
-      detail: 'The lock was turned off in settings.',
-    },
+  const whole = Math.floor(session.focusedSeconds / 60);
+  const detail = {
+    completed: 'Your phone is unlocked.',
+    parachute: 'You used a parachute. Your phone is unlocked.',
+    interrupted: 'The lock was turned off in settings.',
   }[session.status];
+  return {
+    title: session.status === 'completed' ? 'DONE' : 'ENDED',
+    minutes: whole < 1 ? '<1' : String(whole),
+    detail,
+  };
+}
+
+/** The text for Android's share window. */
+export function shareText(focusedSeconds: number, streak: number): string {
+  const focused = `${spokenLength(Math.floor(focusedSeconds / 60))} focused.`;
+  return streak === 0 ? focused : `${focused} ${streak} ${streak === 1 ? 'day' : 'days'} in a row.`;
 }

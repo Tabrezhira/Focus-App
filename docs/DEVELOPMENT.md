@@ -11,6 +11,12 @@ Status: Draft 2 · 2026-12-29
 | 2 | Tower | Done | `docs/changes/archive/2026-12-29-batch-2-tower/` | Yes, 2026-12-29 | Yes, 2026-12-29 |
 | 3 | Routines | Done | `docs/changes/archive/2026-12-29-batch-3-routines/` | Yes, 2026-12-29 | Yes, 2026-12-29, with rule 83 and some phone checks skipped |
 | 4 | Floating timer | Done | `docs/changes/archive/2026-12-30-batch-4-floating-timer/` | Yes, 2026-12-30 | Yes, 2026-12-30 |
+| 5 | New look and Start page | Done | `docs/changes/archive/2026-12-31-batch-5-new-look/` | Yes, 2026-12-31 | Yes, 2026-12-31 |
+| 6 | Bags, Lock page, earned parachutes, Done page | Done | `docs/changes/archive/2026-12-31-batch-6-bags-lock/` | Yes, 2026-12-31 | Yes, 2026-12-31 |
+| 7 | Stats, Streak page with shields, Routines page | Done | `docs/changes/archive/2026-12-31-batch-7-stats-streak-routines/` | Yes, 2026-12-31 | Yes, 2026-12-31 |
+| 8 | Pomodoro | Building | `docs/changes/batch-8-pomodoro/` | Yes, 2026-12-31 | No |
+| 8b | Smooth motion | Built, being checked | `docs/changes/smooth-motion/` | 2026-12-31 | No |
+| 9 | Dim screen and sounds | Planned | `docs/changes/v2-new-look/` | Overall plan, 2026-12-31 | No |
 
 Batch 0 tests blocking first because it is the biggest risk. If it isn't reliable on the owner's phone, stop and show the owner the options before Batch 1.
 
@@ -23,20 +29,21 @@ Batch 0 tests blocking first because it is the biggest risk. If it isn't reliabl
 
 ## Features
 - **Completed:** Lock, Settings, Tower, Routines and the floating timer. Rules are in `docs/specs/`.
-- **Pending:** nothing planned. Version 0.4.0 has everything.
+- **Pending:** version 2, Batches 7 to 9. Payments and the Play Store come after it. Version 0.4.0 has everything.
 
 ## Known issues
 - If the phone's text size is changed while the floating timer shows, the timer keeps its old size until it is shown again.
 - **Version 0.3.0 covers the phone's Clock app during a lock,** although rule 79 says it stays open. Found on 2026-12-30 and fixed for 0.4.0.
 - **After a restart, apps can be used for about 12 seconds** after the PIN is entered. It was 53 seconds. The lock now starts before the PIN, but the phone is so busy just after unlocking that one check took 9.5 seconds.
+- **After an update during a lock, Android can be late in telling the app.** Once, YouTube was open for about 10 seconds until Focus App was opened. In the other tries the lock was back in about a second. Only installing an update does this.
 - Now and then a check comes up to 2 seconds late while the phone is busy, so a blocked app can show for about 2 seconds.
 - Android 10 can't tell the app about a force stop. There, the lock continues when the app is opened. The owner's phone has Android 17.
 - In split screen next to Focus App, a blocked app that opens a second copy of its own page may be uncovered. Full screen is not affected. Not seen on the phone.
 - **Never install the daily version 0.1.0.** It has the double tap problem below. It was replaced by 0.2.0 on 2026-12-29 and its file was taken off GitHub.
+- The daily version 0.7.0 was installed over 0.6.0 on 2026-12-31. It opens with its data. No lock was tried with this exact file.
 - The daily version 0.4.0 was installed over 0.3.0 on the owner's phone on 2026-12-30 and opens on the dial. A lock was not tried with this exact file yet.
 - Up to version 0.2.0 the phone's Clock app is covered during a lock. A ringing alarm can still be stopped: tried on the phone on 2026-12-29, its popup and its full page with the screen off both show above the cover. Rule 79 opens the Clock app too.
-- If the phone's date was ahead when a session finished, that floor stays on top of the Tower until the date is reached. New floors appear below it.
-- If the app is first opened two or more days after a session ended, its result can show a new floor together with "Streak: 0 days".
+- If a lock of 5 minutes or more finishes while the phone's date is wrong, that day counts, and shields can be used up for the days before it. Only looking at the app with a wrong date uses up nothing.
 - If the default phone app is changed during a lock, the new one is blocked until the lock ends. Emergency calls and the old one still open.
 
 **Fixed on 2026-12-29**
@@ -110,6 +117,132 @@ Batch 0 tests blocking first because it is the biggest risk. If it isn't reliabl
 | 2026-12-29 | Start session and the bottom bar ignore taps in the first half second after their page appears | A double tap must never start a lock that can't be cancelled |
 | 2026-12-29 | The bottom bar is our own small part, not a library's tabs | The start page must keep deciding between Lock screen, result and dial |
 | 2026-12-29 | Only Usage access and Display over other apps can end a lock when turned off | Owner. Blocking works without the other two |
+| 2026-12-31 | `focus_sessions` already accepts the source `pomodoro` | The table is rebuilt only once for version 2 |
+| 2026-12-31 | Links between tables are off while the tables change, and checked before each step is saved | Dropping a table would empty every link to it |
+| 2026-12-31 | The slide button starts the lock when the finger lifts | A button that disappears under a finger makes the app miss the next tap |
+| 2026-12-31 | A session keeps its chosen length and its added minutes apart | The chosen length has a limit of 12 hours, and history shows both |
+| 2026-12-31 | The chosen bag's number is kept in the storage that opens before the first unlock | A routine may start right after a restart |
+| 2026-12-31 | Bag 1 keeps the old name of the list in storage | Nothing has to be moved, so nothing can get lost |
+| 2026-12-31 | The parts of a Pomodoro are worked out from the time that has passed, never saved | A second copy could be wrong after a restart |
+| 2026-12-31 | The big number on the Pomodoro page is the part that the slider changes | It must show what the finger does |
+| 2026-12-31 | After a change of the clock in a break, the message about the break goes away | Its time would be wrong. The running message shows the new one |
+
+## Smooth motion: review and phone check, 2026-12-31
+
+The separate review found no way for a double tap to start or end a lock. It found 5 problems, all fixed:
+- In the dark theme a light color could show through while two pages faded.
+- A double tap on "Delete routine" could also hit "Delete", because the panel slid up again under the finger.
+- A quick tap on a panel that was still sliding could be lost. It now starts 24 dp below its place.
+- Turning on less motion in the middle of a motion could leave something half faded.
+- A screen reader lost its place each time focus changed to a break.
+
+Checked on the phone with the sound off, on screen recordings:
+- Pages change in 0.15 to 0.2 seconds, without a flash of another color in light and dark. The orange mark glides.
+- Two quick taps on Stats and Bags open Bags. A double tap on Stats opens it once.
+- Cards, Pomodoro, the Custom panel, the start of a lock, focus to break, the end and the way back to Start fade.
+- YouTube was covered at once, and again at the end of a break. The blocked page faded away after Close or Home.
+- With the phone's animations off, everything changes at once.
+- The bars in Stats grow, and end right when Month and Day are tapped quickly. A day switch tapped 3 times ends right.
+- A double tap on "Delete routine" deletes nothing.
+- Start, Bags, Stats and Custom at 360 dp with 150% text.
+
+Improved on 2027-01-01 after the owner tried it (rules 209 and 210), checked on the phone: Start keeps every place when Pomodoro is switched, also with 150% text on 360 dp. Routines stays still through 7 changes of the days. The message on the Lock page uses the same part, but was not seen there yet.
+
+Rules 211 to 217, checked on the phone on 2027-01-01: a new routine and a changed day were saved without a tap, also when the page was left at once. An overlap was not saved and asked before leaving. With 3 routines the strip slides and one free place follows. The arrows work 8 pixels outside their edge. Start and Routines at 360 dp with 150% text.
+
+Rules 218 to 221, checked on the phone on 2027-01-01: light and dark, 360 dp with 150% text, a fourth place, the switch on a new routine, renaming panel and deleting. Tapping another tab while a ruler still rolls changes only the first routine. Less motion was checked with rule 222.
+
+Rules 222 to 224, checked on the phone on 2027-01-01 with films: every page change to the right and Stats to Start, fast taps, the back button, Settings above Routines, dark, 360 dp with 150% text, less motion, and a Pomodoro lock that was started and ended with "End test lock". Not measured: how long the app takes to open, because that needs a force stop.
+
+Separate review on 2027-01-01, no way found to weaken a lock. Fixed: (1) a new or moved routine could save itself and lock the phone a moment later, while still being made, now rule 226; (2) an edit that became allowed by switching the routine off was not saved, and the back button didn't save or ask; (3) tabs changed places after Settings; (4) long messages could move the Routines page; (5) after a lock the other pages were made at the same time as Start. Seen on the phone: 1 and 2. Checked by tests or reading only: 3, 4 and 5.
+
+Restart in a break on 2027-01-01, with the owner, sound off, 5 minutes of focus and a 10 minute break: restarted at 01:50:30. When the PIN had been entered, the lock service and the "Your phone locks at 02:00" message were back, and YouTube opened. At 02:00:25 the second focus ran with 4:58 left and YouTube was blocked. Ended with "End test lock".
+
+Break that ends with the screen off, same day, sound off, 3 minute break: the screen went off at 02:16:54. At 02:19:49, 15 seconds after the break, it was still off and the message had changed to "Phone locked, Until 02:24". After the owner unlocked the phone, YouTube was blocked with 4:13 left. Ended with "End test lock".
+
+**Decision, 2027-01-01:** the 4 main pages moved from a stack to the JavaScript tabs that come with Expo Router. A stack makes each page new, which left a gap of 0.1 seconds, and fast taps could put pages on top of each other. No package was added.
+
+Not seen on the phone: a real screen reader, and less motion turned on in the middle of a motion.
+
+## Batch 8: review and phone check, 2026-12-31
+
+The separate review found 1 serious problem and 3 small ones. All are fixed:
+- If the clock was turned back in a break, the app that was open could stay open in the next focus part. The lock now keeps reading the open app in a break.
+- The message about a break could stay when a routine started right after a test lock was ended.
+- Messages kept the old time after a change of the clock or time zone.
+- The rule about a permission that is off in a break had no test.
+
+Checked on the phone with the sound off, with Pomodoros of 5 and 1, and 5 and 3 minutes:
+- Focus: YouTube covered with the time until the break, the timer over the packed Calculator, all times on the Lock page.
+- Break: YouTube opened, the timer was gone, the message came in the silent channel, and the break page showed when the phone locks.
+- After the break YouTube was covered again 0.1 s after the alarm, with Focus App in the background. The message was gone.
+- The second message came 1 minute before the end of a 3 minute break. A 1 minute break had only the first.
+- Clock 1 hour back in a break: all times changed with it, the break kept its length, and YouTube was covered 0.1 s after it.
+- Updated from 0.7.0 during a lock, and again during a Pomodoro: the end time was kept.
+- Ended in the second focus part, it counted 5 minutes: the first part, without the break.
+- Start and Lock page at 360 dp with 150% text, Start also in dark.
+- A routine due at 23:10 waited through the focus part and the break. It started by itself once the Pomodoro was ended.
+
+Still to do with the owner, because each needs the PIN: a restart in a break, and a break that starts and ends with the screen off.
+
+A parachute in a break was used on 1 January 2027: the Pomodoro ended, counted 5 minutes, and the break messages were gone.
+
+## Batch 7: review and phone check, 2026-12-31
+
+The separate review found nothing that loses sessions in normal use. It found 6 points, 5 are fixed:
+- Opening the app while the phone's date was wrong could use up shields. Now they are only used up when a later lock counts.
+- Turning the dial on Stats could scroll the page. The same fix is in the slide button.
+- Stats could open a time before the first lock, and could still show yesterday the next morning.
+- A message on the Routines page depended on a hidden read of the database.
+- Not changed: the 7 day switches are about 43 dp wide on a 360 dp phone. `docs/DESIGN.md` lists the exception.
+
+Checked on the phone with the sound off:
+- Updated from 0.6.0 during a lock: it went on with the same end time, and YouTube stayed blocked. In a new lock, the packed Calculator opened. The total time and the bag were kept.
+- Stats: day, month and year agree. The dial turns, also where the page scrolls, and the page stays still.
+- Streak page with a streak of 0.
+- Routines: template, ruler, clock window, saving, Undo, overlap, the question about unsaved changes with the bottom bar and the back button, deleting.
+- A routine started on the second while the clock window was open. The window closed and YouTube was blocked.
+- Stats and Routines at 360 dp with 150% text. Stats, Streak and the top of Routines also in dark.
+
+One more fault found on the phone: the plus button on Routines was too low before the first routine. Fixed.
+
+Not seen on the phone, only tested in code: a streak above 0, shields earned and used, the Done page of a finished lock, more than 3 routines, a real screen reader.
+
+## Batch 6: review and phone check, 2026-12-31
+
+The separate review found no way around the lock and no double saves. It found 5 problems, all fixed:
+- A refill of the 1st was lost if a streak parachute was saved at the same moment.
+- The Done page didn't mention an earned parachute if a later session was shown.
+- With 6 packed apps, the buttons on the Lock page were too narrow on a small phone.
+- A force stop right after +15 could save 15 minutes too little.
+- The end time on the Lock page didn't follow a changed clock.
+
+Checked on the phone with the sound off:
+- Updated from 0.5.0 during a lock: it went on with the same end time. The 4 packed apps were in Bag 1.
+- +15: one tap changes nothing. Two taps move the end on the Lock page, the notification and the blocked page.
+- Bags: Bag 2 is used by the next lock. Its app opens, and an app from Bag 1 is blocked.
+- Slide to exit: a half slide and a tap do nothing. A full slide uses the parachute. With none left, the slider doesn't move.
+- Start, Bags and the Lock page at 360 dp with 150% text.
+- 6 apps in a bag, and the message for a seventh. All buttons on the Lock page stay 48 dp wide on a 360 dp screen.
+- +15 four times: 75 minutes left, then the button is off.
+- Restart during a lock with 15 added minutes: after the PIN the lock was running before the app was opened, still until 21:35. +15 still said 1 of 4 used. After the app was opened, YouTube was covered and a packed app opened.
+
+Not seen on the phone, only tested in code: the DONE page and Share (a finished lock makes a sound, so the owner checks it), an earned parachute, a lock from a routine, a real screen reader.
+
+## Batch 5: review and phone check, 2026-12-31
+
+A separate review found no way to lose data and 7 smaller points. All are fixed: the slider could stop between lines or fight a fast finger, minutes at 12 hours, lost minutes after passing 12 hours, a double tap through a closing sheet, weak contrast of lines and ticks, and the missing row count in the data update.
+
+The phone showed one more fault: the slider grew without end and pushed the cards off the page. Fixed.
+
+Checked without sound on the owner's phone, in the test version:
+- Updated over the old test version with its data: 65 sessions, the floor, parachute, 4 packed apps and last length stayed.
+- Cards, arrows, held arrow, fast drags, Custom up to 12:00 and back. The clock, slider and card always agreed.
+- Two half slides started nothing, a full slide started one lock.
+- Lock page, blocked Calculator, packed Play Store, "End test lock" and the result.
+- Dark and light, 150% text on a 360 dp wide screen.
+
+Not checked: clicks and vibration (the owner does that), a real screen reader (only the names it would read), a lock that finishes by itself, and a restart in this version.
 
 ## Batch 1 phone test, tasks 1 to 5
 Run over USB on 2026-12-29 with the test version.

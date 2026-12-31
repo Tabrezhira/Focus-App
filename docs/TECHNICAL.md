@@ -25,7 +25,7 @@ Phone
 ┌───────────────────────────────────────────┐
 │ Screens (Expo)                            │
 │   └ src/lib/api/                          │
-│       ├ SQLite: sessions, tower, routines │
+│       ├ SQLite: sessions, streak, routines│
 │       └ Lock module (Kotlin)              │
 │           ├ keeps running during a lock   │
 │           ├ checks which app is open      │
@@ -53,6 +53,13 @@ The two have different app IDs, so they can be installed side by side.
 3. If the app isn't allowed, our Blocked app page covers it.
 4. When the timer ends, the service stops and the session is saved.
 
+### Pomodoro
+- The saved lock has the length of one focus part and one break. `partAt` works out the part from the time that has passed, so "now it's a break" is never saved and a restart can't leave it wrong. A normal lock has no lengths and is one long focus part.
+- In a break nothing is covered. The service keeps reading which app is open, so it can cover it when the break ends.
+- `PartAlarm` wakes the phone at each change and 1 minute before a break ends, so messages come with the screen off.
+- Messages have a channel with sound and a silent one. The switch "Sound and vibration" chooses.
+- One Pomodoro is one session. `planned_minutes` is its focus time, and Stats work out the focus parts from the start and the saved lengths.
+
 Android's accessibility service is the backup method. It can react faster, but it can also read the screen, so it is only used if the first method fails the Batch 0 test, and only with the owner's OK.
 
 ### Permissions
@@ -64,7 +71,7 @@ Android's accessibility service is the backup method. It can react faster, but i
 | Notifications | Show that a lock is running | 1 |
 | Unrestricted battery use | Stop the phone from ending the lock | 1 |
 | Start after restart | Continue a lock | 1 |
-| Alarms and reminders | Start routines on time | 3 |
+| Alarms and reminders | Start routines on time, and messages about breaks | 3, 8 |
 
 The app does not ask for internet access in the daily version.
 
@@ -73,28 +80,31 @@ Everything stays on the phone, in the app's private storage. Google's cloud back
 
 | Table | Purpose | Key fields |
 |---|---|---|
-| `settings` | One row of choices | theme, sound_enabled, last_dial_minutes |
+| `settings` | One row of choices | theme, sound_enabled, last_dial_minutes, is_pomodoro, pomodoro_focus, pomodoro_break, pomodoro_cycles |
 | `routines` | Automatic schedules | name, days, start_time, end_time, is_active |
-| `focus_sessions` | Every lock that was started | source, status, planned_minutes, focused_seconds, local_date |
-| `tower_floors` | One floor per focus day | floor_date, session_id |
-| `parachute_events` | Parachutes given and used; the balance is the sum | change, reason, session_id, refill_month |
+| `focus_sessions` | Every lock that was started | source, status, planned_minutes, focused_seconds, local_date, focus_minutes, break_minutes, cycles |
+| `tower_floors` | One row per day that counts for the streak. The old name is kept | floor_date, session_id |
+| `parachute_events` | Parachutes given and used; the balance is the sum | change, reason, session_id, refill_month, earned_on |
+| `shield_events` | Shields given and used; the balance is the sum | change, reason, earned_on, saved_day |
 
-The lock module keeps the Suitcase app list. Table changes use numbered migrations that run when the app opens, and must never lose data.
+The lock module keeps the 3 bags and the chosen one. Table changes use numbered migrations that run when the app opens, and must never lose data.
 
 ## Main functions in `src/lib/api/`
 
 | Function | What it does | Batch |
 |---|---|---|
 | `getPermissionStatus`, `openPermissionSettings` | Permission checklist | 1 |
-| `listApps`, `getSuitcase`, `saveSuitcase` | Suitcase, at most 4 apps | 1 |
+| `listApps`, `getBags`, `saveBag`, `chooseBag` | 3 bags, at most 6 apps each | 1, 6 |
+| `extendLock` | 15 more minutes, at most 4 times | 6 |
 | `startSession`, `getActiveSession`, `finishSession` | The lock | 1 |
+| `startPomodoro` | A lock with breaks | 8 |
 | `useParachute`, `getParachuteBalance` | Early exit and refills | 1 |
 | `getSettings`, `updateSettings` | Theme and sound | 1 |
-| `getTower().read()`, `getTower().after(id)` | The Tower page, and the floor on the result | 2 |
+| `getStats()`: `chart`, `streakPage`, `streak`, `result` | Stats, the Streak page, and the numbers on the Done page | 7 |
 | `getRoutines()`: `list`, `save`, `remove`, `setActive`, `sendAll` | Schedules | 3 |
 
 ## Rules that must always hold
-- Ending a session saves the session, the floor and any parachute together, or not at all.
+- Ending a session saves the session, its day, and any parachute or shield together, or not at all.
 - Only one session can be active at a time.
 - The home screen, Phone, emergency calls, the keyboard and phone Settings are never blocked.
 - The lock uses the phone's internal timer, so changing the clock can't end it early.
@@ -103,7 +113,7 @@ The lock module keeps the Suitcase app list. Table changes use numbered migratio
 
 ## Testing
 - Tests come first for every rule in a change folder.
-- Vitest: timer, streak, floors, parachute balance, routine times, overlaps, migrations.
+- Vitest: timer, streak, shields, stats, parachute balance, routine times, overlaps, migrations.
 - Real phone, every batch: allowed app, blocked app, parachute, app closed, phone restarted, permission removed, low battery mode, no internet, clock changed.
 
 ## Code standards

@@ -4,7 +4,8 @@ import { StyleSheet, Text, type TextProps } from 'react-native';
 import { fonts, textSizes } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
 
-interface AppTextProps extends TextProps {
+/** What a text can be given. */
+export interface AppTextProps extends TextProps {
   /** title and strong stand out, label is for small capitals and numbers. */
   variant?: 'title' | 'strong' | 'body' | 'label';
   /** Quieter color for extra information. */

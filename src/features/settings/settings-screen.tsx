@@ -2,13 +2,14 @@
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Card } from '@/components/card';
 import { Icon } from '@/components/icon';
 import { Page } from '@/components/page';
 import { PageTitle } from '@/components/page-title';
+import { Press } from '@/components/press';
 import { SwitchRow } from '@/components/switch-row';
 import { getSessions } from '@/lib/api/sessions';
 import { getSettings } from '@/lib/api/settings';
@@ -30,20 +31,20 @@ function Row({ label, value, onPress }: { label: string; value: string; onPress?
     </Card>
   );
   return (
-    <Pressable
+    <Press
       accessibilityLabel={`${label}, ${value}`}
       accessibilityRole={onPress ? 'button' : 'text'}
       accessible
       disabled={!onPress}
       onPress={onPress}
-      style={({ pressed }) => (pressed ? styles.pressed : null)}
+      sink={0.98}
     >
       {row}
-    </Pressable>
+    </Press>
   );
 }
 
-/** Opens from the gear on the dial page. */
+/** Opens from the gear at the top of the main pages. */
 export function SettingsScreen() {
   const router = useRouter();
   const theme = useThemeChoice();
@@ -94,7 +95,6 @@ export function SettingsScreen() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  pressed: { transform: [{ scale: 0.98 }] },
   note: { flex: 1, textAlign: 'center' },
   version: { textAlign: 'center' },
 });

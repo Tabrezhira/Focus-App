@@ -29,23 +29,48 @@ class InstalledApps(private val context: Context) {
     return "data:image/png;base64," + Base64.encodeToString(bytes.toByteArray(), Base64.NO_WRAP)
   }
 
-  /** Packed apps, in the order they were packed. */
-  fun suitcase(): List<String> {
-    val saved = prefs.getString("apps", "").orEmpty().split('\n').filter { it.isNotEmpty() }
+  /** The apps in a bag, in the order they were packed. */
+  fun bag(number: Int): List<String> {
+    val saved = prefs.getString(keyOf(number), "").orEmpty().split('\n').filter { it.isNotEmpty() }
     if (saved.isEmpty()) return saved
     // Asks about the packed apps only. Reading every app on the phone is slow, and this runs when a lock starts.
-    return SuitcaseRules.usable(saved, OpenApps(context).alwaysOpen()) { packages.getLaunchIntentForPackage(it) != null }
+    return BagRules.usable(saved, OpenApps(context).alwaysOpen()) { packages.getLaunchIntentForPackage(it) != null }
   }
 
-  /** Saves the packed apps. Returns why it can't, or null if it worked. */
-  fun saveSuitcase(apps: List<String>, isLocked: Boolean): String? {
-    val problem = SuitcaseRules.problem(apps, choices().keys, isLocked)
-    if (problem == null) {
-      prefs.edit().putString("apps", apps.joinToString("\n")).commit()
-      LockStore(context).lastSuitcase = apps.toSet()
+  /** The apps in the bag that a lock uses. */
+  fun chosenBag(): List<String> = bag(LockStore(context).chosenBag)
+
+  /** Saves the apps in a bag. Returns why it can't, or null if it worked. */
+  fun saveBag(number: Int, apps: List<String>): String? {
+    val choices = choices().keys // Before the lock below, because it is slow.
+    return change(number) { store ->
+      val problem = BagRules.problem(apps, choices, isLocked = store.load() != null)
+      if (problem == null) {
+        prefs.edit().putString(keyOf(number), apps.joinToString("\n")).commit()
+        if (number == store.chosenBag) store.rememberBag(number, apps.toSet())
+      }
+      problem
     }
-    return problem
   }
+
+  /** Chooses the bag that the next lock uses. Returns why it can't, or null if it worked. */
+  fun chooseBag(number: Int): String? = change(number) { store ->
+    if (store.load() != null) {
+      "The bag can't change during a lock"
+    } else {
+      store.rememberBag(number, bag(number).toSet())
+      null
+    }
+  }
+
+  // One at a time with the start of a lock, so a routine never starts with half a change.
+  private fun change(number: Int, change: (LockStore) -> String?): String? {
+    if (!BagRules.exists(number)) return "There is no bag $number"
+    return synchronized(LockStore::class.java) { change(LockStore(context)) }
+  }
+
+  // Bag 1 has the name from before there were 3, so the apps packed then are still in it.
+  private fun keyOf(number: Int): String = if (number == 1) "apps" else "apps$number"
 
   /** Opens an app. Returns false if it can't be opened. */
   fun open(app: String): Boolean {

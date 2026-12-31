@@ -1,37 +1,35 @@
-// Rules for the dial: 5 to 180 minutes, in steps of 5.
+// Rules for the round dial: where its marks are, and which one a turning finger reaches. Angles are in degrees.
 
-/** Shortest lock from the dial. */
-export const MIN_MINUTES = 5;
+/** The marks go from the bottom left, over the top, to the bottom right. */
+const FROM = -210;
+const WIDE = 240;
 
-/** Longest lock from the dial. */
-export const MAX_MINUTES = 180;
+/** The angle of a point around the middle, clockwise from the right. */
+export const angleAt = (x: number, y: number): number => (Math.atan2(y, x) * 180) / Math.PI;
 
-const STEP = 5;
+/** The angle of a mark. */
+export const dialAngle = (index: number, count: number): number =>
+  FROM + (WIDE * index) / (count - 1);
 
-/** Moves any wanted length to the nearest one the dial allows. */
-export function setMinutes(wanted: number): number {
-  const stepped = Math.round(wanted / STEP) * STEP;
-  return Math.min(MAX_MINUTES, Math.max(MIN_MINUTES, stepped));
+/** Where a mark is, from the middle. */
+export function dialPoint(index: number, count: number, radius: number): { x: number; y: number } {
+  const angle = (dialAngle(index, count) * Math.PI) / 180;
+  return { x: radius * Math.cos(angle), y: radius * Math.sin(angle) };
 }
 
-/** Every length on the dial, one for each tick. */
-export const STEPS: readonly number[] = Array.from(
-  { length: (MAX_MINUTES - MIN_MINUTES) / STEP + 1 },
-  (_, i) => MIN_MINUTES + i * STEP,
-);
-
-/** The tick that belongs to a length. The first tick is 0. */
-export function stepOf(minutes: number): number {
-  return (setMinutes(minutes) - MIN_MINUTES) / STEP;
+/** A finger on the dial. The place is a mark, or somewhere between two. */
+export interface Turn {
+  angle: number;
+  place: number;
 }
 
-/** The length under the needle after turning the dial this far, with ticks this far apart. */
-export function minutesAt(turned: number, tickSpace: number): number {
-  return setMinutes(MIN_MINUTES + Math.round(turned / tickSpace) * STEP);
-}
+/** The finger may come down anywhere. Only its movement counts. */
+export const startTurn = (angle: number, place: number): Turn => ({ angle, place });
 
-/** The time the phone would open again, for example 18:46. */
-export function unlockTime(now: Date, minutes: number): string {
-  const end = new Date(now.getTime() + minutes * 60_000);
-  return [end.getHours(), end.getMinutes()].map((n) => String(n).padStart(2, '0')).join(':');
+/** Follows the finger. At an end it stays there, so turning back works at once. */
+export function turnTo(turn: Turn, angle: number, count: number): Turn {
+  // The short way around, also where 180 becomes -180.
+  const moved = ((angle - turn.angle + 540) % 360) - 180;
+  const place = turn.place + (moved * (count - 1)) / WIDE;
+  return { angle, place: Math.min(count - 1, Math.max(0, place)) };
 }

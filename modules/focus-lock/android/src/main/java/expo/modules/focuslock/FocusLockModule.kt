@@ -2,6 +2,7 @@
 package expo.modules.focuslock
 
 import android.content.Context
+import android.util.Log
 import expo.modules.kotlin.Promise
 import expo.modules.kotlin.exception.CodedException
 import expo.modules.kotlin.exception.Exceptions
@@ -42,11 +43,13 @@ class FocusLockModule : Module() {
       // A message about a routine that was changed or switched off is no longer true.
       (store.routines - changed.toSet()).forEach { LockNotifications(context).hideRoutine(it.id) }
       store.routines = changed
-      RoutineKeeper.suitcase(context, store) // Keeps a copy for a start right after a restart.
+      RoutineKeeper.packed(context, store) // Keeps a copy for a start right after a restart.
       RoutineKeeper.check(context)
     }
 
     // The switch in Settings. Called after a change and when the app opens.
+    Function("setMessageSound") { on: Boolean -> LockStore(context).messageSound = on }
+
     Function("setFloatingTimer") { on: Boolean -> LockStore(context).floatingTimer = on }
 
     Function("getStarts") {
@@ -58,6 +61,7 @@ class FocusLockModule : Module() {
           "durationMs" to it.durationMs,
           "suitcaseCount" to it.suitcaseCount,
           "localDate" to it.date.toString(),
+          "bag" to it.bag,
         )
       }
     }
@@ -80,20 +84,41 @@ class FocusLockModule : Module() {
 
     Function("startLock") { id: String, minutes: Int ->
       if (minutes !in 1..MAX_MINUTES) throw CodedException("A lock must last 1 to $MAX_MINUTES minutes")
-      if (!LockStore(context).create(id, minutes * 60_000L, InstalledApps(context).suitcase().toSet())) {
-        throw CodedException("A lock is already running")
+      begin(id, LockStore(context).create(id, minutes * 60_000L, InstalledApps(context).chosenBag().toSet()))
+    }
+
+    Function("startPomodoro") { id: String, focusMinutes: Int, breakMinutes: Int, cycles: Int ->
+      if (focusMinutes !in 5..60 || breakMinutes !in 1..30 || cycles !in 2..8) {
+        throw CodedException("A Pomodoro can't have these times")
       }
-      try {
-        LockService.start(context)
-      } catch (e: RuntimeException) {
-        LockStore(context).cancelStart(id)
-        throw CodedException("The lock could not start", e)
-      }
+      val allowed = InstalledApps(context).chosenBag().toSet()
+      begin(id, LockStore(context).createPomodoro(id, focusMinutes * 60_000L, breakMinutes * 60_000L, cycles, allowed))
     }
 
     Function("getStatus") {
       val store = LockStore(context)
-      mapOf("id" to store.load()?.id, "remainingMs" to store.remainingMs())
+      val lock = store.load()
+      mapOf(
+        "id" to lock?.id,
+        "remainingMs" to (lock?.let(store::remainingMs) ?: 0),
+        "part" to lock?.let(store::part)?.let {
+          mapOf("isBreak" to it.isBreak, "cycle" to it.cycle, "remainingMs" to it.leftMs)
+        },
+        "addedMinutes" to (lock?.timesLonger ?: 0) * LockRules.MINUTES_LONGER,
+      )
+    }
+
+    // Makes the lock 15 minutes longer. False if it had already ended.
+    Function("extendLock") { id: String ->
+      val isLonger = LockStore(context).makeLonger(id)
+      if (isLonger) {
+        try {
+          LockService.start(context) // Shows the new end in the notification.
+        } catch (e: RuntimeException) {
+          Log.w("FocusLock", "The notification still shows the old end", e)
+        }
+      }
+      isLonger
     }
 
     // True if the lock really ended because of the parachute.
@@ -106,6 +131,7 @@ class FocusLockModule : Module() {
           "reason" to it.reason.name.lowercase(),
           "focusedMs" to it.focusedMs,
           "endedAt" to it.endedAt,
+          "addedMinutes" to it.timesLonger * LockRules.MINUTES_LONGER,
         )
       }
     }
@@ -121,12 +147,16 @@ class FocusLockModule : Module() {
 
     AsyncFunction("getAppIcon") { app: String -> InstalledApps(context).icon(app) }
 
-    Function("getSuitcase") { InstalledApps(context).suitcase() }
-
-    Function("saveSuitcase") { apps: List<String> ->
-      InstalledApps(context).saveSuitcase(apps, isLocked = LockStore(context).load() != null)
-        ?.let { throw CodedException(it) }
+    Function("getBags") {
+      val apps = InstalledApps(context)
+      mapOf("chosen" to LockStore(context).chosenBag, "bags" to (1..BagRules.BAGS).map(apps::bag))
     }
+
+    Function("saveBag") { bag: Int, apps: List<String> ->
+      InstalledApps(context).saveBag(bag, apps)?.let { throw CodedException(it) }
+    }
+
+    Function("chooseBag") { bag: Int -> InstalledApps(context).chooseBag(bag)?.let { throw CodedException(it) } }
 
     Function("openApp") { app: String -> InstalledApps(context).open(app) }
 
@@ -137,6 +167,17 @@ class FocusLockModule : Module() {
       if (!LockRules.canCancel(context.packageName)) throw CodedException("Only the test version can end a lock")
       val store = LockStore(context)
       store.load()?.let { store.end(it.id, EndReason.INTERRUPTED) }
+    }
+  }
+
+  /** Starts the service for a lock that was just saved. */
+  private fun begin(id: String, isSaved: Boolean) {
+    if (!isSaved) throw CodedException("A lock is already running")
+    try {
+      LockService.start(context)
+    } catch (e: RuntimeException) {
+      LockStore(context).cancelStart(id)
+      throw CodedException("The lock could not start", e)
     }
   }
 

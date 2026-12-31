@@ -1,0 +1,125 @@
+// The three small windows of the Routines page: a new routine, its name, and changes that can't be saved.
+import { useState } from 'react';
+import { StyleSheet, TextInput } from 'react-native';
+
+import { AppText } from '@/components/app-text';
+import { Button } from '@/components/button';
+import { Press } from '@/components/press';
+import { Sheet } from '@/components/sheet';
+import {
+  DEFAULT_NAME,
+  daysText,
+  LONGEST_NAME,
+  TEMPLATES,
+  timesText,
+  type RoutineDraft,
+} from '@/lib/rules/routines';
+import { fonts, radius, textSizes } from '@/theme/tokens';
+import { useThemeColors } from '@/theme/use-theme-colors';
+
+/** What an empty routine starts with. */
+const BLANK: RoutineDraft = { name: '', days: [1, 2, 3, 4, 5], start: '20:00', end: '21:30' };
+
+interface NewSheetProps {
+  onChoose: (draft: RoutineDraft) => void;
+  onClose: () => void;
+}
+
+/** An empty routine or a template. Everything can still be changed afterwards. */
+export function NewSheet({ onChoose, onClose }: NewSheetProps) {
+  const colors = useThemeColors();
+  const choice = (title: string, detail: string, draft: RoutineDraft) => (
+    <Press
+      accessibilityLabel={`${title}, ${detail}`}
+      accessibilityRole="button"
+      key={title}
+      onPress={() => onChoose(draft)}
+      sink={0.98}
+      style={[styles.choice, { backgroundColor: colors.card }]}
+    >
+      <AppText variant="strong">{title}</AppText>
+      <AppText muted>{detail}</AppText>
+    </Press>
+  );
+  return (
+    <Sheet onClose={onClose} title="New routine" visible>
+      {TEMPLATES.map((one) => choice(one.name, `${timesText(one)}, ${daysText(one.days)}`, one))}
+      {choice('Empty routine', 'Choose everything yourself', BLANK)}
+    </Sheet>
+  );
+}
+
+interface NameSheetProps {
+  name: string;
+  onRename: (name: string) => void;
+  /** Left out for a routine that isn't saved yet. */
+  onDelete?: () => void;
+  onClose: () => void;
+}
+
+/** Changes the name, or deletes the routine after asking. */
+export function NameSheet({ name, onRename, onDelete, onClose }: NameSheetProps) {
+  const colors = useThemeColors();
+  const [text, setText] = useState(name);
+  const [isAsking, setIsAsking] = useState(false);
+  if (isAsking && onDelete) {
+    return (
+      <Sheet onClose={onClose} title="Delete this routine?" visible>
+        <AppText>{`${name} will not lock your phone again. Its past sessions stay.`}</AppText>
+        <Button kind="dark" label="Delete" onPress={onDelete} />
+        <Button label="Keep it" onPress={onClose} />
+      </Sheet>
+    );
+  }
+  return (
+    <Sheet onClose={onClose} title="Name" visible>
+      <TextInput
+        accessibilityLabel="Name"
+        cursorColor={colors.accent}
+        maxLength={LONGEST_NAME}
+        onChangeText={setText}
+        onSubmitEditing={() => onRename(text)}
+        placeholder={DEFAULT_NAME}
+        placeholderTextColor={colors.textMuted}
+        returnKeyType="done"
+        style={[
+          styles.name,
+          { backgroundColor: colors.card, borderColor: colors.textMuted, color: colors.text },
+        ]}
+        value={text}
+      />
+      <Button kind="dark" label="Use this name" onPress={() => onRename(text)} />
+      {onDelete ? <Button label="Delete routine" onPress={() => setIsAsking(true)} /> : null}
+    </Sheet>
+  );
+}
+
+interface LeaveSheetProps {
+  /** Why the changes can't be saved. */
+  problem: string;
+  onDrop: () => void;
+  onClose: () => void;
+}
+
+/** Asked only when changes would be lost, because all others are saved by themselves. */
+export function LeaveSheet({ problem, onDrop, onClose }: LeaveSheetProps) {
+  return (
+    <Sheet onClose={onClose} title="Leave without saving?" visible>
+      <AppText>{`Your changes can’t be saved: ${problem}.`}</AppText>
+      <Button kind="dark" label="Stay and change it" onPress={onClose} />
+      <Button label="Leave without saving" onPress={onDrop} />
+    </Sheet>
+  );
+}
+
+const styles = StyleSheet.create({
+  choice: { gap: 2, paddingHorizontal: 16, paddingVertical: 12, borderRadius: radius.button },
+  name: {
+    minHeight: 52,
+    paddingHorizontal: 16,
+    borderRadius: radius.button,
+    borderWidth: 1,
+    fontFamily: fonts.text,
+    fontSize: textSizes.bodyLarge,
+  },
+});

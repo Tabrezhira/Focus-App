@@ -14,7 +14,7 @@ const fontFamily = (name: string, folder: string, weights: Record<number, string
 const config: ExpoConfig = {
   name: isDaily ? 'Focus App' : 'Focus App Test',
   slug: 'focus-app',
-  version: '0.4.0',
+  version: '0.8.0',
   orientation: 'portrait',
   icon: './assets/images/icon.png',
   scheme: isDaily ? 'focusapp' : 'focusapp-test',
@@ -23,10 +23,10 @@ const config: ExpoConfig = {
   android: {
     // Separate IDs let both versions sit side by side with separate data.
     package: isDaily ? 'app.focus.personal' : 'app.focus.personal.test',
-    versionCode: 4,
+    versionCode: 8,
     // Keeps focus history out of Google's cloud backup.
     allowBackup: false,
-    // The dial's light vibration.
+    // The light vibration while choosing a length.
     permissions: ['android.permission.VIBRATE'],
     // Expo adds storage access by default. The test version keeps internet for the dev server.
     blockedPermissions: [
@@ -46,7 +46,7 @@ const config: ExpoConfig = {
     ['expo-navigation-bar', { enforceContrast: false }],
     // Android 10 is the oldest version the lock module supports.
     ['expo-build-properties', { android: { minSdkVersion: 29 } }],
-    // The dial's clicks. Never the microphone or sound in the background.
+    // The clicks while choosing a length. Never the microphone or sound in the background.
     [
       'expo-audio',
       { microphonePermission: false, recordAudioAndroid: false, enableBackgroundPlayback: false },

@@ -53,5 +53,6 @@
       </intent-filter>
     </receiver>
     <receiver android:name=".RoutineAlarm" android:directBootAware="true" android:exported="false" />
+    <receiver android:name=".PartAlarm" android:directBootAware="true" android:exported="false" />
   </application>
 </manifest>

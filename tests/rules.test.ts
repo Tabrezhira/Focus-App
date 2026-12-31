@@ -1,54 +1,60 @@
-// The dial, parachute and session rules.
+// The parachute, bag and session rules.
 import { describe, expect, it } from 'vitest';
 
-import { minutesAt, setMinutes, stepOf, STEPS, unlockTime } from '@/lib/rules/dial';
-import { nextRefillDay, refillMonth } from '@/lib/rules/parachutes';
+import { addApp, bagText, MAX_APPS, packedIn, parseBags } from '@/lib/rules/bags';
+import {
+  daysToNext,
+  earnsOne,
+  MAX_HELD,
+  nextRefillDay,
+  nextText,
+  refillMonth,
+} from '@/lib/rules/parachutes';
 import { localDay, sessionResult } from '@/lib/rules/sessions';
-import { addApp, MAX_APPS } from '@/lib/rules/suitcase';
 
-describe('dial', () => {
-  it.each([
-    [175 + 15, 180],
-    [5 - 15, 5],
-    [45 + 5, 50],
-    [47.4, 45],
-    [48, 50],
-  ])('turns %d into %d minutes', (wanted, minutes) => {
-    expect(setMinutes(wanted)).toBe(minutes);
-  });
-
-  it('has one tick for every length from 5 to 180', () => {
-    expect(STEPS).toHaveLength(36);
-    expect([STEPS[0], STEPS.at(-1)]).toEqual([5, 180]);
-    expect(stepOf(45)).toBe(8);
-  });
-
-  it.each([
-    [0, 5],
-    [8 * 20, 45],
-    [8 * 20 + 9, 45],
-    [8 * 20 + 11, 50],
-    [-50, 5],
-    [99_999, 180],
-  ])('reads %d dp of turning as %d minutes, with ticks 20 dp apart', (turned, minutes) => {
-    expect(minutesAt(turned, 20)).toBe(minutes);
-  });
-
-  it('shows the unlock time', () => {
-    expect(unlockTime(new Date(2027, 0, 5, 18, 1), 45)).toBe('18:46');
-    expect(unlockTime(new Date(2027, 0, 5, 23, 30), 60)).toBe('00:30');
-  });
-});
-
-describe('suitcase', () => {
-  it('takes 4 apps and refuses a fifth', () => {
-    const four = ['a', 'b', 'c', 'd'].reduce<string[]>((apps, app) => addApp(apps, app) ?? [], []);
-    expect(four).toHaveLength(MAX_APPS);
-    expect(addApp(four, 'e')).toBeNull();
+describe('bags', () => {
+  it('takes 6 apps and refuses a seventh', () => {
+    const six = [...'abcdef'].reduce<string[]>((apps, app) => addApp(apps, app) ?? [], []);
+    expect(six).toHaveLength(MAX_APPS);
+    expect(addApp(six, 'g')).toBeNull();
   });
 
   it('does not pack the same app twice', () => {
     expect(addApp(['a'], 'a')).toEqual(['a']);
+  });
+
+  it('reads the bags and gives the apps of the chosen one', () => {
+    const bags = parseBags({ chosen: 2, bags: [['a'], ['a', 'b'], []] });
+    expect(packedIn(bags)).toEqual(['a', 'b']);
+    expect(() => parseBags({ chosen: 4, bags: [[], [], []] })).toThrow();
+    expect(() => parseBags({ chosen: 1, bags: [[]] })).toThrow();
+  });
+
+  it('says which bag a lock uses, and what an empty one means', () => {
+    expect(bagText(1, 4)).toBe('Bag 1, 4 apps');
+    expect(bagText(3, 1)).toBe('Bag 3, 1 app');
+    expect(bagText(2, 0)).toBe('Bag 2 is empty, so only Phone, Clock and Settings work');
+  });
+});
+
+describe('parachutes for a streak', () => {
+  it('come on every 7th day, while there is room', () => {
+    expect([0, 6, 7, 8, 14].map((days) => earnsOne(days, 1))).toEqual([
+      false,
+      false,
+      true,
+      false,
+      true,
+    ]);
+    expect(earnsOne(7, MAX_HELD)).toBe(false);
+  });
+
+  it('say how many days are left', () => {
+    expect([0, 3, 6, 7].map(daysToNext)).toEqual([7, 4, 1, 7]);
+    expect(nextText({ daysToNext: 4, nextRefill: '2027-02-01' })).toBe(
+      'Next one: 4 more days in a row, or 1 February',
+    );
+    expect(nextText({ daysToNext: 1, nextRefill: '2027-02-01' })).toContain('1 more day in');
   });
 });
 
@@ -83,6 +89,11 @@ describe('parachute refills', () => {
 describe('session results', () => {
   it('counts all planned time and earns a floor when the timer ends', () => {
     expect(sessionResult('completed', 45, 0)).toEqual({ focusedSeconds: 2700, earnsFloor: true });
+  });
+
+  it('earns a floor from 5 minutes, and counts the time of shorter ones', () => {
+    expect(sessionResult('completed', 5, 0).earnsFloor).toBe(true);
+    expect(sessionResult('completed', 4, 0)).toEqual({ focusedSeconds: 240, earnsFloor: false });
   });
 
   it.each(['parachute', 'interrupted'] as const)(
