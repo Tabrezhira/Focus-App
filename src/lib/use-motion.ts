@@ -16,7 +16,10 @@ interface MotionOptions {
 /** Fast at first and soft at the end. */
 const soften = (part: number) => 1 - (1 - part) ** 3;
 
-/** Moves a value and returns what stops it. */
+/**
+ * Moves a value and returns what stops it. With 0 milliseconds it still runs as a motion, because a motion
+ * that Android was stopped in reports its last place late, and that would undo a value that was only set.
+ */
 export function moveTo(value: Animated.Value, toValue: number, duration: number, byAndroid = true) {
   const motion = Animated.timing(value, {
     toValue,
@@ -33,12 +36,6 @@ export function useMotion(target: number, options: MotionOptions = {}): Animated
   const { speed = 'small', from = target, isColor = false } = options;
   const duration = motionMs(speed, useLessMotion());
   const [value] = useState(() => new Animated.Value(duration === 0 ? target : from));
-  useEffect(() => {
-    if (duration === 0) {
-      value.setValue(target);
-      return undefined;
-    }
-    return moveTo(value, target, duration, !isColor);
-  }, [value, target, duration, isColor]);
+  useEffect(() => moveTo(value, target, duration, !isColor), [value, target, duration, isColor]);
   return value;
 }
