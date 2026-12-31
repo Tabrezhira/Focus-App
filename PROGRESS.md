@@ -2,8 +2,8 @@
 Current: Batch 6, bags, Lock page and Done page · change docs/changes/batch-6-bags-lock/, approved by the owner on 2026-12-31
 
 - [x] 1 to 6. Data, lock module and pages, with tests (adc881c, 442025c)
-- [ ] 7. Silent phone checks   ← next
-- [ ] 8. Separate review, fixes and docs
+- [ ] 7. Silent phone checks   ← next: only the restart is left, after +15. The owner enters the PIN. Results are in docs/DEVELOPMENT.md
+- [x] 8. Separate review and fixes (ac7ac84), docs
 - [ ] 9. The owner tries it and approves
 
 Last update: 2026-12-31 · branch feat/v2-new-look, not pushed
@@ -17,7 +17,7 @@ Last update: 2026-12-31 · branch feat/v2-new-look, not pushed
 
 Notes:
 - **The owner skipped the remaining sound checks, the overnight routine and the parachute in a routine.** docs/DEVELOPMENT.md lists what was not seen on a phone. Never run sound tests yourself.
-- The test version on the phone is Batch 5, labelled 0.5.0. Switched-off test alarms named FocusTest are still in its Clock app: delete only those. The 06:00 alarm is the owner's.
+- The test version on the phone is Batch 6, labelled 0.6.0. Switched-off test alarms named FocusTest are still in its Clock app: delete only those. The 06:00 alarm is the owner's.
 - After a restart the phone's USB answers only once the PIN is entered.
 - The daily version 0.5.0 (dist/focus-app.apk, SHA-256 55777018…) was installed over 0.4.0 on 2026-12-31. It opens with its data. GitHub still has 0.4.0. Never install 0.1.0: it has the double tap problem.
 - android/ is the test variant. `pnpm build:daily` makes the daily one.

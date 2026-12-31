@@ -121,6 +121,26 @@ Batch 0 tests blocking first because it is the biggest risk. If it isn't reliabl
 | 2026-12-31 | The chosen bag's number is kept in the storage that opens before the first unlock | A routine may start right after a restart |
 | 2026-12-31 | Bag 1 keeps the old name of the list in storage | Nothing has to be moved, so nothing can get lost |
 
+## Batch 6: review and phone check, 2026-12-31
+
+The separate review found no way around the lock and no double saves. It found 5 problems, all fixed:
+- A refill of the 1st was lost if a streak parachute was saved at the same moment.
+- The Done page didn't mention an earned parachute if a later session was shown.
+- With 6 packed apps, the buttons on the Lock page were too narrow on a small phone.
+- A force stop right after +15 could save 15 minutes too little.
+- The end time on the Lock page didn't follow a changed clock.
+
+Checked on the phone with the sound off:
+- Updated from 0.5.0 during a lock: it went on with the same end time. The 4 packed apps were in Bag 1.
+- +15: one tap changes nothing. Two taps move the end on the Lock page, the notification and the blocked page.
+- Bags: Bag 2 is used by the next lock. Its app opens, and an app from Bag 1 is blocked.
+- Slide to exit: a half slide and a tap do nothing. A full slide uses the parachute. With none left, the slider doesn't move.
+- Start, Bags and the Lock page at 360 dp with 150% text.
+- 6 apps in a bag, and the message for a seventh. All buttons on the Lock page stay 48 dp wide on a 360 dp screen.
+- +15 four times: 75 minutes left, then the button is off.
+
+Not seen on the phone, only tested in code: the DONE page and Share (a finished lock makes a sound, so the owner checks it), an earned parachute, a lock from a routine, a real screen reader.
+
 ## Batch 5: review and phone check, 2026-12-31
 
 A separate review found no way to lose data and 7 smaller points. All are fixed: the slider could stop between lines or fight a fast finger, minutes at 12 hours, lost minutes after passing 12 hours, a double tap through a closing sheet, weak contrast of lines and ticks, and the missing row count in the data update.
