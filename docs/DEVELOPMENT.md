@@ -131,7 +131,7 @@ The separate review found nothing that loses sessions in normal use. It found 6 
 - Not changed: the 7 day switches are about 43 dp wide on a 360 dp phone. `docs/DESIGN.md` lists the exception.
 
 Checked on the phone with the sound off:
-- Updated from 0.6.0 during a lock: it went on with the same end time, and YouTube stayed blocked. The total time and the bag were kept.
+- Updated from 0.6.0 during a lock: it went on with the same end time, and YouTube stayed blocked. In a new lock, the packed Calculator opened. The total time and the bag were kept.
 - Stats: day, month and year agree. The dial turns, also where the page scrolls, and the page stays still.
 - Streak page with a streak of 0.
 - Routines: template, ruler, clock window, saving, Undo, overlap, the question about unsaved changes with the bottom bar and the back button, deleting.
