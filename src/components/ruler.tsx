@@ -117,6 +117,8 @@ export function Ruler(props: RulerProps) {
             scrollEventThrottle={16}
             showsVerticalScrollIndicator={false}
             snapToInterval={SPACE}
+            // Outside the layout, or the box would grow as tall as all the lines.
+            style={StyleSheet.absoluteFill}
           >
             {lines.map((n) => (
               <View key={n} style={styles.space}>
