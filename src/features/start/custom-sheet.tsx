@@ -7,8 +7,8 @@ import { Button } from '@/components/button';
 import { PixelText } from '@/components/pixel-text';
 import { Ruler } from '@/components/ruler';
 import { Sheet } from '@/components/sheet';
+import { click } from '@/lib/click';
 import { clockText, customLength, MAX_MINUTES, spokenLength } from '@/lib/rules/length';
-import { click } from './click';
 
 const MAX_HOURS = MAX_MINUTES / 60;
 

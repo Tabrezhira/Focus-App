@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { addApp, bagText, MAX_APPS, packedIn, parseBags } from '@/lib/rules/bags';
 import {
   daysToNext,
-  earnsParachute,
+  earnsOne,
   MAX_HELD,
   nextRefillDay,
   nextText,
@@ -39,14 +39,14 @@ describe('bags', () => {
 
 describe('parachutes for a streak', () => {
   it('come on every 7th day, while there is room', () => {
-    expect([0, 6, 7, 8, 14].map((days) => earnsParachute(days, 1))).toEqual([
+    expect([0, 6, 7, 8, 14].map((days) => earnsOne(days, 1))).toEqual([
       false,
       false,
       true,
       false,
       true,
     ]);
-    expect(earnsParachute(7, MAX_HELD)).toBe(false);
+    expect(earnsOne(7, MAX_HELD)).toBe(false);
   });
 
   it('say how many days are left', () => {

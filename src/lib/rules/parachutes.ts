@@ -1,17 +1,27 @@
-// Rules for parachutes: at most 3 are held. One comes for every 7 days in a row, and on the 1st if none is held then.
+// Rules for parachutes and shields: at most 3 of each are held, and every 7 days in a row give one of each.
+// A parachute also comes on the 1st if none is held then.
 import { localDay } from './sessions';
 
-/** Most parachutes that can be held. */
+/** Most parachutes, and most shields, that can be held. */
 export const MAX_HELD = 3;
 
-/** Days in a row for one parachute. */
+/** Days in a row for one of each. */
 export const DAYS_TO_EARN = 7;
 
 /** Days until the next one, after this many days in a row. */
 export const daysToNext = (streak: number): number => DAYS_TO_EARN - (streak % DAYS_TO_EARN);
 
-/** Whether the day that made the streak this long earns a parachute. */
-export const earnsParachute = (streak: number, held: number): boolean =>
+/** What a streak can earn. */
+export type Reward = 'parachute' | 'shield';
+
+/** What the Done page says about it, or null if nothing was earned. */
+export const earnedText = (earned: Reward[]): string | null =>
+  earned.length > 0
+    ? `You earned ${earned.map((one) => `a ${one}`).join(' and ')} for ${DAYS_TO_EARN} days in a row`
+    : null;
+
+/** Whether the day that made the streak this long earns one more. */
+export const earnsOne = (streak: number, held: number): boolean =>
   streak > 0 && streak % DAYS_TO_EARN === 0 && held < MAX_HELD;
 
 const monthOf = (date: Date) => localDay(date).slice(0, 7);

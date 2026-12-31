@@ -3,8 +3,8 @@ import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-aud
 import { Vibration } from 'react-native';
 
 import { getSettings } from '@/lib/api/settings';
-import majorTick from '../../../assets/sounds/tick-major.wav';
-import tick from '../../../assets/sounds/tick.wav';
+import majorTick from '../../assets/sounds/tick-major.wav';
+import tick from '../../assets/sounds/tick.wav';
 
 let players: { minor: AudioPlayer[]; major: AudioPlayer[] } | undefined;
 let turn = 0;

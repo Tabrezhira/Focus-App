@@ -1,5 +1,5 @@
 -- Focus App database schema (SQLite, stored on the phone)
--- Status: version 0.6.0, 2026-12-31, personal use on one Android phone
+-- Status: version 0.7.0, 2026-12-31, personal use on one Android phone
 -- There is no server database. Nothing in these tables leaves the phone.
 -- The 3 bags are saved by the lock module, which needs it while the app is closed.
 -- Dates and times are saved as text in ISO format. Yes and no values are saved as 1 and 0.
@@ -61,6 +61,16 @@ CREATE TABLE parachute_events (
   earned_on TEXT UNIQUE, -- the 7th day in a row, for example 2027-01-07, empty for other reasons
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, -- when it happened
   UNIQUE (session_id)
+);
+
+-- shield_events: every shield given or used, the balance is the sum of change
+CREATE TABLE shield_events (
+  id TEXT PRIMARY KEY, -- random event id
+  change INTEGER NOT NULL, -- plus 1 when given, minus 1 when used
+  reason TEXT NOT NULL CHECK (reason IN ('streak', 'used')), -- why it changed
+  earned_on TEXT UNIQUE, -- the 7th day in a row, for example 2027-01-07, empty when used
+  saved_day TEXT UNIQUE, -- the missed day it saved, for example 2027-01-10, empty when given
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP -- when it happened
 );
 
 CREATE INDEX focus_sessions_date ON focus_sessions (local_date);

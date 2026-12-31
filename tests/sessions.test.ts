@@ -472,7 +472,7 @@ describe('parachutes for days in a row', () => {
 
   it('says so on the Done page, also if a later session is shown', () => {
     daysOn(1, 6);
-    expect(sessions.takeEnded()?.hasEarned).toBe(false);
+    expect(sessions.takeEnded()?.earned).toEqual([]);
     clock.now = at(1, 7);
     for (const id of ['a', 'b']) {
       lock.startRoutine(id, 'r1', 60);
@@ -480,11 +480,11 @@ describe('parachutes for days in a row', () => {
       lock.resume();
     }
     sessions.sync();
-    expect(sessions.takeEnded()).toMatchObject({ id: 'b', hasEarned: true });
+    expect(sessions.takeEnded()).toMatchObject({ id: 'b', earned: ['parachute', 'shield'] });
     clock.now += minutes(5);
     sessions.start(5, BAG);
     clock.now += minutes(5);
-    expect(sessions.takeEnded()?.hasEarned).toBe(false);
+    expect(sessions.takeEnded()?.earned).toEqual([]);
   });
 
   it('is saved together with the day, or not at all', () => {
@@ -511,6 +511,123 @@ describe('parachutes for days in a row', () => {
     expect(sessions.parachutes().daysToNext).toBe(4);
     daysOn(4, 7);
     expect(sessions.parachutes().daysToNext).toBe(7);
+  });
+});
+
+describe('shields', () => {
+  const finish = () => {
+    sessions.start(5, BAG);
+    clock.now += minutes(5);
+    sessions.sync();
+  };
+  const daysOn = (from: number, to: number) => {
+    for (let day = from; day <= to; day++) {
+      clock.now = at(1, day);
+      finish();
+    }
+  };
+  const shields = () =>
+    db.all<{ held: number }>('SELECT COALESCE(SUM(change), 0) AS held FROM shield_events')[0]?.held;
+  const saved = () =>
+    db
+      .all<{ day: string }>(
+        "SELECT saved_day AS day FROM shield_events WHERE reason = 'used' ORDER BY saved_day",
+      )
+      .map(({ day }) => day);
+
+  it('gives one on every 7th day, once, and never holds more than 3', () => {
+    daysOn(1, 6);
+    expect(shields()).toBe(0);
+    daysOn(7, 7);
+    finish();
+    open().sync();
+    expect(shields()).toBe(1);
+    daysOn(8, 28);
+    expect(shields()).toBe(3);
+  });
+
+  it('is earned also while 3 parachutes are held', () => {
+    daysOn(1, 21);
+    expect(sessions.parachutes().held).toBe(3);
+    expect(shields()).toBe(3);
+  });
+
+  it('saves a missed day once, and the streak goes on without counting it', () => {
+    daysOn(1, 9);
+    // The 10th is not over yet.
+    clock.now = at(1, 10, 23, 59);
+    sessions.sync();
+    expect(saved()).toEqual([]);
+    clock.now = at(1, 11, 0, 1);
+    sessions.sync();
+    sessions.sync();
+    expect(saved()).toEqual(['2027-01-10']);
+    expect(shields()).toBe(0);
+    // 9 days, so 5 more until 14.
+    expect(sessions.parachutes().daysToNext).toBe(5);
+    daysOn(11, 14);
+    expect(shields()).toBe(0);
+    daysOn(15, 15);
+    expect(shields()).toBe(1);
+  });
+
+  it('uses it for the oldest missed day, and the streak ends on the next one', () => {
+    daysOn(1, 9);
+    clock.now = at(1, 12);
+    sessions.sync();
+    expect(saved()).toEqual(['2027-01-10']);
+    expect(sessions.parachutes().daysToNext).toBe(7);
+  });
+
+  it('gives the same result if the app was closed all the time', () => {
+    daysOn(1, 7);
+    for (const day of [8, 10]) {
+      clock.now = at(1, day, 9);
+      lock.startRoutine(`d${day}`, 'r1', 60);
+      clock.now = at(1, day, 10);
+      lock.resume();
+    }
+    clock.now = at(1, 11);
+    open().sync();
+    expect(saved()).toEqual(['2027-01-09']);
+    expect(sessions.parachutes().daysToNext).toBe(5);
+  });
+
+  it('waits for a lock that started on the day before', () => {
+    daysOn(1, 9);
+    clock.now = at(1, 10, 23, 50);
+    sessions.start(30, BAG);
+    clock.now = at(1, 11, 0, 5);
+    sessions.sync();
+    expect(saved()).toEqual([]);
+    clock.now = at(1, 11, 0, 30);
+    sessions.sync();
+    expect(saved()).toEqual([]);
+    expect(floors()).toContain('2027-01-10');
+  });
+
+  it('does not repair days from before the first shield', () => {
+    daysOn(1, 5);
+    daysOn(7, 12);
+    expect(saved()).toEqual([]);
+    expect(sessions.parachutes().daysToNext).toBe(1);
+  });
+
+  it('is saved together with the day and the parachute, or not at all', () => {
+    daysOn(1, 6);
+    clock.now = at(1, 7);
+    sessions.start(5, BAG);
+    clock.now += minutes(5);
+    db.exec(
+      "CREATE TRIGGER broken BEFORE INSERT ON shield_events BEGIN SELECT RAISE(ABORT, 'disk full'); END",
+    );
+    expect(() => sessions.sync()).toThrow('disk full');
+    expect(floors()).toHaveLength(6);
+    expect(db.all('SELECT id FROM parachute_events')).toHaveLength(1);
+    db.exec('DROP TRIGGER broken');
+    sessions.sync();
+    expect(floors()).toHaveLength(7);
+    expect(shields()).toBe(1);
   });
 });
 

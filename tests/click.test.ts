@@ -1,7 +1,7 @@
 // The sound setting stops both clicks and vibration.
 import { beforeEach, expect, it, vi } from 'vitest';
 
-import { click } from '@/features/start/click';
+import { click } from '@/lib/click';
 
 const phone = vi.hoisted(() => ({ soundOn: true, play: vi.fn(), vibrate: vi.fn() }));
 

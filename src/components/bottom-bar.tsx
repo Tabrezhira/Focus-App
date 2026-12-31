@@ -11,7 +11,7 @@ const TABS = [
   { id: 'start', label: 'Start', page: '/' },
   { id: 'bags', label: 'Bags', page: '/bags' },
   { id: 'routines', label: 'Routines', page: '/routines' },
-  { id: 'stats', label: 'Stats', page: '/tower' },
+  { id: 'stats', label: 'Stats', page: '/stats' },
 ] as const;
 
 type Tab = (typeof TABS)[number];

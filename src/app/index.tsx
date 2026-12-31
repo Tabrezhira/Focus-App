@@ -31,10 +31,10 @@ export default function Home() {
     if (packedIn(getBags()).length === 0) router.push('/bags');
   }
 
-  function seeTower() {
+  function seeStreak() {
     closeResult();
-    // The Tower can only open once the result is gone, so this waits until the pages have changed.
-    setTimeout(() => router.push('/tower'));
+    // The Streak page can only open once the result is gone, so this waits until the pages have changed.
+    setTimeout(() => router.push('/streak'));
   }
 
   const page = homePage({ ...shown, isAsking });
@@ -46,10 +46,10 @@ export default function Home() {
     );
   }
   if (page === 'result' && ended) {
-    // The Tower can't open while a phone setting is off, so then the streak can't be tapped.
+    // The Streak page can't open while a phone setting is off, so then the streak can't be tapped.
     return (
       <AlwaysBlack value>
-        <DoneScreen key={ended.id} onSeeTower={ready ? seeTower : undefined} session={ended} />
+        <DoneScreen key={ended.id} onSeeStreak={ready ? seeStreak : undefined} session={ended} />
       </AlwaysBlack>
     );
   }

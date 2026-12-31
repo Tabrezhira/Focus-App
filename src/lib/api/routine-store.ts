@@ -109,7 +109,7 @@ export function createRoutines({ db, now, newId, isLocked, send }: Needs) {
     return null;
   }
 
-  /** Deletes a routine. Its past sessions and floors stay. */
+  /** Deletes a routine. Its past sessions stay. */
   function remove(id: string): void {
     refuseDuringLock();
     db.run('DELETE FROM routines WHERE id = ?', [id]);

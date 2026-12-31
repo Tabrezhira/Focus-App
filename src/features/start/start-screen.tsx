@@ -14,6 +14,7 @@ import { TopBar } from '@/components/top-bar';
 import { startSession } from '@/features/session/session-state';
 import { getBags } from '@/lib/api/apps';
 import { getSettings } from '@/lib/api/settings';
+import { click, prepareClick } from '@/lib/click';
 import { bagText, packedIn } from '@/lib/rules/bags';
 import {
   clockText,
@@ -26,7 +27,6 @@ import {
 } from '@/lib/rules/length';
 import { useTapGuard } from '@/lib/use-tap-guard';
 import { useWhenOpened } from '@/lib/use-when-opened';
-import { click, prepareClick } from './click';
 import { CustomSheet } from './custom-sheet';
 import { LengthCards } from './length-cards';
 

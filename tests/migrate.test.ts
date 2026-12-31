@@ -31,7 +31,7 @@ describe('migrate', () => {
     approved.exec(readFileSync('design/schema.sql', 'utf8'));
     const real = tables(testDb()).map((t) => [t.name, plain(t.sql)]);
     expect(real).toEqual(tables(approved).map((t) => [t.name, plain(t.sql)]));
-    expect(real).toHaveLength(6);
+    expect(real).toHaveLength(7);
   });
 
   it('starts with default settings and one parachute', () => {
@@ -136,6 +136,24 @@ describe('migrate', () => {
       { id: 'a', planned_minutes: 720, added_minutes: 0, bag: null },
       { id: 'b', planned_minutes: 45, added_minutes: 0, bag: null },
     ]);
+  });
+
+  it('updates the data of version 0.6.0 without changing any, with no shields yet', () => {
+    const db = emptyDb();
+    migrate(db, migrations.slice(0, 4));
+    db.run(
+      `INSERT INTO focus_sessions (id, source, status, planned_minutes, added_minutes, bag, started_at, planned_end_at, local_date)
+       VALUES ('a', 'dial', 'active', 45, 30, 2, '2026-12-31T08:00Z', '2026-12-31T09:15Z', '2026-12-31')`,
+    );
+    db.run("INSERT INTO tower_floors (floor_date, session_id) VALUES ('2026-12-30', 'a')");
+    const all = () =>
+      ['settings', 'routines', 'focus_sessions', 'tower_floors', 'parachute_events'].map((table) =>
+        db.all(`SELECT * FROM ${table}`),
+      );
+    const before = all();
+    migrate(db);
+    expect(all()).toEqual(before);
+    expect(db.all('SELECT * FROM shield_events')).toEqual([]);
   });
 
   it('refuses a step that breaks a link, and keeps the old data', () => {

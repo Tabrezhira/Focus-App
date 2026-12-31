@@ -1,5 +1,5 @@
 // The page after a lock: finished or ended early, today, the streak and this week.
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Pressable, Share, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
@@ -7,12 +7,11 @@ import { Card } from '@/components/card';
 import { Icon } from '@/components/icon';
 import { Page } from '@/components/page';
 import { PixelText } from '@/components/pixel-text';
-import { rememberNewFloor } from '@/features/tower/new-floor';
 import type { EndedSession } from '@/lib/api/session-store';
-import { getTower } from '@/lib/api/tower';
-import { DAYS_TO_EARN } from '@/lib/rules/parachutes';
+import { getStats } from '@/lib/api/stats';
+import { earnedText } from '@/lib/rules/parachutes';
 import { resultText, shareText } from '@/lib/rules/sessions';
-import { spokenWeek } from '@/lib/rules/tower';
+import { spokenWeek } from '@/lib/rules/streak';
 import { useWhenOpened } from '@/lib/use-when-opened';
 import { radius } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
@@ -20,24 +19,19 @@ import { closeResult } from './session-state';
 
 interface DoneScreenProps {
   session: EndedSession;
-  /** Closes the page and opens the Tower. Left out when the Tower can't open. */
-  onSeeTower?: () => void;
+  /** Closes the page and opens the Streak page. Left out when it can't open. */
+  onSeeStreak?: () => void;
 }
 
 /** The tick goes back to Start. */
-export function DoneScreen({ session, onSeeTower }: DoneScreenProps) {
+export function DoneScreen({ session, onSeeStreak }: DoneScreenProps) {
   const colors = useThemeColors();
   const { title, minutes, detail } = resultText(session);
-  const [result, setResult] = useState(() => getTower().result(session.id));
+  const [result, setResult] = useState(() => getStats().result(session.id));
   // The page can stay open until the next day, and then "today" is no longer right.
-  useWhenOpened(() => setResult(getTower().result(session.id)));
-  const { todayMinutes, streak, week, newDay } = result;
-  const note = session.hasEarned
-    ? `You earned a parachute for ${DAYS_TO_EARN} days in a row`
-    : result.note;
-  useEffect(() => {
-    if (newDay) rememberNewFloor(newDay);
-  }, [newDay]);
+  useWhenOpened(() => setResult(getStats().result(session.id)));
+  const { todayMinutes, streak, week } = result;
+  const note = earnedText(session.earned) ?? result.note;
 
   const number = (value: string, label: string) => (
     <Card accessible style={styles.number}>
@@ -96,11 +90,11 @@ export function DoneScreen({ session, onSeeTower }: DoneScreenProps) {
         {number(String(todayMinutes), 'Min · today')}
       </View>
       <Pressable
-        accessibilityHint={onSeeTower ? 'Opens your Tower' : undefined}
+        accessibilityHint={onSeeStreak ? 'Opens your streak' : undefined}
         accessibilityLabel={`Streak, ${streak} ${streak === 1 ? 'day' : 'days'}. ${spokenWeek(week)}`}
-        accessibilityRole={onSeeTower ? 'button' : 'text'}
-        disabled={!onSeeTower}
-        onPress={onSeeTower}
+        accessibilityRole={onSeeStreak ? 'button' : 'text'}
+        disabled={!onSeeStreak}
+        onPress={onSeeStreak}
       >
         <Card style={styles.streak}>
           <View style={styles.days}>
@@ -112,11 +106,12 @@ export function DoneScreen({ session, onSeeTower }: DoneScreenProps) {
             </AppText>
           </View>
           <View style={styles.week}>
-            {week.map(({ day, letter, counts, isToday }) => (
+            {week.map(({ day, letter, counts, isSaved, isToday }) => (
               <View key={day} style={styles.day}>
                 <View
                   style={[styles.square, { backgroundColor: counts ? colors.text : colors.border }]}
                 >
+                  {isSaved ? <Icon color={colors.text} name="shield" size={16} /> : null}
                   {isToday ? (
                     <View style={[styles.today, { backgroundColor: colors.accent }]} />
                   ) : null}

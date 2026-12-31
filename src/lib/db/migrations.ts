@@ -124,10 +124,24 @@ DROP TABLE parachute_events;
 ALTER TABLE new_events RENAME TO parachute_events;
 `;
 
+// Step 5, version 0.7.0.
+const addShields = `
+-- shield_events: every shield given or used, the balance is the sum of change
+CREATE TABLE shield_events (
+  id TEXT PRIMARY KEY, -- random event id
+  change INTEGER NOT NULL, -- plus 1 when given, minus 1 when used
+  reason TEXT NOT NULL CHECK (reason IN ('streak', 'used')), -- why it changed
+  earned_on TEXT UNIQUE, -- the 7th day in a row, for example 2027-01-07, empty when used
+  saved_day TEXT UNIQUE, -- the missed day it saved, for example 2027-01-10, empty when given
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP -- when it happened
+);
+`;
+
 /** All steps, oldest first. */
 export const migrations: readonly string[] = [
   createTables,
   addFloatingTimer,
   allowLongerLocks,
   addBagsAndEarning,
+  addShields,
 ];

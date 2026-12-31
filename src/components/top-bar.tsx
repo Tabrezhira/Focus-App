@@ -1,10 +1,10 @@
 // The top of the main pages: the streak, the app's name, the parachutes and Settings.
-import { useFocusEffect, usePathname, useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { getSessions } from '@/lib/api/sessions';
-import { getTower } from '@/lib/api/tower';
+import { getStats } from '@/lib/api/stats';
 import { useTapGuard } from '@/lib/use-tap-guard';
 import { useWhenOpened } from '@/lib/use-when-opened';
 import { radius, TOUCH_SIZE } from '@/theme/tokens';
@@ -13,12 +13,11 @@ import { AppText } from './app-text';
 import { Icon } from './icon';
 import { PixelText } from './pixel-text';
 
-const read = () => ({ streak: getTower().streak(), parachutes: getSessions().parachutes().held });
+const read = () => ({ streak: getStats().streak(), parachutes: getSessions().parachutes().held });
 
-/** Tapping the streak opens the Tower. */
+/** Tapping the streak opens the Streak page. */
 export function TopBar() {
   const router = useRouter();
-  const path = usePathname();
   const colors = useThemeColors();
   const acceptsTap = useTapGuard();
   const [{ streak, parachutes }, setNumbers] = useState(read);
@@ -26,10 +25,9 @@ export function TopBar() {
   useFocusEffect(useCallback(() => setNumbers(read()), []));
   useWhenOpened(() => setNumbers(read()));
 
-  function openTower() {
-    if (path === '/tower' || !acceptsTap()) return;
-    if (path === '/') router.push('/tower');
-    else router.replace('/tower');
+  /** Above this page, so the back button returns to it. */
+  function open(page: '/streak' | '/settings') {
+    if (acceptsTap()) router.push(page);
   }
 
   const pill = [styles.pill, { backgroundColor: colors.card }];
@@ -37,10 +35,10 @@ export function TopBar() {
     <View style={styles.bar}>
       <View style={styles.side}>
         <Pressable
-          accessibilityHint="Opens your Tower"
+          accessibilityHint="Opens your streak"
           accessibilityLabel={`Streak, ${streak} ${streak === 1 ? 'day' : 'days'}`}
           accessibilityRole="button"
-          onPress={openTower}
+          onPress={() => open('/streak')}
           style={styles.touch}
         >
           <View style={pill}>
@@ -62,9 +60,7 @@ export function TopBar() {
         <Pressable
           accessibilityLabel="Settings"
           accessibilityRole="button"
-          onPress={() => {
-            if (acceptsTap()) router.push('/settings');
-          }}
+          onPress={() => open('/settings')}
           style={[styles.touch, styles.gear]}
         >
           <Icon color={colors.text} name="gear" size={22} />

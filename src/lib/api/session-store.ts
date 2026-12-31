@@ -1,9 +1,11 @@
 // Saves focus sessions from start to end. The lock and the clock are passed in, so every crash can be tested.
 import { inTransaction, type Db } from '../db/db';
+import { addDays } from '../rules/calendar';
 import { setMinutes } from '../rules/length';
-import { daysToNext, earnsParachute, nextRefillDay, refillMonth } from '../rules/parachutes';
+import { daysToNext, earnsOne, nextRefillDay, refillMonth, type Reward } from '../rules/parachutes';
 import { localDay, MAX_ADDED, MINUTES_TO_ADD, sessionResult } from '../rules/sessions';
-import { streak } from '../rules/tower';
+import { dayToSave, streak } from '../rules/streak';
+import { createDays } from './days';
 import type { Ending, RoutineStart } from './lock-status';
 
 /** What this file needs from the lock module. */
@@ -26,8 +28,8 @@ export interface LockForSessions {
 /** A session that is over. */
 export type EndedSession = Session & {
   status: Ending['reason'];
-  /** A parachute was earned since the last result, by this session or one saved together with it. */
-  hasEarned: boolean;
+  /** Earned since the last result, by this session or one saved together with it. */
+  earned: Reward[];
 };
 
 /** One focus session. */
@@ -99,7 +101,7 @@ const SESSIONS = `SELECT s.*, r.name AS routine_name
 export function createSessions({ db, lock, now, newId }: Needs) {
   /** Ended since the app opened, and its result not shown yet. */
   let endedId: string | null = null;
-  let hasEarned = false;
+  const earned = new Set<Reward>();
 
   const findRow = (id: string) => db.all<SessionRow>(`${SESSIONS} WHERE s.id = ?`, [id])[0];
 
@@ -109,13 +111,30 @@ export function createSessions({ db, lock, now, newId }: Needs) {
     db.all<{ held: number }>('SELECT COALESCE(SUM(change), 0) AS held FROM parachute_events')[0]
       ?.held ?? 0;
 
-  const streakOn = (day: string) =>
-    streak(
-      db
-        .all<{ floor_date: string }>('SELECT floor_date FROM tower_floors')
-        .map((floor) => floor.floor_date),
-      day,
-    );
+  const heldShields = () =>
+    db.all<{ held: number }>('SELECT COALESCE(SUM(change), 0) AS held FROM shield_events')[0]
+      ?.held ?? 0;
+
+  const { countedDays, savedDays } = createDays(db);
+
+  const streakOn = (day: string) => streak(countedDays(), day, savedDays());
+
+  /** Uses shields for missed days up to this one, the oldest first. Doing it twice changes nothing. */
+  function saveMissedDays(until: string, at: string): void {
+    for (;;) {
+      const day = dayToSave({
+        days: countedDays(),
+        saved: savedDays(),
+        held: heldShields(),
+        until,
+      });
+      if (!day) return;
+      db.run(
+        "INSERT INTO shield_events (id, change, reason, saved_day, created_at) VALUES (?, -1, 'used', ?, ?)",
+        [`saved-${day}`, day, at],
+      );
+    }
+  }
 
   /** Saves how much longer a lock became. The app may have stopped before it could do so. */
   function saveAdded(row: SessionRow, addedMinutes: number): void {
@@ -174,10 +193,12 @@ export function createSessions({ db, lock, now, newId }: Needs) {
       ending.focusedMs,
     );
     const endedAt = new Date(ending.endedAt).toISOString();
-    let earned = 0;
+    const gained: Reward[] = [];
     inTransaction(db, () => {
       // First, so that a refill from before this ending isn't lost to a parachute that it earns.
       giveRefill(new Date(ending.endedAt));
+      // Before this day counts, so it makes no difference when the app is opened.
+      saveMissedDays(addDays(row.local_date, -1), endedAt);
       saveAdded(row, ending.addedMinutes);
       db.run(
         'UPDATE focus_sessions SET status = ?, focused_seconds = ?, ended_at = ? WHERE id = ?',
@@ -189,13 +210,23 @@ export function createSessions({ db, lock, now, newId }: Needs) {
            ON CONFLICT (floor_date) DO NOTHING`,
           [row.local_date, row.id, endedAt],
         );
-        // Only the session that made the day count can earn a parachute.
-        if (isNewDay > 0 && earnsParachute(streakOn(row.local_date), held())) {
-          earned = db.run(
+        // Only the session that made the day count can earn something.
+        const days = isNewDay > 0 ? streakOn(row.local_date) : 0;
+        if (earnsOne(days, held())) {
+          const given = db.run(
             `INSERT INTO parachute_events (id, change, reason, session_id, earned_on, created_at)
              VALUES (?, 1, 'streak', ?, ?, ?) ON CONFLICT DO NOTHING`,
             [`streak-${row.local_date}`, row.id, row.local_date, endedAt],
           );
+          if (given > 0) gained.push('parachute');
+        }
+        if (earnsOne(days, heldShields())) {
+          const given = db.run(
+            `INSERT INTO shield_events (id, change, reason, earned_on, created_at)
+             VALUES (?, 1, 'streak', ?, ?) ON CONFLICT DO NOTHING`,
+            [`streak-${row.local_date}`, row.local_date, endedAt],
+          );
+          if (given > 0) gained.push('shield');
         }
       }
       if (ending.reason === 'parachute') {
@@ -206,7 +237,7 @@ export function createSessions({ db, lock, now, newId }: Needs) {
       }
     });
     endedId = row.id;
-    if (earned > 0) hasEarned = true;
+    for (const reward of gained) earned.add(reward);
   }
 
   /** The session whose result should be shown now, or null. Gives each one only once. */
@@ -215,10 +246,10 @@ export function createSessions({ db, lock, now, newId }: Needs) {
     const session = endedId ? get(endedId) : null;
     const result =
       session && session.status !== 'active'
-        ? { ...session, status: session.status, hasEarned }
+        ? { ...session, status: session.status, earned: [...earned].sort() }
         : null;
     endedId = null;
-    hasEarned = false;
+    earned.clear();
     return result;
   }
 
@@ -243,6 +274,13 @@ export function createSessions({ db, lock, now, newId }: Needs) {
     const row = running && findRow(running.id);
     if (row) saveAdded(row, running.addedMinutes);
     giveRefill(now());
+    // A lock that still runs may make its own day count, so that day isn't over yet.
+    const today = localDay(now());
+    const until = addDays(row && row.local_date < today ? row.local_date : today, -1);
+    // Only opens a transaction if there is something to save, because this runs often.
+    if (dayToSave({ days: countedDays(), saved: savedDays(), held: heldShields(), until })) {
+      inTransaction(db, () => saveMissedDays(until, now().toISOString()));
+    }
   }
 
   function active(): Session | null {
