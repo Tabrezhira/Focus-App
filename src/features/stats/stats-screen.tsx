@@ -10,10 +10,12 @@ import { Dial } from '@/components/dial';
 import { Fill, FillText } from '@/components/fill';
 import { Icon } from '@/components/icon';
 import { Page } from '@/components/page';
+import { PageSlide } from '@/components/page-slide';
 import { Press } from '@/components/press';
 import { TopBar } from '@/components/top-bar';
 import { getStats } from '@/lib/api/stats';
 import { click, prepareClick } from '@/lib/click';
+import { useVisit } from '@/lib/page-turn';
 import { localDay } from '@/lib/rules/sessions';
 import {
   barHeights,
@@ -48,6 +50,8 @@ function read(period: Period, bar?: number) {
   return { ...chart, period, now, bar: bar ?? firstBar(period, chart.seconds, now) };
 }
 
+const readToday = () => read(periodOf('day', localDay(new Date())));
+
 /** Reads the same again, or what is now if it showed now. */
 function readAgain(before: ReturnType<typeof read>) {
   const next = goOn(before.period, before.bar, before.now, new Date());
@@ -57,11 +61,12 @@ function readAgain(before: ReturnType<typeof read>) {
 /** Opens on today. */
 export function StatsScreen() {
   const colors = useThemeColors();
-  const [shown, setShown] = useState(() => read(periodOf('day', localDay(new Date()))));
+  const [shown, setShown] = useState(readToday);
   const { period, seconds, total, firstDay, bar, now } = shown;
   // Read again each time, because a lock may have ended since.
   useFocusEffect(useCallback(() => setShown(readAgain), []));
   useWhenOpened(() => setShown(readAgain));
+  useVisit('stats', () => setShown(readToday()));
   useEffect(prepareClick, []);
 
   const today = localDay(now);
@@ -98,7 +103,7 @@ export function StatsScreen() {
   };
 
   return (
-    <Page bar={<BottomBar current="stats" />}>
+    <Page isClear bar={<BottomBar current="stats" />}>
       <TopBar />
       <BarChart
         chosen={bar}
@@ -106,65 +111,68 @@ export function StatsScreen() {
         last={isNow ? firstBar(period, seconds, now) : null}
         spoken={`${name}, ${spokenTime(total)}. ${all.join('. ')}`}
       />
-      <AppText style={styles.center} variant="strong">
-        {firstDay === null ? 'Finish a lock to see your time here.' : text}
-      </AppText>
-
-      <Card style={styles.period}>
-        {arrow(-1)}
-        <AppText
-          accessibilityLabel={`${name}, ${spokenTime(total)}`}
-          accessibilityLiveRegion="polite"
-          maxFontSizeMultiplier={1.5}
-          style={[styles.fill, styles.center]}
-          variant="strong"
-        >
-          {`${name} · ${totalText(total)}`}
+      <PageSlide page="stats" style={styles.lower}>
+        <AppText style={styles.center} variant="strong">
+          {firstDay === null ? 'Finish a lock to see your time here.' : text}
         </AppText>
-        {arrow(1)}
-      </Card>
 
-      <View style={styles.bottom}>
-        <View accessibilityRole="tablist" style={styles.kinds}>
-          {KINDS.map(({ kind, label }) => {
-            const isChosen = kind === period.kind;
-            return (
-              <Press
-                accessibilityLabel={label}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: isChosen }}
-                key={kind}
-                onPress={() => openKind(kind)}
-                style={[styles.kind, { backgroundColor: colors.card }]}
-              >
-                <Fill color={colors.text} isOn={isChosen} style={styles.corners} />
-                <FillText
-                  colors={[colors.text, colors.background]}
-                  isOn={isChosen}
-                  maxFontSizeMultiplier={1.3}
-                  variant="strong"
-                >
-                  {label}
-                </FillText>
-              </Press>
-            );
-          })}
-        </View>
-        <Card style={styles.dial}>
-          <Dial
-            count={seconds.length}
-            label={{ day: 'Hour', month: 'Day', year: 'Month' }[period.kind]}
-            onChange={choose}
-            spoken={spoken}
-            value={bar}
-          />
+        <Card style={styles.period}>
+          {arrow(-1)}
+          <AppText
+            accessibilityLabel={`${name}, ${spokenTime(total)}`}
+            accessibilityLiveRegion="polite"
+            maxFontSizeMultiplier={1.5}
+            style={[styles.fill, styles.center]}
+            variant="strong"
+          >
+            {`${name} · ${totalText(total)}`}
+          </AppText>
+          {arrow(1)}
         </Card>
-      </View>
+
+        <View style={styles.bottom}>
+          <View accessibilityRole="tablist" style={styles.kinds}>
+            {KINDS.map(({ kind, label }) => {
+              const isChosen = kind === period.kind;
+              return (
+                <Press
+                  accessibilityLabel={label}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: isChosen }}
+                  key={kind}
+                  onPress={() => openKind(kind)}
+                  style={[styles.kind, { backgroundColor: colors.card }]}
+                >
+                  <Fill color={colors.text} isOn={isChosen} style={styles.corners} />
+                  <FillText
+                    colors={[colors.text, colors.background]}
+                    isOn={isChosen}
+                    maxFontSizeMultiplier={1.3}
+                    variant="strong"
+                  >
+                    {label}
+                  </FillText>
+                </Press>
+              );
+            })}
+          </View>
+          <Card style={styles.dial}>
+            <Dial
+              count={seconds.length}
+              label={{ day: 'Hour', month: 'Day', year: 'Month' }[period.kind]}
+              onChange={choose}
+              spoken={spoken}
+              value={bar}
+            />
+          </Card>
+        </View>
+      </PageSlide>
     </Page>
   );
 }
 
 const styles = StyleSheet.create({
+  lower: { flexGrow: 1, gap: 12 },
   center: { textAlign: 'center' },
   fill: { flex: 1 },
   off: { opacity: 0.35 },

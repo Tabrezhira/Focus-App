@@ -7,14 +7,17 @@ import Svg, { Path } from 'react-native-svg';
 import { AppIcon } from '@/components/app-icon';
 import { AppText } from '@/components/app-text';
 import { BottomBar } from '@/components/bottom-bar';
+import { Build } from '@/components/build';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Fade } from '@/components/fade';
 import { Fill, FillText } from '@/components/fill';
 import { Icon } from '@/components/icon';
 import { Page } from '@/components/page';
+import { PageSlide } from '@/components/page-slide';
 import { Press } from '@/components/press';
 import { TopBar } from '@/components/top-bar';
+import { TopCard } from '@/components/top-card';
 import { getSessions } from '@/lib/api/sessions';
 import { BAGS, MAX_APPS } from '@/lib/rules/bags';
 import { DAYS_TO_EARN, MAX_HELD } from '@/lib/rules/parachutes';
@@ -91,9 +94,9 @@ export function BagsScreen() {
   const nameOf = (id: string) => apps?.find((app) => app.id === id)?.name ?? '';
 
   return (
-    <Page bar={<BottomBar current="bags" />}>
+    <Page isClear bar={<BottomBar current="bags" />}>
       <TopBar />
-      <Card kind="quiet" style={styles.drawings}>
+      <TopCard page="bags" style={styles.drawings}>
         {BAGS.map((bag) => (
           // The tabs below do the same and have names, so a screen reader skips these.
           <Pressable
@@ -103,84 +106,88 @@ export function BagsScreen() {
             key={bag}
             onPress={() => choose(bag)}
           >
-            <BagDrawing color={bag === chosen ? colors.accent : colors.text} />
+            <Build columns={9} page="bags" rows={8}>
+              <BagDrawing color={bag === chosen ? colors.accent : colors.text} />
+            </Build>
           </Pressable>
         ))}
-      </Card>
+      </TopCard>
 
-      <Card style={styles.bag}>
-        <View accessibilityRole="tablist" style={styles.tabs}>
-          {BAGS.map((bag) => {
-            const isChosen = bag === chosen;
-            return (
-              <Press
-                accessibilityLabel={`Bag ${bag}`}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: isChosen, disabled: locked }}
-                disabled={locked}
-                key={bag}
-                onPress={() => choose(bag)}
-                style={[styles.tab, { backgroundColor: colors.background }]}
-              >
-                <Fill color={colors.accent} isOn={isChosen} style={styles.corners} />
-                <FillText
-                  colors={[colors.text, colors.onAccent]}
-                  isOn={isChosen}
-                  maxFontSizeMultiplier={1.3}
-                  variant="strong"
+      <PageSlide page="bags" style={styles.lower}>
+        <Card style={styles.bag}>
+          <View accessibilityRole="tablist" style={styles.tabs}>
+            {BAGS.map((bag) => {
+              const isChosen = bag === chosen;
+              return (
+                <Press
+                  accessibilityLabel={`Bag ${bag}`}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: isChosen, disabled: locked }}
+                  disabled={locked}
+                  key={bag}
+                  onPress={() => choose(bag)}
+                  style={[styles.tab, { backgroundColor: colors.background }]}
                 >
-                  {`Bag ${bag}`}
-                </FillText>
-              </Press>
-            );
-          })}
-        </View>
-        <Fade change={`${chosen}`} style={styles.places}>
-          {Array.from({ length: MAX_APPS }, (_, i) => {
-            const app = packed[i];
-            return (
-              <Pressable
-                accessibilityHint="Opens the list of apps"
-                accessibilityLabel={
-                  app ? nameOf(app) || 'Packed app' : `Empty place ${i + 1}, add an app`
-                }
-                accessibilityRole="button"
-                accessibilityState={{ disabled: loading || locked }}
-                disabled={loading || locked}
-                key={app ?? `empty-${i}`}
-                onPress={() => setChoosing(true)}
-                style={[styles.place, { backgroundColor: colors.background }]}
-              >
-                {app ? (
-                  <>
-                    <AppIcon app={app} />
-                    <AppText maxFontSizeMultiplier={1.3} numberOfLines={1} style={styles.name}>
-                      {nameOf(app)}
-                    </AppText>
-                  </>
-                ) : (
-                  <Icon color={colors.textMuted} name="plus" size={22} />
-                )}
-              </Pressable>
-            );
-          })}
-        </Fade>
-      </Card>
-
-      <AppText accessibilityLiveRegion="polite" muted style={styles.center}>
-        {locked
-          ? 'A bag can’t change during a lock.'
-          : `${packed.length} of ${MAX_APPS} packed. Your next lock uses Bag ${chosen}. Phone, Clock and phone Settings always work.`}
-      </AppText>
-      {failed ? (
-        <Card>
-          <AppText accessibilityLiveRegion="polite" style={styles.fill}>
-            Your apps could not be read.
-          </AppText>
-          <Button label="Try again" onPress={() => void readApps()} small />
+                  <Fill color={colors.accent} isOn={isChosen} style={styles.corners} />
+                  <FillText
+                    colors={[colors.text, colors.onAccent]}
+                    isOn={isChosen}
+                    maxFontSizeMultiplier={1.3}
+                    variant="strong"
+                  >
+                    {`Bag ${bag}`}
+                  </FillText>
+                </Press>
+              );
+            })}
+          </View>
+          <Fade change={`${chosen}`} style={styles.places}>
+            {Array.from({ length: MAX_APPS }, (_, i) => {
+              const app = packed[i];
+              return (
+                <Pressable
+                  accessibilityHint="Opens the list of apps"
+                  accessibilityLabel={
+                    app ? nameOf(app) || 'Packed app' : `Empty place ${i + 1}, add an app`
+                  }
+                  accessibilityRole="button"
+                  accessibilityState={{ disabled: loading || locked }}
+                  disabled={loading || locked}
+                  key={app ?? `empty-${i}`}
+                  onPress={() => setChoosing(true)}
+                  style={[styles.place, { backgroundColor: colors.background }]}
+                >
+                  {app ? (
+                    <>
+                      <AppIcon app={app} />
+                      <AppText maxFontSizeMultiplier={1.3} numberOfLines={1} style={styles.name}>
+                        {nameOf(app)}
+                      </AppText>
+                    </>
+                  ) : (
+                    <Icon color={colors.textMuted} name="plus" size={22} />
+                  )}
+                </Pressable>
+              );
+            })}
+          </Fade>
         </Card>
-      ) : null}
-      <ParachuteCards />
+
+        <AppText accessibilityLiveRegion="polite" muted style={styles.center}>
+          {locked
+            ? 'A bag can’t change during a lock.'
+            : `${packed.length} of ${MAX_APPS} packed. Your next lock uses Bag ${chosen}. Phone, Clock and phone Settings always work.`}
+        </AppText>
+        {failed ? (
+          <Card>
+            <AppText accessibilityLiveRegion="polite" style={styles.fill}>
+              Your apps could not be read.
+            </AppText>
+            <Button label="Try again" onPress={() => void readApps()} small />
+          </Card>
+        ) : null}
+        <ParachuteCards />
+      </PageSlide>
 
       {/* Made new each time, so the packed apps are on top when it opens. */}
       <ChooseAppsSheet
@@ -199,8 +206,9 @@ export function BagsScreen() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
+  lower: { gap: 12 },
   center: { textAlign: 'center' },
-  drawings: { minHeight: 144, justifyContent: 'center', gap: 20 },
+  drawings: { justifyContent: 'center', gap: 20 },
   bag: { flexDirection: 'column', alignItems: 'stretch', gap: 8, padding: 8, paddingHorizontal: 8 },
   tabs: { flexDirection: 'row', gap: 8 },
   tab: {

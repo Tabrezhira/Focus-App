@@ -26,11 +26,12 @@ export function moveTo(
   value: Animated.Value,
   toValue: number,
   duration: number,
-  { byAndroid = true, easing = soften } = {},
+  { byAndroid = true, easing = soften, delay = 0 } = {},
 ) {
   const motion = Animated.timing(value, {
     toValue,
     duration,
+    delay,
     easing,
     useNativeDriver: byAndroid,
   });

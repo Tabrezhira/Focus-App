@@ -4,13 +4,15 @@ import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { BottomBar } from '@/components/bottom-bar';
-import { Card } from '@/components/card';
+import { Build } from '@/components/build';
 import { Page } from '@/components/page';
+import { PageSlide } from '@/components/page-slide';
 import { PartSquares } from '@/components/part-squares';
 import { PixelText } from '@/components/pixel-text';
 import { Ruler } from '@/components/ruler';
 import { SlideButton } from '@/components/slide-button';
 import { TopBar } from '@/components/top-bar';
+import { TopCard } from '@/components/top-card';
 import { startPomodoro, startSession } from '@/features/session/session-state';
 import { getBags } from '@/lib/api/apps';
 import { getSettings } from '@/lib/api/settings';
@@ -25,6 +27,7 @@ import {
   SLIDER_MAX,
   spokenLength,
 } from '@/lib/rules/length';
+import { PIXEL_HEIGHT, pixelWidth } from '@/lib/rules/pixels';
 import { dotsOf, LIMITS, planText, spokenPomodoro } from '@/lib/rules/pomodoro';
 import { useMotion } from '@/lib/use-motion';
 import { useTapGuard } from '@/lib/use-tap-guard';
@@ -48,7 +51,7 @@ function useNow(): Date {
 }
 
 /** The page the app opens on when no lock is running. */
-export function StartScreen() {
+export function StartScreen({ isClear }: { isClear: boolean }) {
   const now = useNow();
   const acceptsTap = useTapGuard();
   const [minutes, setLength] = useState(() => getSettings().lastMinutes());
@@ -119,8 +122,9 @@ export function StartScreen() {
   return (
     <Page
       bar={<BottomBar current="start" />}
+      isClear={isClear}
       footer={
-        <>
+        <PageSlide page="start">
           <SlideButton
             label={failed ? 'Could not start. Try again.' : 'Slide to start'}
             onDone={start}
@@ -131,31 +135,37 @@ export function StartScreen() {
                   `Start ${spokenLength(minutes).replace(/s\b/g, '')} lock`
             }. ${about}`}
           />
-        </>
+        </PageSlide>
       }
     >
       <TopBar />
-      <Card kind="quiet" style={styles.clock}>
+      <TopCard page="start" style={styles.clock}>
         <ModeLayer isShown={isOn} mode="pomodoro" style={styles.numbers} turn={turn}>
-          <PixelText
-            label={`Pomodoro, ${spokenPomodoro(pomodoro)}`}
-            square={16}
-            text={clockText(pomodoro[part])}
-          />
+          <Build columns={pixelWidth(clockText(pomodoro[part]))} page="start" rows={PIXEL_HEIGHT}>
+            <PixelText
+              label={`Pomodoro, ${spokenPomodoro(pomodoro)}`}
+              square={16}
+              text={clockText(pomodoro[part])}
+            />
+          </Build>
           {/* Below the numbers and outside the layout, so the numbers stay in the middle. */}
           <View style={styles.squares}>
-            <PartSquares parts={dotsOf(pomodoro)} size={8} />
+            <Build columns={36} page="start" rows={2}>
+              <PartSquares parts={dotsOf(pomodoro)} size={8} />
+            </Build>
           </View>
         </ModeLayer>
         <ModeLayer isShown={!isOn} mode="normal" style={styles.numbers} turn={turn}>
-          <PixelText
-            label={`Session length, ${spokenLength(minutes)}`}
-            square={16}
-            text={clockText(minutes)}
-          />
+          <Build columns={pixelWidth(clockText(minutes))} page="start" rows={PIXEL_HEIGHT}>
+            <PixelText
+              label={`Session length, ${spokenLength(minutes)}`}
+              square={16}
+              text={clockText(minutes)}
+            />
+          </Build>
         </ModeLayer>
-      </Card>
-      <View style={styles.choices}>
+      </TopCard>
+      <PageSlide page="start" style={styles.choices}>
         <CardRows
           isPomodoro={isOn}
           normal={[
@@ -198,7 +208,7 @@ export function StartScreen() {
             />
           </ModeLayer>
         </View>
-      </View>
+      </PageSlide>
       {isCustom ? (
         <CustomSheet
           minutes={minutes}
@@ -215,7 +225,7 @@ export function StartScreen() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  clock: { minHeight: 144, paddingVertical: 0 },
+  clock: { paddingVertical: 0 },
   numbers: { flex: 1, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' },
   squares: { position: 'absolute', bottom: 13, left: 0, right: 0 },
   choices: { flexGrow: 1, minHeight: 260, flexDirection: 'row', gap: 8 },

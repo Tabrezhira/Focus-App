@@ -1,7 +1,7 @@
 // How long things move, rules 201 and 204.
 import { expect, it } from 'vitest';
 
-import { motionMs } from '@/lib/rules/motion';
+import { motionMs, sideOf } from '@/lib/rules/motion';
 
 it('moves for 120 to 250 milliseconds', () => {
   for (const speed of ['press', 'small', 'page'] as const) {
@@ -19,4 +19,11 @@ it('takes a little longer to turn one state into another, but never half a secon
 it('changes at once if the phone asks for less motion', () => {
   expect(motionMs('page', true)).toBe(0);
   expect(motionMs('press', true)).toBe(0);
+});
+
+it('brings a page from the side where its button is', () => {
+  expect(sideOf('stats', 'start')).toBe(1);
+  expect(sideOf('routines', 'bags')).toBe(1);
+  expect(sideOf('bags', 'routines')).toBe(-1);
+  expect(sideOf('start', 'stats')).toBe(-1);
 });

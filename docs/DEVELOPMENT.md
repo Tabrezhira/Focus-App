@@ -150,7 +150,11 @@ Improved on 2027-01-01 after the owner tried it (rules 209 and 210), checked on 
 
 Rules 211 to 217, checked on the phone on 2027-01-01: a new routine and a changed day were saved without a tap, also when the page was left at once. An overlap was not saved and asked before leaving. With 3 routines the strip slides and one free place follows. The arrows work 8 pixels outside their edge. Start and Routines at 360 dp with 150% text. These changes had no separate review yet.
 
-Rules 218 to 221, checked on the phone on 2027-01-01: light and dark, 360 dp with 150% text, a fourth place, the switch on a new routine, renaming panel and deleting. Tapping another tab while a ruler still rolls changes only the first routine. Less motion was not checked for the building times.
+Rules 218 to 221, checked on the phone on 2027-01-01: light and dark, 360 dp with 150% text, a fourth place, the switch on a new routine, renaming panel and deleting. Tapping another tab while a ruler still rolls changes only the first routine. Less motion was checked with rule 222.
+
+Rules 222 to 224, checked on the phone on 2027-01-01 with films: every page change to the right and Stats to Start, fast taps, the back button, Settings above Routines, dark, 360 dp with 150% text, less motion, and a Pomodoro lock that was started and ended with "End test lock". Not measured: how long the app takes to open, because that needs a force stop.
+
+**Decision, 2027-01-01:** the 4 main pages moved from a stack to the JavaScript tabs that come with Expo Router. A stack makes each page new, which left a gap of 0.1 seconds, and fast taps could put pages on top of each other. No package was added.
 
 Not seen on the phone: a real screen reader, and less motion turned on in the middle of a motion.
 

@@ -1,30 +1,26 @@
 // The Routines page: locks that start by themselves. One routine is open at a time and can be changed here.
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useEffectEvent, useState } from 'react';
-import {
-  Animated,
-  AppState,
-  BackHandler,
-  Keyboard,
-  Pressable,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { AppState, BackHandler, Keyboard, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { BottomBar } from '@/components/bottom-bar';
+import { Build } from '@/components/build';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Icon } from '@/components/icon';
 import { Page } from '@/components/page';
-import { PixelBuild } from '@/components/pixel-build';
+import { PageSlide } from '@/components/page-slide';
+import { PixelText } from '@/components/pixel-text';
 import { SteadyText } from '@/components/steady-text';
 import { TimeRuler } from '@/components/time-ruler';
 import { TopBar } from '@/components/top-bar';
+import { TopCard } from '@/components/top-card';
 import { closeTimeWindow, pickTime } from '@/lib/api/lock';
 import type { Routine } from '@/lib/api/routine-store';
 import { getRoutines } from '@/lib/api/routines';
 import { click, prepareClick } from '@/lib/click';
+import { useVisit } from '@/lib/page-turn';
 import {
   cleanName,
   dayLine,
@@ -37,7 +33,7 @@ import {
   timesText,
   type RoutineDraft,
 } from '@/lib/rules/routines';
-import { useMotion } from '@/lib/use-motion';
+import { PIXEL_HEIGHT, pixelWidth } from '@/lib/rules/pixels';
 import { TOUCH_SIZE } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
 import { DaySwitches } from './day-switches';
@@ -74,8 +70,6 @@ export function RoutinesScreen() {
   /** What to do after the question about changes that can't be saved. */
   const [leaving, setLeaving] = useState<{ go: () => void } | null>(null);
   const [failure, setFailure] = useState('');
-  // The lower part comes from the side of its button in the bottom bar.
-  const translateX = useMotion(0, { speed: 'page', from: 120 });
 
   useFocusEffect(useCallback(() => setRoutines(readList()), []));
   useEffect(prepareClick, []);
@@ -144,6 +138,13 @@ export function RoutinesScreen() {
     setSheet(null);
   }
 
+  useVisit('routines', () => {
+    if (!save()) return;
+    const list = readList();
+    setRoutines(list);
+    show(openRoutine(nextRoutine(list, new Date())));
+  });
+
   /** Does it now, or after asking if changes would be lost. */
   function leave(go: () => void) {
     if (save()) go();
@@ -195,20 +196,24 @@ export function RoutinesScreen() {
   // Quieter while it is off, as it then doesn't lock.
   const timeColor = isActive ? colors.text : colors.textMuted;
   return (
-    <Page bar={<BottomBar current="routines" onLeave={leave} />}>
+    <Page isClear bar={<BottomBar current="routines" onLeave={leave} />}>
       <TopBar />
       {open ? (
-        <Card
+        <TopCard
           accessibilityLabel={timesText(open.draft)}
           accessible
-          kind="quiet"
+          page="routines"
           style={styles.times}
         >
           <View style={styles.big}>
-            <PixelBuild color={timeColor} square={7} text={open.draft.start} />
-            <PixelBuild color={timeColor} square={7} text={open.draft.end} />
+            <Build columns={pixelWidth(open.draft.start)} page="routines" rows={PIXEL_HEIGHT}>
+              <PixelText color={timeColor} square={7} text={open.draft.start} />
+            </Build>
+            <Build columns={pixelWidth(open.draft.end)} page="routines" rows={PIXEL_HEIGHT}>
+              <PixelText color={timeColor} square={7} text={open.draft.end} />
+            </Build>
           </View>
-          <View style={styles.line}>
+          <Build columns={48} page="routines" rows={1} style={styles.line}>
             {dayLine(open.draft).map((isOn, i) => (
               <View
                 key={i}
@@ -220,11 +225,11 @@ export function RoutinesScreen() {
                 ]}
               />
             ))}
-          </View>
-        </Card>
+          </Build>
+        </TopCard>
       ) : null}
 
-      <Animated.View style={[styles.folder, { transform: [{ translateX }] }]}>
+      <PageSlide page="routines" style={styles.folder}>
         <View style={styles.tabs}>
           <RoutineTabs
             onName={() => setSheet('name')}
@@ -305,7 +310,7 @@ export function RoutinesScreen() {
             <Button kind="main" label="Add a routine" onPress={() => setSheet('new')} />
           </View>
         )}
-      </Animated.View>
+      </PageSlide>
 
       {sheet === 'new' ? (
         <NewSheet onChoose={(draft) => show({ id: null, draft })} onClose={() => setSheet(null)} />
@@ -339,7 +344,7 @@ export function RoutinesScreen() {
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   center: { textAlign: 'center' },
-  times: { minHeight: 176, flexDirection: 'column', justifyContent: 'center', gap: 24 },
+  times: { flexDirection: 'column', justifyContent: 'center', gap: 24 },
   big: { alignSelf: 'stretch', flexDirection: 'row', justifyContent: 'space-between' },
   line: { alignSelf: 'stretch', height: 12, flexDirection: 'row', alignItems: 'center', gap: 2 },
   half: { flex: 1, height: 6 },

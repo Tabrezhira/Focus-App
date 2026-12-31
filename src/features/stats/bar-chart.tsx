@@ -1,11 +1,12 @@
 // The bars of one day, month or year.
 import { Animated, StyleSheet } from 'react-native';
 
-import { Card } from '@/components/card';
+import { Build } from '@/components/build';
+import { TopCard } from '@/components/top-card';
 import { useMotion } from '@/lib/use-motion';
 import { useThemeColors } from '@/theme/use-theme-colors';
 
-const BAR_SPACE = 104;
+const BAR_SPACE = 116;
 /** A time without focus keeps a small bar, so it can be seen and chosen. */
 const LOWEST = 4;
 
@@ -21,7 +22,7 @@ interface BarChartProps {
 
 /** Always full size and squeezed to its height, because Android can move that by itself. */
 function Bar({ height, color, isLater }: { height: number; color: string; isLater: boolean }) {
-  const scaleY = useMotion(Math.max(LOWEST / BAR_SPACE, height), { from: 0, speed: 'page' });
+  const scaleY = useMotion(Math.max(LOWEST / BAR_SPACE, height), { speed: 'page' });
   return (
     <Animated.View
       style={[
@@ -37,21 +38,24 @@ function Bar({ height, color, isLater }: { height: number; color: string; isLate
 export function BarChart({ heights, chosen, last, spoken }: BarChartProps) {
   const colors = useThemeColors();
   return (
-    <Card accessibilityLabel={spoken} accessible kind="quiet" style={styles.card}>
-      {heights.map((height, index) => (
-        <Bar
-          color={index === chosen ? colors.accent : colors.text}
-          height={height}
-          isLater={last !== null && index > last && index !== chosen}
-          key={index}
-        />
-      ))}
-    </Card>
+    <TopCard accessibilityLabel={spoken} accessible page="stats" style={styles.card}>
+      <Build columns={34} page="stats" rows={11} style={styles.bars}>
+        {heights.map((height, index) => (
+          <Bar
+            color={index === chosen ? colors.accent : colors.text}
+            height={height}
+            isLater={last !== null && index > last && index !== chosen}
+            key={index}
+          />
+        ))}
+      </Build>
+    </TopCard>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { minHeight: 144, alignItems: 'flex-end', gap: 3, paddingVertical: 20 },
+  card: { alignItems: 'flex-end', paddingVertical: 20 },
+  bars: { flex: 1, flexDirection: 'row', alignItems: 'flex-end', gap: 3 },
   bar: { flex: 1, height: BAR_SPACE, transformOrigin: 'bottom' },
   later: { opacity: 0.3 },
 });

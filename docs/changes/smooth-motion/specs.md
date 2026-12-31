@@ -23,7 +23,11 @@
 219. **A tall switch beside the tabs turns the open routine on or off.** Up with a lock is on, down is off. The big times are gray while it is off, and a closed tab shows a line for on and a dot for off. P
 220. **The card says "On · 1 h 30 min",** or why a change isn't saved. A screen reader also hears the days. This replaces rule 62 for the eye. P
 221. **When Routines opens, the times build up from squares and the lower part comes from the side.** Not if the phone asks for less motion. P
+222. **The 4 main pages turn into each other like in the owner's video.** The card at the top stays. Its drawing breaks up into squares and the next one builds up from squares. The lower part slides out while the next one slides in, from the side where its button is. This takes about half a second in all and replaces the fade between these pages. Not if the phone asks for less motion. P
+223. **Fast taps end on the page that was tapped last,** and the back button leads to Start from every main page. P
+224. **The main pages stay ready beside each other,** so there is no gap. Routines still opens on the routine that starts next and Stats on today, but coming back from Settings changes nothing. During a lock only the first page exists, as before. P
 
+Rules 222 to 224 were asked for by the owner on 2027-01-01.
 Rules 218 to 221 follow the owner's video of 2027-01-01.
 Rules 211 to 217 were asked for by the owner on 2027-01-01.
 Rules 209 and 210 were asked for by the owner on 2027-01-01, after trying it.

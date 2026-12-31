@@ -30,7 +30,8 @@ export function AppIcon({ app }: { app: string }) {
   }, [app, icon]);
 
   return icon ? (
-    <Image accessible={false} source={{ uri: icon }} style={styles.icon} />
+    // Android fades pictures in, also each time a page comes back.
+    <Image accessible={false} fadeDuration={0} source={{ uri: icon }} style={styles.icon} />
   ) : (
     <View style={[styles.icon, { backgroundColor: colors.cardAlt }]} />
   );

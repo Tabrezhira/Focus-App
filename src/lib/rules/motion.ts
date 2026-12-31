@@ -10,3 +10,12 @@ export type MotionSpeed = keyof typeof MOTION;
 export function motionMs(speed: MotionSpeed, lessMotion: boolean): number {
   return lessMotion ? 0 : MOTION[speed];
 }
+
+/** The main pages, in the order of the bottom bar. */
+export const MAIN_PAGES = ['start', 'bags', 'routines', 'stats'] as const;
+export type MainPage = (typeof MAIN_PAGES)[number];
+
+/** The side a page comes from: 1 is right and -1 is left, as in the bottom bar. */
+export function sideOf(to: MainPage, from: MainPage): 1 | -1 {
+  return MAIN_PAGES.indexOf(to) > MAIN_PAGES.indexOf(from) ? 1 : -1;
+}

@@ -55,21 +55,18 @@ export function pixelPath(text: string): string {
   return path;
 }
 
-/** The squares of a text spread over a number of paths, so they can appear one group after another. */
-export function pixelParts(text: string, count: number): string[] {
+/**
+ * All squares of a grid, scattered over a number of paths. Hiding one path after another uncovers what is
+ * below. They are a little larger than 1, so no thin lines show between them.
+ */
+export function coverParts(columns: number, rows: number, count: number): string[] {
   const parts = Array.from({ length: count }, () => '');
-  let left = 0;
-  let n = 0;
-  for (const character of text) {
-    rowsOf(character).forEach((row, y) => {
-      for (const { index } of row.matchAll(/#/g)) {
-        // Steps of 7 look scattered, and each group gets about the same number of squares.
-        const part = (n * 7 + y * 3) % count;
-        parts[part] += `M${left + index} ${y}h1v1h-1Z`;
-        n += 1;
-      }
-    });
-    left += widthOf(character) + 1;
+  for (let y = 0; y < rows; y += 1) {
+    for (let x = 0; x < columns; x += 1) {
+      // Looks random but is always the same.
+      const mixed = Math.imul(x * 73 + y * 179 + 1, 2654435761) >>> 0;
+      parts[Math.floor((mixed / 2 ** 32) * count)] += `M${x - 0.05} ${y - 0.05}h1.1v1.1h-1.1Z`;
+    }
   }
   return parts;
 }

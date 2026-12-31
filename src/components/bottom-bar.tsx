@@ -3,7 +3,8 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback } from 'react';
 import { Animated, Pressable, StyleSheet, View } from 'react-native';
 
-import { motionMs } from '@/lib/rules/motion';
+import { arrive } from '@/lib/page-turn';
+import { MAIN_PAGES, motionMs, type MainPage } from '@/lib/rules/motion';
 import { useLessMotion } from '@/lib/use-accessibility';
 import { moveTo } from '@/lib/use-motion';
 import { useTapGuard } from '@/lib/use-tap-guard';
@@ -16,13 +17,13 @@ const TABS = [
   { id: 'bags', label: 'Bags', page: '/bags' },
   { id: 'routines', label: 'Routines', page: '/routines' },
   { id: 'stats', label: 'Stats', page: '/stats' },
-] as const;
+] as const satisfies { id: MainPage; label: string; page: string }[];
 
 type Tab = (typeof TABS)[number];
 
 const TAB_WIDTH = 60;
 const GAP = 6;
-const placeOf = (id: Tab['id']) => TABS.findIndex((tab) => tab.id === id);
+const placeOf = (id: MainPage) => MAIN_PAGES.indexOf(id);
 
 /** Where the orange mark is. Each page has its own bar, and with one place for all of them it can glide between pages. */
 const mark = new Animated.Value(0);
@@ -32,32 +33,32 @@ let openedAt = Number.NEGATIVE_INFINITY;
 const isOpenedByBar = () => performance.now() - openedAt < 1000;
 
 interface BottomBarProps {
-  current: Tab['id'];
+  current: MainPage;
   /** Asked before another page opens. It opens when "go" is called. */
   onLeave?: (go: () => void) => void;
 }
 
-/** Moves between the main pages. Start is always right below the others, so the back button leads to it. */
+/** Moves between the main pages, which stay ready beside each other. */
 export function BottomBar({ current, onLeave = (go) => go() }: BottomBarProps) {
   const router = useRouter();
   const colors = useThemeColors();
   // After a tap on a bar the finger is still in the same place, so the next tap is meant.
   const acceptsTap = useTapGuard(isOpenedByBar);
-  const duration = motionMs('small', useLessMotion());
+  const lessMotion = useLessMotion();
+  const duration = motionMs('small', lessMotion);
 
   useFocusEffect(
     useCallback(() => {
       moveTo(mark, placeOf(current) * (TAB_WIDTH + GAP), duration);
-    }, [current, duration]),
+      arrive(current, lessMotion);
+    }, [current, duration, lessMotion]),
   );
 
   function open({ id, page }: Tab) {
     if (id === current || !acceptsTap()) return;
     onLeave(() => {
       openedAt = performance.now();
-      if (page === '/') router.dismissTo(page);
-      else if (current === 'start') router.push(page);
-      else router.replace(page);
+      router.navigate(page);
     });
   }
 

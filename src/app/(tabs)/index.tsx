@@ -1,7 +1,7 @@
 // The start page. It shows the Lock screen, a result, Allow access or Start, depending on what is true.
 // These are not separate routes, because a jump gets lost while other pages are being closed.
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Fade } from '@/components/fade';
@@ -13,6 +13,7 @@ import { DoneScreen } from '@/features/session/done-screen';
 import { closeResult, useSessionState } from '@/features/session/session-state';
 import { getBags } from '@/lib/api/apps';
 import { packedIn } from '@/lib/rules/bags';
+import { MOTION } from '@/lib/rules/motion';
 import { allOn, homePage, mustAsk } from '@/lib/rules/setup';
 import { colors } from '@/theme/tokens';
 import { AlwaysBlack, useThemeColors } from '@/theme/use-theme-colors';
@@ -46,7 +47,14 @@ export default function Home() {
   if (turn.page !== page) setTurn({ page, before: turn.page });
   // Behind a page that fades in is the color of the last one, so no other color flashes between them.
   const wasBlack = turn.before === 'lock' || turn.before === 'result';
-  let content = <StartScreen />;
+  // Once Start is all there, it lets the page below it show, because one main page slides over another.
+  const isSettled = page === 'start' && turn.before === 'start';
+  useEffect(() => {
+    if (page !== 'start') return;
+    const timer = setTimeout(() => setTurn({ page, before: page }), 2 * MOTION.page);
+    return () => clearTimeout(timer);
+  }, [page]);
+  let content = <StartScreen isClear={isSettled} />;
   if (page === 'allow-access') content = <AllowAccessScreen onContinue={continueFromAccess} />;
   if (page === 'lock' && active) content = <LockScreen key={active.id} session={active} />;
   if (page === 'result' && ended) {
@@ -57,7 +65,10 @@ export default function Home() {
   }
   return (
     <View
-      style={[styles.fill, { backgroundColor: wasBlack ? colors.black.background : background }]}
+      style={[
+        styles.fill,
+        isSettled ? null : { backgroundColor: wasBlack ? colors.black.background : background },
+      ]}
     >
       <Fade change={page} speed="page" style={styles.fill}>
         <AlwaysBlack value={page === 'lock' || page === 'result'}>{content}</AlwaysBlack>
