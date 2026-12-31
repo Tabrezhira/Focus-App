@@ -1,11 +1,10 @@
 # Progress
-Batch 7 done, approved by the owner on 2026-12-31. Version 0.7.0 is the daily app on the phone. Nothing after 0.4.0 is on GitHub.
+Batch 7 done, approved by the owner on 2026-12-31. Version 0.7.0 is the daily app on the phone. The newest download on GitHub is 0.4.0.
 
 Current: Batch 8, Pomodoro · change docs/changes/batch-8-pomodoro/, approved by the owner on 2026-12-31. Version 0.8.0.
 
 - [x] Parts in Kotlin and the app, lock module, saving and Stats, Start page, Lock page (commit c688a16)
 - [x] Separate review, 4 points fixed (commit fb2bb84), and silent phone checks. Results are in docs/DEVELOPMENT.md
-- [ ] Restart in a break, and a break with the screen off   ← next, the owner enters the PIN. Use 5 and 10 minutes.
 - [x] Smooth motion, approved by the owner on 2026-12-31 · change docs/changes/smooth-motion/ (commits 84e4b46, 850ed1b), reviewed and checked without sound
 - [x] Better tomato switch and text that never moves the page, asked for by the owner on 2027-01-01 (rules 209 and 210)
 - [x] No text below the slide button, small arrows, large dial, 3 places for routines at the top, changes saved by themselves (rules 211 to 217, commit d4fd935). Checked on the phone
@@ -17,7 +16,7 @@ Current: Batch 8, Pomodoro · change docs/changes/batch-8-pomodoro/, approved by
 - [x] A break that ends while the screen is off, sound off: the phone locked by itself, the screen stayed off, YouTube was blocked after unlocking
 - [ ] The owner tries Pomodoro and smooth motion in the test version and approves
 
-Last update: 2027-01-01 · branch feat/v2-new-look, not pushed
+Last update: 2027-01-01 · branch feat/v2-new-look, pushed on 2027-01-01 because the owner asked, with a new README. Not merged yet
 
 - Batch 0 done, approved by the owner on 2026-12-29.
 - Batch 1 done, approved by the owner on 2026-12-29. Change folder: docs/changes/archive/2026-12-29-batch-1-lock/
