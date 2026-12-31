@@ -199,7 +199,7 @@ You need a 64-bit ARM phone with Android 10 or newer.
 > The lock is meant to be hard to leave. Pack the apps you might really need before you start.
 
 > [!NOTE]
-> 0.8.0 is an early version, tried on one phone only: a Samsung Galaxy A17 with Android 17. The locks and Pomodoro were tested there with a separate test version made from the same code. This exact file has not been installed on a phone yet. It installs over 0.4.0 and is made to keep your data, but you can't go back to an older version without losing it.
+> 0.8.0 is an early version, tried on one phone only: a Samsung Galaxy A17 with Android 17. The locks and Pomodoro were tested there with a separate test version made from the same code. This exact file was installed and opened there. It installs over 0.4.0 and is made to keep your data, but you can't go back to an older version without losing it.
 
 ## Questions
 
