@@ -11,7 +11,8 @@ Status: Draft 2 · 2026-12-29
 | 2 | Tower | Done | `docs/changes/archive/2026-12-29-batch-2-tower/` | Yes, 2026-12-29 | Yes, 2026-12-29 |
 | 3 | Routines | Done | `docs/changes/archive/2026-12-29-batch-3-routines/` | Yes, 2026-12-29 | Yes, 2026-12-29, with rule 83 and some phone checks skipped |
 | 4 | Floating timer | Done | `docs/changes/archive/2026-12-30-batch-4-floating-timer/` | Yes, 2026-12-30 | Yes, 2026-12-30 |
-| 5 to 9 | Version 2: new look, bags, Pomodoro, stats, sounds | Waiting for approval | `docs/changes/v2-new-look/` | No | No |
+| 5 | New look and Start page | Waiting for approval | `docs/changes/batch-5-new-look/` | No | No |
+| 6 to 9 | Bags and Lock page, Stats and Routines, Pomodoro, dim screen and sounds | Planned | `docs/changes/v2-new-look/` | Overall plan, 2026-12-31 | No |
 
 Batch 0 tests blocking first because it is the biggest risk. If it isn't reliable on the owner's phone, stop and show the owner the options before Batch 1.
 

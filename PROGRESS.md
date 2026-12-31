@@ -1,5 +1,5 @@
 # Progress
-Version 2: the plan docs/changes/v2-new-look/ and the pages design/v2-pages.html wait for the owner's approval. No code before that. Batch 4 is done, merged with pull request 4.
+Version 2 is approved as a whole (2026-12-31, docs/changes/v2-new-look/). Batch 5, new look and Start page: docs/changes/batch-5-new-look/ waits for the owner's approval. No code before that.
 Last update: 2026-12-31 · branch feat/v2-new-look, not pushed
 
 - Batch 0 done, approved by the owner on 2026-12-29.

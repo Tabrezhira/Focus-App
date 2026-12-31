@@ -1,6 +1,6 @@
 # Version 2: tasks
 
-- [ ] 0. Owner approves this folder and the pages
+- [x] 0. Owner approves this folder and the pages
 - [ ] 1. Batch 5: new look and Start page
 - [ ] 2. Batch 6: bags, Lock page, parachutes, Done page
 - [ ] 3. Batch 7: Stats, Streak page, Routines page

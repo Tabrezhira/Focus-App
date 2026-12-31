@@ -1,6 +1,6 @@
 # Version 2: new look, bags, Pomodoro and stats
 
-Status: Waiting for the owner's approval · 2026-12-31
+Status: Approved by the owner on 2026-12-31, with the pages in `design/v2-pages.html`
 
 ## Why
 The owner wants the features and the style of the reference pictures from 2026-12-31. The pictures are kept outside this repository, because it is public and they show another company's app. Focus App keeps its own name, logo, orange and fonts.
