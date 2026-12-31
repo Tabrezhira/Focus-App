@@ -10,6 +10,7 @@ import { Card } from '@/components/card';
 import { Icon } from '@/components/icon';
 import { Page } from '@/components/page';
 import { PixelText } from '@/components/pixel-text';
+import { SteadyText } from '@/components/steady-text';
 import { Switch } from '@/components/switch';
 import { TimeRuler } from '@/components/time-ruler';
 import { TopBar } from '@/components/top-bar';
@@ -37,6 +38,9 @@ const TIMES = [
   { key: 'start', label: 'Start' },
   { key: 'end', label: 'End' },
 ] as const;
+
+/** The times and days that take the most words. */
+const LONGEST_TIMES = { days: [2, 3, 4, 6, 7], start: '08:00', end: '19:55' };
 
 /** The routine on the page. The id is null while it isn't saved yet. */
 interface Open {
@@ -159,15 +163,16 @@ export function RoutinesScreen() {
     <Page
       bar={<BottomBar current="routines" onLeave={leave} />}
       footer={
-        hasChanges ? (
+        // Always there, so the page stays still when the first change is made.
+        open ? (
           <View style={styles.buttons}>
             <View style={styles.fill}>
-              <Button label={saved ? 'Undo' : 'Don’t add'} onPress={drop} />
+              <Button disabled={!hasChanges} label={saved ? 'Undo' : 'Don’t add'} onPress={drop} />
             </View>
             <View style={styles.fill}>
               <Button
                 accessibilityLabel="Save routine"
-                disabled={problem !== null}
+                disabled={problem !== null || !hasChanges}
                 kind="main"
                 label="Save"
                 onPress={save}
@@ -253,9 +258,13 @@ export function RoutinesScreen() {
               edit({ days });
             }}
           />
-          <AppText accessibilityLiveRegion="polite" style={styles.center}>
+          <SteadyText
+            accessibilityLiveRegion="polite"
+            longest={[lengthText(LONGEST_TIMES)]}
+            style={styles.center}
+          >
             {failure || problem || lengthText(open.draft)}
-          </AppText>
+          </SteadyText>
 
           <View style={styles.rulers}>
             {TIMES.map(({ key, label }) => (

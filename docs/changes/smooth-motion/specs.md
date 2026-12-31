@@ -10,3 +10,7 @@
 206. **A double tap still can't start a lock** (tap guard, as before). P
 207. **Motion never hides a state.** If it is interrupted, the page shows the right end state. Example: a break starts while the card still fades → the page shows the break. P
 208. **It looks right in dark and light,** with no flash of another color between pages. P
+209. **The tomato button turns one state into the other.** The page is never empty in between. Digits, cards and lines blend, each wide card splits into two, and the tomato turns once. It takes 380 milliseconds. P
+210. **Changing text never moves the page.** The space is kept for the longest text, at any text size. This holds for Start, the Lock page and Routines, where Undo and Save are now always there. P
+
+Rules 209 and 210 were asked for by the owner on 2027-01-01, after trying it.

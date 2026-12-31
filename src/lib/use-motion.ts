@@ -15,16 +15,23 @@ interface MotionOptions {
 
 /** Fast at first and soft at the end. */
 const soften = (part: number) => 1 - (1 - part) ** 3;
+/** Soft at both ends, for a change that the eye should follow. */
+const glide = (part: number) => (part < 0.5 ? 4 * part ** 3 : 1 - (2 - 2 * part) ** 3 / 2);
 
 /**
  * Moves a value and returns what stops it. With 0 milliseconds it still runs as a motion, because a motion
  * that Android was stopped in reports its last place late, and that would undo a value that was only set.
  */
-export function moveTo(value: Animated.Value, toValue: number, duration: number, byAndroid = true) {
+export function moveTo(
+  value: Animated.Value,
+  toValue: number,
+  duration: number,
+  { byAndroid = true, easing = soften } = {},
+) {
   const motion = Animated.timing(value, {
     toValue,
     duration,
-    easing: soften,
+    easing,
     useNativeDriver: byAndroid,
   });
   motion.start();
@@ -36,6 +43,10 @@ export function useMotion(target: number, options: MotionOptions = {}): Animated
   const { speed = 'small', from = target, isColor = false } = options;
   const duration = motionMs(speed, useLessMotion());
   const [value] = useState(() => new Animated.Value(duration === 0 ? target : from));
-  useEffect(() => moveTo(value, target, duration, !isColor), [value, target, duration, isColor]);
+  const easing = speed === 'turn' ? glide : soften;
+  useEffect(
+    () => moveTo(value, target, duration, { byAndroid: !isColor, easing }),
+    [value, target, duration, isColor, easing],
+  );
   return value;
 }

@@ -7,6 +7,7 @@ Current: Batch 8, Pomodoro · change docs/changes/batch-8-pomodoro/, approved by
 - [x] Separate review, 4 points fixed (commit fb2bb84), and silent phone checks. Results are in docs/DEVELOPMENT.md
 - [ ] Restart in a break, and a break with the screen off   ← next, the owner enters the PIN. Use 5 and 10 minutes.
 - [x] Smooth motion, approved by the owner on 2026-12-31 · change docs/changes/smooth-motion/ (commits 84e4b46, 850ed1b), reviewed and checked without sound
+- [x] Better tomato switch and text that never moves the page, asked for by the owner on 2027-01-01 (rules 209 and 210)
 - [ ] The owner tries Pomodoro and smooth motion in the test version and approves
 
 Last update: 2027-01-01 · branch feat/v2-new-look, not pushed

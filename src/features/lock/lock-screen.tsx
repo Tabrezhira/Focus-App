@@ -11,6 +11,7 @@ import { Icon } from '@/components/icon';
 import { Page } from '@/components/page';
 import { PixelText } from '@/components/pixel-text';
 import { SlideButton } from '@/components/slide-button';
+import { SteadyText } from '@/components/steady-text';
 import { endWithParachute, extendSession } from '@/features/session/session-state';
 import type { InstalledApp } from '@/lib/api/app-list';
 import { getBags, listApps, openApp, openPhone } from '@/lib/api/apps';
@@ -29,6 +30,9 @@ import { LongerCard } from './longer-card';
 import { PartCard } from './part-card';
 import { SecondsCard } from './seconds-card';
 import { useLock } from './use-lock';
+
+const NO_PARACHUTE = 'The parachute could not be used. The lock is still running.';
+const ONE_WAY_OUT = 'This uses 1 parachute. There is no other way out.';
 
 const timeOf = (ms: number) => unlockTime(new Date(ms), 0);
 
@@ -89,21 +93,18 @@ export function LockScreen({ session }: { session: Session }) {
             disabled={held < 1}
             icon="parachute"
             label={held < 1 ? 'No parachute left' : 'Slide to exit'}
-            onDone={() =>
-              attempt(
-                endWithParachute,
-                'The parachute could not be used. The lock is still running.',
-              )
-            }
+            onDone={() => attempt(endWithParachute, NO_PARACHUTE)}
             spoken={held < 1 ? 'No parachute left' : 'End early with 1 parachute'}
             to="left"
           />
-          <AppText accessibilityLiveRegion="polite" muted={message === ''} style={styles.center}>
-            {message ||
-              (held < 1
-                ? nextText(parachutes)
-                : 'This uses 1 parachute. There is no other way out.')}
-          </AppText>
+          <SteadyText
+            accessibilityLiveRegion="polite"
+            longest={[NO_PARACHUTE, ONE_WAY_OUT, nextText(parachutes)]}
+            muted={message === ''}
+            style={styles.center}
+          >
+            {message || (held < 1 ? nextText(parachutes) : ONE_WAY_OUT)}
+          </SteadyText>
           <Fade change={kind} speed="page">
             {part.isBreak ? (
               <View accessible style={styles.open}>

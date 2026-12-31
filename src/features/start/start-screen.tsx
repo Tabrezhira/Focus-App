@@ -3,15 +3,14 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText } from '@/components/app-text';
 import { BottomBar } from '@/components/bottom-bar';
 import { Card } from '@/components/card';
-import { Fade } from '@/components/fade';
 import { Page } from '@/components/page';
 import { PartSquares } from '@/components/part-squares';
 import { PixelText } from '@/components/pixel-text';
 import { Ruler } from '@/components/ruler';
 import { SlideButton } from '@/components/slide-button';
+import { SteadyText } from '@/components/steady-text';
 import { TopBar } from '@/components/top-bar';
 import { startPomodoro, startSession } from '@/features/session/session-state';
 import { getBags } from '@/lib/api/apps';
@@ -28,12 +27,19 @@ import {
   spokenLength,
 } from '@/lib/rules/length';
 import { dotsOf, LIMITS, planText, spokenPomodoro } from '@/lib/rules/pomodoro';
+import { useMotion } from '@/lib/use-motion';
 import { useTapGuard } from '@/lib/use-tap-guard';
 import { useWhenOpened } from '@/lib/use-when-opened';
+import { CardRows } from './card-rows';
 import { CustomSheet } from './custom-sheet';
 import { LengthCards } from './length-cards';
+import { ModeLayer } from './mode-layer';
 import { PomodoroCards } from './pomodoro-cards';
 import { usePomodoro } from './use-pomodoro';
+
+/** As long as these texts can get. */
+const LONGEST_OPENS = 'Opens at 00:00 tomorrow';
+const LONGEST_PLAN = 'First break 00:00 to 00:00 · Done at 00:00 tomorrow';
 
 /** The clock, updated often enough for a time in minutes. */
 function useNow(): Date {
@@ -51,7 +57,15 @@ export function StartScreen() {
   const now = useNow();
   const acceptsTap = useTapGuard();
   const [minutes, setLength] = useState(() => getSettings().lastMinutes());
-  const { isOn, turn, pomodoro, part, choosePart, change: changePart, ...more } = usePomodoro();
+  const {
+    isOn,
+    turn: switchTo,
+    pomodoro,
+    part,
+    choosePart,
+    change: changePart,
+    ...more
+  } = usePomodoro();
   const [bags, setBags] = useState(getBags);
   const packed = packedIn(bags);
   const [jumps, setJumps] = useState(0);
@@ -96,17 +110,22 @@ export function StartScreen() {
     }
   }
 
-  const mode = isOn ? 'pomodoro' : 'normal';
+  const turn = useMotion(isOn ? 1 : 0, { speed: 'turn' });
+  const about = (when: string, isLong = false) =>
+    `${when}${isLong ? '\n' : '. '}${bagText(bags.chosen, packed.length)}. You can’t cancel once it starts.`;
+  const lengthCards = { minutes, onChoose: jumpTo, onCustom: () => setIsCustom(true) };
+  const pomodoroCards = {
+    onCycles: more.chooseCycles,
+    onPart: choosePart,
+    part,
+    pomodoro,
+    turn,
+  };
   return (
     <Page
       bar={<BottomBar current="start" />}
       footer={
         <>
-          {failed ? (
-            <AppText accessibilityLiveRegion="polite" style={styles.center} variant="strong">
-              The lock could not start. Try again.
-            </AppText>
-          ) : null}
           <SlideButton
             label="Slide to start"
             onDone={start}
@@ -117,52 +136,59 @@ export function StartScreen() {
                   `Start ${spokenLength(minutes).replace(/s\b/g, '')} lock`
             }
           />
-          <AppText muted style={styles.center}>
-            {`${isOn ? `${planText(now, pomodoro)}\n` : `${opensText(now, minutes)}. `}${bagText(bags.chosen, packed.length)}. You can’t cancel once it starts.`}
-          </AppText>
+          {/* The longest texts keep the space, so the page stays still when this one changes. */}
+          <SteadyText
+            accessibilityLiveRegion={failed ? 'polite' : 'none'}
+            longest={[about(LONGEST_OPENS), about(LONGEST_PLAN, true)]}
+            muted={!failed}
+            style={styles.center}
+          >
+            {failed
+              ? 'The lock could not start. Try again.'
+              : isOn
+                ? about(planText(now, pomodoro), true)
+                : about(opensText(now, minutes))}
+          </SteadyText>
         </>
       }
     >
       <TopBar />
-      <Card kind="quiet" style={styles.clockCard}>
-        <Fade change={mode} style={styles.clock}>
-          {isOn ? (
-            <>
-              <PixelText
-                label={`Pomodoro, ${spokenPomodoro(pomodoro)}`}
-                square={16}
-                text={clockText(pomodoro[part])}
-              />
-              <PartSquares parts={dotsOf(pomodoro)} size={8} />
-            </>
-          ) : (
-            <PixelText
-              label={`Session length, ${spokenLength(minutes)}`}
-              square={16}
-              text={clockText(minutes)}
-            />
-          )}
-        </Fade>
+      <Card kind="quiet" style={styles.clock}>
+        <ModeLayer isShown={isOn} mode="pomodoro" style={styles.numbers} turn={turn}>
+          <PixelText
+            label={`Pomodoro, ${spokenPomodoro(pomodoro)}`}
+            square={16}
+            text={clockText(pomodoro[part])}
+          />
+          {/* Below the numbers and outside the layout, so the numbers stay in the middle. */}
+          <View style={styles.squares}>
+            <PartSquares parts={dotsOf(pomodoro)} size={8} />
+          </View>
+        </ModeLayer>
+        <ModeLayer isShown={!isOn} mode="normal" style={styles.numbers} turn={turn}>
+          <PixelText
+            label={`Session length, ${spokenLength(minutes)}`}
+            square={16}
+            text={clockText(minutes)}
+          />
+        </ModeLayer>
       </Card>
-      <Fade change={mode} style={styles.choices}>
-        {isOn ? (
-          <PomodoroCards
-            onCycles={more.chooseCycles}
-            onNormal={() => turn(false)}
-            onPart={choosePart}
-            part={part}
-            pomodoro={pomodoro}
-          />
-        ) : (
-          <LengthCards
-            minutes={minutes}
-            onChoose={jumpTo}
-            onCustom={() => setIsCustom(true)}
-            onPomodoro={() => turn(true)}
-          />
-        )}
+      <View style={styles.choices}>
+        <CardRows
+          isPomodoro={isOn}
+          normal={[
+            <LengthCards {...lengthCards} key="first" row="first" />,
+            <LengthCards {...lengthCards} key="second" row="second" />,
+          ]}
+          onSwitch={() => switchTo(!isOn)}
+          pomodoro={[
+            <PomodoroCards {...pomodoroCards} key="first" row="first" />,
+            <PomodoroCards {...pomodoroCards} key="second" row="second" />,
+          ]}
+          turn={turn}
+        />
         <View style={styles.ruler}>
-          {isOn ? (
+          <ModeLayer isShown={isOn} mode="pomodoro" style={styles.fill} turn={turn}>
             <Ruler
               jumps={0}
               // A new ruler for each part, because its lines are different.
@@ -175,11 +201,11 @@ export function StartScreen() {
               spoken={spokenLength(pomodoro[part])}
               value={pomodoro[part]}
             />
-          ) : (
+          </ModeLayer>
+          <ModeLayer isShown={!isOn} mode="normal" turn={turn}>
             <Ruler
               label="Session length"
               jumps={jumps}
-              key="length"
               lastLine={SLIDER_MAX}
               longEvery={15}
               max={MAX_MINUTES}
@@ -188,9 +214,9 @@ export function StartScreen() {
               spoken={spokenLength(minutes)}
               value={minutes}
             />
-          )}
+          </ModeLayer>
         </View>
-      </Fade>
+      </View>
       {isCustom ? (
         <CustomSheet
           minutes={minutes}
@@ -207,8 +233,10 @@ export function StartScreen() {
 
 const styles = StyleSheet.create({
   center: { textAlign: 'center' },
-  clockCard: { minHeight: 144, justifyContent: 'center' },
-  clock: { alignItems: 'center', gap: 14 },
+  fill: { flex: 1 },
+  clock: { minHeight: 144, paddingVertical: 0 },
+  numbers: { flex: 1, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' },
+  squares: { position: 'absolute', bottom: 13, left: 0, right: 0 },
   choices: { flexGrow: 1, minHeight: 260, flexDirection: 'row', gap: 8 },
   ruler: { width: 88 },
 });

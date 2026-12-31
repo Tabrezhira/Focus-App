@@ -146,6 +146,8 @@ Checked on the phone with the sound off, on screen recordings:
 - A double tap on "Delete routine" deletes nothing.
 - Start, Bags, Stats and Custom at 360 dp with 150% text.
 
+Improved on 2027-01-01 after the owner tried it (rules 209 and 210), checked on the phone: Start keeps every place when Pomodoro is switched, also with 150% text on 360 dp. Routines stays still through 7 changes of the days. The message on the Lock page uses the same part, but was not seen there yet.
+
 Not seen on the phone: a real screen reader, and less motion turned on in the middle of a motion.
 
 ## Batch 8: review and phone check, 2026-12-31

@@ -47,7 +47,8 @@ There are no admin pages, web pages or `/dev` page. Progress is in `PROGRESS.md`
 - Everything works at 360 dp wide and with larger system text.
 - Never use color alone to show a state.
 - The slider also works with arrows, and the slide to start is a normal button for a screen reader.
-- Changes move or fade in 120 to 250 milliseconds (`src/lib/rules/motion.ts`). Nothing waits for them, and the big numbers don't move. The page that blocks an app appears at once.
+- Changes move or fade in 120 to 250 milliseconds, and the switch to Pomodoro in 380 (`src/lib/rules/motion.ts`). Nothing waits for them, and the big numbers don't move. The page that blocks an app appears at once.
+- Text that changes keeps the space of its longest version (`steady-text.tsx`), so nothing around it moves.
 - If the phone asks for less animation, everything changes at once.
 - English only.
 
