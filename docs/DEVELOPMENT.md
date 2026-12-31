@@ -143,6 +143,9 @@ Checked on the phone with the sound off, with Pomodoros of 5 and 1, and 5 and 3 
 - Updated from 0.7.0 during a lock, and again during a Pomodoro: the end time was kept.
 - Ended in the second focus part, it counted 5 minutes: the first part, without the break.
 - Start and Lock page at 360 dp with 150% text, Start also in dark.
+- A routine due at 23:10 waited through the focus part and the break. It started by itself once the Pomodoro was ended.
+
+Still to do with the owner, because each needs the PIN: a restart in a break, and a break that starts and ends with the screen off. A parachute in a break can be tried once the test version has one again, on 1 January.
 
 ## Batch 7: review and phone check, 2026-12-31
 

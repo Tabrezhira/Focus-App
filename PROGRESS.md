@@ -4,8 +4,9 @@ Batch 7 done, approved by the owner on 2026-12-31. Version 0.7.0 is the daily ap
 Current: Batch 8, Pomodoro · change docs/changes/batch-8-pomodoro/, approved by the owner on 2026-12-31. Version 0.8.0.
 
 - [x] Parts in Kotlin and the app, lock module, saving and Stats, Start page, Lock page (commit c688a16)
-- [ ] Separate review and silent phone checks   ← next, with a restart in a break and an update during a lock. The owner enters the PIN
-- [ ] Docs, then the owner tries the test version and approves
+- [x] Separate review, 4 points fixed (commit fb2bb84), and silent phone checks. Results are in docs/DEVELOPMENT.md
+- [ ] Restart in a break, and a break with the screen off   ← next, the owner enters the PIN. Use 5 and 10 minutes. Then a parachute in a break, from 1 January
+- [ ] The owner tries the test version and approves
 
 Last update: 2026-12-31 · branch feat/v2-new-look, not pushed
 
@@ -20,7 +21,7 @@ Last update: 2026-12-31 · branch feat/v2-new-look, not pushed
 
 Notes:
 - **The owner skipped the remaining sound checks, the overnight routine and the parachute in a routine.** docs/DEVELOPMENT.md lists what was not seen on a phone. Never run sound tests yourself.
-- The test version on the phone is Batch 6, labelled 0.6.0. Switched-off test alarms named FocusTest are still in its Clock app: delete only those. The 06:00 alarm is the owner's.
+- The test version on the phone is Batch 8, labelled 0.8.0. Switched-off test alarms named FocusTest are still in its Clock app: delete only those. The 06:00 alarm is the owner's.
 - After a restart the phone's USB answers only once the PIN is entered.
 - The daily version 0.6.0 (dist/focus-app.apk, SHA-256 dcbb6e68…) was installed over 0.5.0 on 2026-12-31. It opens with its data. GitHub still has 0.4.0. Never install 0.1.0: it has the double tap problem.
 - android/ is the daily variant. Run `pnpm build` before installing a test version again.
