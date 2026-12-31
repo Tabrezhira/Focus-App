@@ -74,6 +74,17 @@ export function problemWith(times: RoutineTimes, others: readonly RoutineDraft[]
   return other ? `Overlaps ${other.name}` : null;
 }
 
+/** Why a draft can't be saved, or null. The id is left out for a new routine, which is switched on when saved. */
+export function problemIn(
+  draft: RoutineTimes,
+  id: string | undefined,
+  routines: readonly (RoutineDraft & { id: string; isActive: boolean })[],
+): string | null {
+  // Overlaps don't matter for a routine that is switched off.
+  const isActive = id ? routines.find((one) => one.id === id)?.isActive : true;
+  return problemWith(draft, isActive ? routines.filter((r) => r.isActive && r.id !== id) : []);
+}
+
 /** The name to save: on one line, at most 40 characters, never empty. */
 export function cleanName(name: string): string {
   const clean = name.replace(/\s+/g, ' ').trim().slice(0, LONGEST_NAME).trim();

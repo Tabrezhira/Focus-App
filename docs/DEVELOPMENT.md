@@ -40,7 +40,7 @@ Batch 0 tests blocking first because it is the biggest risk. If it isn't reliabl
 - The daily version 0.6.0 was installed over 0.5.0 on 2026-12-31. It opens with its data. No lock was tried with this exact file.
 - The daily version 0.4.0 was installed over 0.3.0 on the owner's phone on 2026-12-30 and opens on the dial. A lock was not tried with this exact file yet.
 - Up to version 0.2.0 the phone's Clock app is covered during a lock. A ringing alarm can still be stopped: tried on the phone on 2026-12-29, its popup and its full page with the screen off both show above the cover. Rule 79 opens the Clock app too.
-- If the phone's date is moved ahead, the app sees missed days. It can then use up shields to save them, and moving the date back does not return them.
+- If a lock of 5 minutes or more finishes while the phone's date is wrong, that day counts, and shields can be used up for the days before it. Only looking at the app with a wrong date uses up nothing.
 - If the default phone app is changed during a lock, the new one is blocked until the lock ends. Emergency calls and the old one still open.
 
 **Fixed on 2026-12-29**

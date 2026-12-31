@@ -63,22 +63,30 @@ export function longestStreak(days: string[], saved: string[]): number {
 interface Shields {
   days: string[];
   saved: string[];
-  /** Shields that are left. */
-  held: number;
+  /** The days on which a shield was earned. */
+  earned: string[];
   /** The last day that is over. */
   until: string;
 }
 
-/** The oldest missed day that a shield saves now, or null. Call it again after saving that day. */
-export function dayToSave({ days, saved, held, until }: Shields): string | null {
-  if (held < 1) return null;
-  // A day after "until" can be there if the phone's date was ahead for a while.
-  const last = [...days, ...saved]
-    .filter((day) => day <= until)
-    .sort()
-    .at(-1);
-  if (!last || last === until || streak(days, last, saved) === 0) return null;
-  return addDays(last, 1);
+/** The missed days that shields save now, the oldest first. */
+export function missedDays({ days, saved, earned, until }: Shields): string[] {
+  const missed: string[] = [];
+  // The oldest shield is used first.
+  for (const earnedOn of [...earned].sort().slice(saved.length)) {
+    const all = [...saved, ...missed];
+    // A day after "until" can be there if the phone's date was ahead for a while.
+    const last = [...days, ...all]
+      .filter((day) => day <= until)
+      .sort()
+      .at(-1);
+    if (!last || last === until || streak(days, last, all) === 0) break;
+    const day = addDays(last, 1);
+    // Only if the phone's date was set back. A shield never repairs days from before it was earned.
+    if (day <= earnedOn) break;
+    missed.push(day);
+  }
+  return missed;
 }
 
 /** Which days of the streak were saved, for example "A shield saved 5 January". */

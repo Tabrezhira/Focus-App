@@ -2,6 +2,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import type { Ending, RoutineStart } from '@/lib/api/lock-status';
+import { createDays } from '@/lib/api/days';
 import { createSessions, type LockForSessions } from '@/lib/api/session-store';
 import type { Db } from '@/lib/db/db';
 import { localDay } from '@/lib/rules/sessions';
@@ -526,13 +527,13 @@ describe('shields', () => {
       finish();
     }
   };
-  const shields = () =>
-    db.all<{ held: number }>('SELECT COALESCE(SUM(change), 0) AS held FROM shield_events')[0]?.held;
-  const saved = () =>
+  const now = () => createDays(db).shieldsOn(localDay(new Date(clock.now)));
+  const shields = () => now().held;
+  const saved = () => now().saved;
+  /** What is written down for good. */
+  const written = () =>
     db
-      .all<{ day: string }>(
-        "SELECT saved_day AS day FROM shield_events WHERE reason = 'used' ORDER BY saved_day",
-      )
+      .all<{ day: string }>("SELECT saved_day AS day FROM shield_events WHERE reason = 'used'")
       .map(({ day }) => day);
 
   it('gives one on every 7th day, once, and never holds more than 3', () => {
@@ -611,6 +612,43 @@ describe('shields', () => {
     daysOn(7, 12);
     expect(saved()).toEqual([]);
     expect(sessions.parachutes().daysToNext).toBe(1);
+  });
+
+  it('is only used up when a later lock counts', () => {
+    daysOn(1, 9);
+    clock.now = at(1, 11);
+    sessions.sync();
+    expect(saved()).toEqual(['2027-01-10']);
+    expect(written()).toEqual([]);
+    sessions.start(4, BAG);
+    clock.now += minutes(4);
+    sessions.sync();
+    expect(written()).toEqual([]);
+    finish();
+    expect(written()).toEqual(['2027-01-10']);
+  });
+
+  it('is not lost if the date is ahead for a while', () => {
+    daysOn(1, 21);
+    clock.now = at(1, 28);
+    sessions.sync();
+    expect(shields()).toBe(0);
+    clock.now = at(1, 21, 20);
+    sessions.sync();
+    expect(shields()).toBe(3);
+    expect(saved()).toEqual([]);
+  });
+
+  it('is not lost if the date is back for a while', () => {
+    daysOn(3, 8);
+    daysOn(10, 20);
+    expect(shields()).toBe(1);
+    clock.now = at(1, 10);
+    finish();
+    expect(shields()).toBe(1);
+    clock.now = at(1, 22);
+    sessions.sync();
+    expect(saved()).toEqual(['2027-01-21']);
   });
 
   it('is saved together with the day and the parachute, or not at all', () => {

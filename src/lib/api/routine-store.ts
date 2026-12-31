@@ -1,6 +1,6 @@
 // Saves routines, and sends the ones that are switched on to the lock module, which starts them.
 import type { Db } from '../db/db';
-import { cleanName, problemWith, type RoutineDraft } from '../rules/routines';
+import { cleanName, problemIn, problemWith, type RoutineDraft } from '../rules/routines';
 import type { RoutineToRun } from './lock';
 
 /** A saved routine. */
@@ -63,16 +63,10 @@ export function createRoutines({ db, now, newId, isLocked, send }: Needs) {
     if (isLocked()) throw new Error("Routines can't change during a lock");
   }
 
-  /** Why a draft can't be saved, or null if it can. Overlaps don't matter for a routine that is switched off. */
-  function problem(draft: RoutineDraft, id?: string): string | null {
-    const isActive = id ? list().find((r) => r.id === id)?.isActive : true;
-    return problemWith(draft, isActive ? activeExcept(id) : []);
-  }
-
   /** Saves a new routine, switched on, or changes the one with this id. */
   function save(draft: RoutineDraft, id?: string): string | null {
     refuseDuringLock();
-    const found = problem(draft, id);
+    const found = problemIn(draft, id, list());
     if (found) return found;
     const time = now().toISOString();
     const days = [...draft.days].sort((a, b) => a - b).join('');
@@ -116,5 +110,5 @@ export function createRoutines({ db, now, newId, isLocked, send }: Needs) {
     sendAll();
   }
 
-  return { list, problem, save, setActive, remove, sendAll };
+  return { list, save, setActive, remove, sendAll };
 }

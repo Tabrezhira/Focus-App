@@ -7,6 +7,7 @@ import {
   canGo,
   compactTime,
   firstBar,
+  goOn,
   move,
   periodOf,
   periodText,
@@ -130,26 +131,56 @@ describe('the chosen bar', () => {
 
   it('is kept when a longer time is opened, and opened when a shorter one is', () => {
     const today = '2027-03-05';
+    const limits = { firstDay: '2025-06-01', today };
     const from = (kind: 'day' | 'month' | 'year', day: string) => periodOf(kind, day);
-    expect(switchTo('month', from('day', '2027-02-10'), 15, today)).toEqual({
+    expect(switchTo('month', from('day', '2027-02-10'), 15, limits)).toEqual({
       period: from('month', '2027-02-01'),
       bar: 9,
     });
-    expect(switchTo('year', from('day', '2026-02-10'), 15, today)).toEqual({
+    expect(switchTo('year', from('day', '2026-02-10'), 15, limits)).toEqual({
       period: from('year', '2026-01-01'),
       bar: 1,
     });
-    expect(switchTo('year', from('month', '2027-02-10'), 15, today).bar).toBe(1);
-    expect(switchTo('day', from('month', '2027-02-10'), 15, today)).toEqual({
+    expect(switchTo('year', from('month', '2027-02-10'), 15, limits).bar).toBe(1);
+    expect(switchTo('day', from('month', '2027-02-10'), 15, limits)).toEqual({
       period: from('day', '2027-02-16'),
     });
-    expect(switchTo('month', from('year', '2026-01-01'), 11, today).period.first).toBe(
+    expect(switchTo('month', from('year', '2026-01-01'), 11, limits).period.first).toBe(
       '2026-12-01',
     );
     // Now, or not come yet.
-    expect(switchTo('day', from('year', '2027-01-01'), 2, today).period.first).toBe(today);
-    expect(switchTo('day', from('year', '2027-01-01'), 8, today).period.first).toBe(today);
-    expect(switchTo('month', from('year', '2027-01-01'), 8, today).period.first).toBe('2027-03-01');
+    expect(switchTo('day', from('year', '2027-01-01'), 2, limits).period.first).toBe(today);
+    expect(switchTo('day', from('year', '2027-01-01'), 8, limits).period.first).toBe(today);
+    expect(switchTo('month', from('year', '2027-01-01'), 8, limits).period.first).toBe(
+      '2027-03-01',
+    );
+  });
+
+  it('never opens a time before the first lock', () => {
+    const limits = { firstDay: '2026-12-22', today: '2027-01-15' };
+    const year = periodOf('year', '2026-06-01');
+    expect(switchTo('day', year, 11, limits).period.first).toBe('2026-12-22');
+    expect(switchTo('month', year, 0, limits).period.first).toBe('2026-12-01');
+    expect(switchTo('day', periodOf('month', '2026-12-01'), 2, limits).period.first).toBe(
+      '2026-12-22',
+    );
+    const none = { firstDay: null, today: '2027-01-15' };
+    expect(switchTo('day', periodOf('year', '2027-01-01'), 0, none).period.first).toBe(
+      '2027-01-15',
+    );
+  });
+
+  it('goes on with the clock, but only from now', () => {
+    const evening = new Date(2027, 0, 15, 21, 30);
+    const later = new Date(2027, 0, 15, 22, 10);
+    const morning = new Date(2027, 0, 16, 8);
+    const today = periodOf('day', '2027-01-15');
+    const past = periodOf('day', '2027-01-10');
+    expect(goOn(today, 21, evening, later)).toEqual({ period: today });
+    // A chosen hour stays, but not until the next day.
+    expect(goOn(today, 9, evening, later)).toEqual({ period: today, bar: 9 });
+    expect(goOn(today, 9, evening, morning)).toEqual({ period: periodOf('day', '2027-01-16') });
+    expect(goOn(past, 9, evening, morning)).toEqual({ period: past, bar: 9 });
   });
 
   it('says what it is', () => {

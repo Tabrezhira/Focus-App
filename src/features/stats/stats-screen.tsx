@@ -18,6 +18,7 @@ import {
   barText,
   canGo,
   firstBar,
+  goOn,
   move,
   periodOf,
   periodText,
@@ -45,14 +46,20 @@ function read(period: Period, bar?: number) {
   return { ...chart, period, now, bar: bar ?? firstBar(period, chart.seconds, now) };
 }
 
+/** Reads the same again, or what is now if it showed now. */
+function readAgain(before: ReturnType<typeof read>) {
+  const next = goOn(before.period, before.bar, before.now, new Date());
+  return read(next.period, next.bar);
+}
+
 /** Opens on today. */
 export function StatsScreen() {
   const colors = useThemeColors();
   const [shown, setShown] = useState(() => read(periodOf('day', localDay(new Date()))));
   const { period, seconds, total, firstDay, bar, now } = shown;
   // Read again each time, because a lock may have ended since.
-  useFocusEffect(useCallback(() => setShown((before) => read(before.period, before.bar)), []));
-  useWhenOpened(() => setShown((before) => read(before.period, before.bar)));
+  useFocusEffect(useCallback(() => setShown(readAgain), []));
+  useWhenOpened(() => setShown(readAgain));
   useEffect(prepareClick, []);
 
   const today = localDay(now);
@@ -62,7 +69,7 @@ export function StatsScreen() {
 
   function openKind(kind: Kind) {
     if (kind === period.kind) return;
-    const next = switchTo(kind, period, bar, today);
+    const next = switchTo(kind, period, bar, { firstDay, today });
     setShown(read(next.period, next.bar));
   }
 

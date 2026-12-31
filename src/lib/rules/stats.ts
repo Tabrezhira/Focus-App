@@ -90,6 +90,12 @@ export function secondsByDay(spans: Span[]): Map<string, number> {
   return days;
 }
 
+/** What to open. Without a bar, the first one is chosen. */
+interface Choice {
+  period: Period;
+  bar?: number;
+}
+
 /** The bar that is chosen first: now, or the longest one if the period is over. */
 export function firstBar({ kind, first }: Period, seconds: number[], now: Date): number {
   if (periodOf(kind, localDay(now)).first !== first) {
@@ -117,8 +123,8 @@ export function switchTo(
   kind: Kind,
   from: Period,
   bar: number,
-  today: string,
-): { period: Period; bar?: number } {
+  { firstDay, today }: Limits,
+): Choice {
   const day = barDay(from, bar);
   if (kind === 'year') return { period: periodOf(kind, day), bar: Number(day.slice(5, 7)) - 1 };
   if (kind === 'month' && from.kind === 'day') {
@@ -126,7 +132,20 @@ export function switchTo(
   }
   // This month stands for today, and so does a day or month that hasn't come yet.
   const isThisMonth = from.kind === 'year' && day.slice(0, 7) === today.slice(0, 7);
-  return { period: periodOf(kind, day > today || isThisMonth ? today : day) };
+  if (day > today || isThisMonth) return { period: periodOf(kind, today) };
+  // Nothing can be seen before the first lock.
+  return { period: periodOf(kind, firstDay && day < firstDay ? firstDay : day) };
+}
+
+/**
+ * What to show when the page is opened again. If it showed now, it goes on with the clock.
+ * Another bar of the same day stays chosen.
+ */
+export function goOn(period: Period, bar: number, before: Date, now: Date): Choice {
+  const isNow = periodOf(period.kind, localDay(before)).first === period.first;
+  const isSameDay = localDay(before) === localDay(now);
+  if (!isNow || (isSameDay && bar !== firstBar(period, [], before))) return { period, bar };
+  return { period: periodOf(period.kind, localDay(now)) };
 }
 
 /** What the chosen bar says, for example "15:00 · 25 min". */

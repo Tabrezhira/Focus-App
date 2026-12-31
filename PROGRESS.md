@@ -3,7 +3,7 @@ Current: Batch 7, Stats, Streak page and Routines · change docs/changes/batch-7
 
 - [x] 1 to 5. Shields, Stats, Streak page and Routines page, with tests
 - [ ] 6. Silent phone checks   ← next
-- [ ] 7. Separate review, fixes and docs
+- [ ] 7. Separate review (done, all findings fixed) and docs
 - [ ] 8. The owner tries it and approves
 
 Last update: 2026-12-31 · branch feat/v2-new-look, not pushed

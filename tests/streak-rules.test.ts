@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 
 import {
   currentRun,
-  dayToSave,
   longestStreak,
+  missedDays,
   savedText,
   squareRows,
   streak,
@@ -64,25 +64,34 @@ describe('longest streak', () => {
   });
 });
 
-describe('the day a shield saves', () => {
-  const save = (floors: string[], saved: string[], until: number, held = 1) =>
-    dayToSave({ days: floors, saved, held, until: day(until) });
+describe('the days that shields save', () => {
+  const save = (floors: string[], saved: string[], until: number, earned = jan(2)) =>
+    missedDays({ days: floors, saved, earned, until: day(until) });
 
-  it('is the oldest missed day', () => {
-    expect(save(jan(3, 4), [], 5)).toBe(day(5));
-    expect(save(jan(3, 4), [], 8)).toBe(day(5));
-    expect(save(jan(3, 4), jan(5), 8)).toBe(day(6));
+  it('are the oldest missed days, one for each shield', () => {
+    expect(save(jan(3, 4), [], 5)).toEqual(jan(5));
+    expect(save(jan(3, 4), [], 8)).toEqual(jan(5));
+    expect(save(jan(3, 4), [], 8, jan(1, 2))).toEqual(jan(5, 6));
+    expect(save(jan(3, 4), jan(5), 8, jan(1, 2))).toEqual(jan(6));
+    expect(save(jan(3, 4), [], 6, jan(1, 2, 3))).toEqual(jan(5, 6));
   });
 
-  it('is none without a shield, a streak or a missed day', () => {
-    expect(save(jan(3, 4), [], 8, 0)).toBeNull();
-    expect(save([], [], 8)).toBeNull();
-    expect(save(jan(3, 4), [], 4)).toBeNull();
-    expect(save(jan(3, 4), [], 3)).toBeNull();
+  it('are none without a shield, a streak or a missed day', () => {
+    expect(save(jan(3, 4), [], 8, [])).toEqual([]);
+    expect(save(jan(3, 4), jan(1), 8)).toEqual([]);
+    expect(save([], [], 8)).toEqual([]);
+    expect(save(jan(3, 4), [], 4)).toEqual([]);
+    expect(save(jan(3, 4), [], 3)).toEqual([]);
   });
 
-  it('ignores days that have not come yet, after the phone was set ahead', () =>
-    expect(save(jan(3, 4, 20), [], 5)).toBe(day(5)));
+  it('ignore days that have not come yet, after the phone was set ahead', () =>
+    expect(save(jan(3, 4, 20), [], 5)).toEqual(jan(5)));
+
+  it('are never from before the shield was earned, also if the phone is set back', () => {
+    expect(save(jan(7, 8, 10, 11), [], 9, jan(11))).toEqual([]);
+    // The older shield is used first, so the newer one is left.
+    expect(save(jan(7, 8, 10, 11), jan(3), 9, jan(2, 11))).toEqual([]);
+  });
 });
 
 it('says which days were saved', () => {

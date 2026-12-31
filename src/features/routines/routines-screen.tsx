@@ -23,6 +23,7 @@ import {
   isChanged,
   lengthText,
   nextRoutine,
+  problemIn,
   timesText,
   type RoutineDraft,
 } from '@/lib/rules/routines';
@@ -66,7 +67,7 @@ export function RoutinesScreen() {
 
   const saved = routines.find(({ id }) => id === open?.id);
   const hasChanges = open !== null && (!saved || isChanged(saved, open.draft));
-  const problem = open ? getRoutines().problem(open.draft, open.id ?? undefined) : null;
+  const problem = open ? problemIn(open.draft, open.id ?? undefined, routines) : null;
 
   // Only while this page is in front and something would be lost.
   useFocusEffect(
@@ -101,8 +102,9 @@ export function RoutinesScreen() {
   /** Returns false if it could not be saved. */
   function save(): boolean {
     if (!open) return false;
+    const id = open.id ?? undefined;
     try {
-      const found = getRoutines().save(open.draft, open.id ?? undefined);
+      const found = getRoutines().save(open.draft, id);
       if (found) {
         setFailure(found);
         return false;
@@ -131,11 +133,13 @@ export function RoutinesScreen() {
   }
 
   function switchTo(routine: Routine) {
+    let found: string | null;
     try {
-      setFailure(getRoutines().setActive(routine.id, !routine.isActive) ?? '');
+      found = getRoutines().setActive(routine.id, !routine.isActive);
     } catch {
-      setFailure('This could not be changed. Try again.');
+      found = 'This could not be changed. Try again.';
     }
+    setFailure(found ?? '');
     setRoutines(readList());
   }
 

@@ -58,9 +58,10 @@ export function Dial({ label, value, count, spoken, onChange }: DialProps) {
         const { pageX, pageY, locationX, locationY } = event.nativeEvent;
         middle.current = { x: pageX - locationX + MIDDLE, y: pageY - locationY + MIDDLE };
         turn.current = startTurn(angleOf(event), value);
+        // Without this, Android lets the page scroll away under the finger.
+        return true;
       }}
       onResponderMove={follow}
-      // The page would otherwise scroll away under the finger.
       onResponderTerminationRequest={() => false}
       onStartShouldSetResponder={() => true}
       style={styles.dial}

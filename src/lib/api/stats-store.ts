@@ -55,7 +55,7 @@ const add = (numbers: Iterable<number>) => [...numbers].reduce((sum, one) => sum
 
 /** Creates the functions. Each one first saves endings that are still waiting. */
 export function createStats({ db, sync, now }: Needs) {
-  const { countedDays, savedDays } = createDays(db);
+  const { countedDays, shieldsOn } = createDays(db);
 
   /** Focus time of the locks that started on these days. A running lock is left out. */
   const spans = (from: string, to: string): Span[] =>
@@ -88,7 +88,7 @@ export function createStats({ db, sync, now }: Needs) {
     sync();
     const today = localDay(now());
     const days = countedDays();
-    const saved = savedDays();
+    const { saved, held } = shieldsOn(today);
     const time = secondsByDay(spans('', '9999'));
     const total = Math.round(add(time.values()));
     const first = [...time.keys()].sort()[0];
@@ -99,9 +99,7 @@ export function createStats({ db, sync, now }: Needs) {
     return {
       run: currentRun(days, today, saved),
       todayCounts: days.includes(today),
-      shields:
-        db.all<{ held: number }>('SELECT COALESCE(SUM(change), 0) AS held FROM shield_events')[0]
-          ?.held ?? 0,
+      shields: held,
       best: Math.round(Math.max(0, ...time.values())),
       total,
       // At least one day, also if the phone's date was ahead for a while.
@@ -113,7 +111,8 @@ export function createStats({ db, sync, now }: Needs) {
   /** Days in a row, for the top of the pages. */
   function streakNow(): number {
     sync();
-    return streak(countedDays(), localDay(now()), savedDays());
+    const today = localDay(now());
+    return streak(countedDays(), today, shieldsOn(today).saved);
   }
 
   /** What the Done page shows for an ended session. */
@@ -121,7 +120,7 @@ export function createStats({ db, sync, now }: Needs) {
     sync();
     const today = localDay(now());
     const days = countedDays();
-    const saved = savedDays();
+    const { saved } = shieldsOn(today);
     const session = db.all<{ status: string; minutes: number }>(
       'SELECT status, planned_minutes + added_minutes AS minutes FROM focus_sessions WHERE id = ?',
       [sessionId],

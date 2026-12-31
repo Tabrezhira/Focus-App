@@ -5,6 +5,7 @@ import type { RoutineToRun } from '@/lib/api/lock';
 import { createRoutines } from '@/lib/api/routine-store';
 import type { Db } from '@/lib/db/db';
 
+import { problemIn } from '@/lib/rules/routines';
 import { testDb } from './helpers/test-db';
 
 let db: Db;
@@ -59,10 +60,10 @@ it('returns the problem and saves nothing', () => {
 
 it('tells the problem while editing, without the routine itself being in the way', () => {
   const { id } = add(work);
-  expect(routines.problem({ ...work, start: '09:30' }, id)).toBeNull();
-  expect(routines.problem(clash)).toBe('Overlaps Deep Work');
+  expect(problemIn({ ...work, start: '09:30' }, id, routines.list())).toBeNull();
+  expect(problemIn(clash, undefined, routines.list())).toBe('Overlaps Deep Work');
   routines.setActive(id, false);
-  expect(routines.problem(clash)).toBeNull();
+  expect(problemIn(clash, undefined, routines.list())).toBeNull();
 });
 
 it('changes a routine, which then counts from now', () => {

@@ -108,6 +108,8 @@ export function SlideButton(props: SlideButtonProps) {
       <Animated.View
         onResponderGrant={({ nativeEvent }) => {
           from.current = nativeEvent.pageX;
+          // Without this, Android lets the page scroll away under the finger.
+          return true;
         }}
         onResponderMove={follow}
         onResponderRelease={letGo}

@@ -81,9 +81,12 @@ it('gives the numbers of the Streak page', () => {
   save('c', '2027-01-05', 60, 'completed', '23:30');
   save('d', '2027-01-06', 60);
   saveWithShield('2027-01-04');
-  db.run(
-    "INSERT INTO shield_events (id, change, reason, earned_on) VALUES ('x', 3, 'streak', '2026-12-28')",
-  );
+  for (const day of ['2026-12-01', '2026-12-08', '2026-12-15']) {
+    db.run("INSERT INTO shield_events (id, change, reason, earned_on) VALUES (?, 1, 'streak', ?)", [
+      `earned-${day}`,
+      day,
+    ]);
+  }
   expect(stats().streakPage()).toEqual({
     run: { count: 3, first: '2027-01-03', saved: ['2027-01-04'] },
     todayCounts: true,

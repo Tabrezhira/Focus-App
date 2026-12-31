@@ -4,7 +4,7 @@ import { addDays } from '../rules/calendar';
 import { setMinutes } from '../rules/length';
 import { daysToNext, earnsOne, nextRefillDay, refillMonth, type Reward } from '../rules/parachutes';
 import { localDay, MAX_ADDED, MINUTES_TO_ADD, sessionResult } from '../rules/sessions';
-import { dayToSave, streak } from '../rules/streak';
+import { streak } from '../rules/streak';
 import { createDays } from './days';
 import type { Ending, RoutineStart } from './lock-status';
 
@@ -111,24 +111,11 @@ export function createSessions({ db, lock, now, newId }: Needs) {
     db.all<{ held: number }>('SELECT COALESCE(SUM(change), 0) AS held FROM parachute_events')[0]
       ?.held ?? 0;
 
-  const heldShields = () =>
-    db.all<{ held: number }>('SELECT COALESCE(SUM(change), 0) AS held FROM shield_events')[0]
-      ?.held ?? 0;
+  const { countedDays, writtenDays, unwrittenDays, heldShields, shieldsOn } = createDays(db);
 
-  const { countedDays, savedDays } = createDays(db);
-
-  const streakOn = (day: string) => streak(countedDays(), day, savedDays());
-
-  /** Uses shields for missed days up to this one, the oldest first. Doing it twice changes nothing. */
-  function saveMissedDays(until: string, at: string): void {
-    for (;;) {
-      const day = dayToSave({
-        days: countedDays(),
-        saved: savedDays(),
-        held: heldShields(),
-        until,
-      });
-      if (!day) return;
+  /** Uses up shields for the missed days before a day that counts. */
+  function saveMissedDays(before: string, at: string): void {
+    for (const day of unwrittenDays(addDays(before, -1))) {
       db.run(
         "INSERT INTO shield_events (id, change, reason, saved_day, created_at) VALUES (?, -1, 'used', ?, ?)",
         [`saved-${day}`, day, at],
@@ -197,21 +184,21 @@ export function createSessions({ db, lock, now, newId }: Needs) {
     inTransaction(db, () => {
       // First, so that a refill from before this ending isn't lost to a parachute that it earns.
       giveRefill(new Date(ending.endedAt));
-      // Before this day counts, so it makes no difference when the app is opened.
-      saveMissedDays(addDays(row.local_date, -1), endedAt);
       saveAdded(row, ending.addedMinutes);
       db.run(
         'UPDATE focus_sessions SET status = ?, focused_seconds = ?, ended_at = ? WHERE id = ?',
         [ending.reason, focusedSeconds, endedAt, row.id],
       );
       if (earnsFloor) {
+        // Only here, when a day really counts, so a wrong date on the phone can't use them up.
+        saveMissedDays(row.local_date, endedAt);
         const isNewDay = db.run(
           `INSERT INTO tower_floors (floor_date, session_id, created_at) VALUES (?, ?, ?)
            ON CONFLICT (floor_date) DO NOTHING`,
           [row.local_date, row.id, endedAt],
         );
         // Only the session that made the day count can earn something.
-        const days = isNewDay > 0 ? streakOn(row.local_date) : 0;
+        const days = isNewDay > 0 ? streak(countedDays(), row.local_date, writtenDays()) : 0;
         if (earnsOne(days, held())) {
           const given = db.run(
             `INSERT INTO parachute_events (id, change, reason, session_id, earned_on, created_at)
@@ -274,13 +261,6 @@ export function createSessions({ db, lock, now, newId }: Needs) {
     const row = running && findRow(running.id);
     if (row) saveAdded(row, running.addedMinutes);
     giveRefill(now());
-    // A lock that still runs may make its own day count, so that day isn't over yet.
-    const today = localDay(now());
-    const until = addDays(row && row.local_date < today ? row.local_date : today, -1);
-    // Only opens a transaction if there is something to save, because this runs often.
-    if (dayToSave({ days: countedDays(), saved: savedDays(), held: heldShields(), until })) {
-      inTransaction(db, () => saveMissedDays(until, now().toISOString()));
-    }
   }
 
   function active(): Session | null {
@@ -357,10 +337,11 @@ export function createSessions({ db, lock, now, newId }: Needs) {
 
   function parachutes(): Parachutes {
     sync();
+    const today = localDay(now());
     return {
       held: held(),
       nextRefill: localDay(nextRefillDay(now())),
-      daysToNext: daysToNext(streakOn(localDay(now()))),
+      daysToNext: daysToNext(streak(countedDays(), today, shieldsOn(today).saved)),
     };
   }
 
