@@ -108,4 +108,36 @@ class LockRulesTest {
     assertTrue(LockRules.isPhoneClock("com.maker.clock", isBuiltIn = true))
     assertFalse(LockRules.isPhoneClock("com.downloaded.alarm", isBuiltIn = false))
   }
+
+  private val quarter = 15 * 60_000L
+  private fun longer(lock: LockState, nowElapsed: Long = 60_000, nowWall: Long = 4_960_000, bootCount: Int = 7) =
+    LockRules.longer(lock, nowElapsed, nowWall, bootCount)
+
+  @Test fun `15 more minutes move the end and count as part of the lock`() {
+    val more = longer(lock)!!
+    assertEquals(40_000 + quarter, LockRules.remainingMs(more, nowElapsed = 60_000, nowWall = 4_960_000, bootCount = 7))
+    assertEquals(20_000, LockRules.focusedMs(more, remainingMs = 40_000 + quarter))
+    assertEquals(60_000 + quarter, LockRules.focusedMs(more, remainingMs = 0))
+  }
+
+  @Test fun `the longer time is still there after a restart`() {
+    val more = longer(lock)!!
+    assertEquals(30_000 + quarter, LockRules.remainingMs(more, nowElapsed = 500, nowWall = 4_970_000, bootCount = 8))
+  }
+
+  @Test fun `can be made longer right after a restart, before the timer was moved`() {
+    val more = longer(lock, nowElapsed = 500, nowWall = 4_970_000, bootCount = 8)!!
+    assertEquals(30_000 + quarter, LockRules.remainingMs(more, nowElapsed = 500, nowWall = 4_970_000, bootCount = 8))
+  }
+
+  @Test fun `can be made longer 4 times`() {
+    val four = (1..4).fold(lock) { longest, _ -> longer(longest)!! }
+    assertEquals(4, four.timesLonger)
+    assertEquals(60_000 + 4 * quarter, four.durationMs)
+    assertEquals(null, longer(four))
+  }
+
+  @Test fun `a lock whose time is up stays ended`() = assertEquals(null, longer(lock, nowElapsed = 100_000))
+
+  @Test fun `a lock from a routine can't be made longer`() = assertEquals(null, longer(lock.copy(isFromRoutine = true)))
 }

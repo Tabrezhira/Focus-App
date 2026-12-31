@@ -1,7 +1,7 @@
 -- Focus App database schema (SQLite, stored on the phone)
--- Status: version 0.5.0, 2026-12-31, personal use on one Android phone
+-- Status: version 0.6.0, 2026-12-31, personal use on one Android phone
 -- There is no server database. Nothing in these tables leaves the phone.
--- The Suitcase app list is saved by the lock module, which needs it while the app is closed.
+-- The 3 bags are saved by the lock module, which needs it while the app is closed.
 -- Dates and times are saved as text in ISO format. Yes and no values are saved as 1 and 0.
 
 -- settings: always one row, the choices made on this phone
@@ -39,6 +39,8 @@ CREATE TABLE focus_sessions (
   planned_end_at TEXT NOT NULL, -- when the timer should end
   ended_at TEXT, -- real end, empty while active
   local_date TEXT NOT NULL, -- the day it counts for
+  added_minutes INTEGER NOT NULL DEFAULT 0 CHECK (added_minutes IN (0, 15, 30, 45, 60)), -- made longer during the lock, not part of planned_minutes
+  bag INTEGER CHECK (bag BETWEEN 1 AND 3), -- bag that was used, empty before version 0.6.0
   CHECK (source = 'routine' OR planned_minutes BETWEEN 1 AND 720)
 );
 
@@ -53,9 +55,10 @@ CREATE TABLE tower_floors (
 CREATE TABLE parachute_events (
   id TEXT PRIMARY KEY, -- random event id
   change INTEGER NOT NULL, -- plus 1 when given, minus 1 when used
-  reason TEXT NOT NULL CHECK (reason IN ('starting', 'refill', 'used')), -- why it changed
-  session_id TEXT REFERENCES focus_sessions(id) ON DELETE SET NULL, -- session it ended, one per session
+  reason TEXT NOT NULL CHECK (reason IN ('starting', 'refill', 'used', 'streak')), -- why it changed
+  session_id TEXT REFERENCES focus_sessions(id) ON DELETE SET NULL, -- session that ended with it or earned it, one per session
   refill_month TEXT UNIQUE, -- month of the refill, for example 2027-02, empty for other reasons
+  earned_on TEXT UNIQUE, -- the 7th day in a row, for example 2027-01-07, empty for other reasons
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, -- when it happened
   UNIQUE (session_id)
 );

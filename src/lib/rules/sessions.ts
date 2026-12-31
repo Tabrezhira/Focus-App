@@ -6,6 +6,12 @@ export type EndReason = 'completed' | 'parachute' | 'interrupted';
 /** A finished lock of at least this long makes a day of the streak. */
 export const FLOOR_MINUTES = 5;
 
+/** One tap on +15 adds this. */
+export const MINUTES_TO_ADD = 15;
+
+/** Most minutes that can be added to one lock, 4 times 15. */
+export const MAX_ADDED = 60;
+
 /** The time that counts, and whether the day's floor is earned. */
 export function sessionResult(
   reason: EndReason,

@@ -1,5 +1,18 @@
-// Rules for parachutes: at most 1 is held, and a refill comes on the 1st if none is held then.
+// Rules for parachutes: at most 3 are held. One comes for every 7 days in a row, and on the 1st if none is held then.
 import { localDay } from './sessions';
+
+/** Most parachutes that can be held. */
+export const MAX_HELD = 3;
+
+/** Days in a row for one parachute. */
+export const DAYS_TO_EARN = 7;
+
+/** Days until the next one, after this many days in a row. */
+export const daysToNext = (streak: number): number => DAYS_TO_EARN - (streak % DAYS_TO_EARN);
+
+/** Whether the day that made the streak this long earns a parachute. */
+export const earnsParachute = (streak: number, held: number): boolean =>
+  streak > 0 && streak % DAYS_TO_EARN === 0 && held < MAX_HELD;
 
 const monthOf = (date: Date) => localDay(date).slice(0, 7);
 
@@ -41,13 +54,8 @@ export function shortDate(day: string): string {
   return `${date} ${monthName(month)}`;
 }
 
-/** The parachute button on the Lock screen, and the line below it. */
-export function parachuteButton({ held, nextRefill }: { held: number; nextRefill: string }): {
-  isOff: boolean;
-  label: string;
-  note: string;
-} {
-  return held < 1
-    ? { isOff: true, label: 'No parachute left', note: `Next refill: ${shortDate(nextRefill)}` }
-    : { isOff: false, label: `Use parachute (${held} left)`, note: 'There is no cancel button.' };
+/** How to get the next one, for the Lock page when none is left. */
+export function nextText({ daysToNext, nextRefill }: { daysToNext: number; nextRefill: string }) {
+  const days = `${daysToNext} more ${daysToNext === 1 ? 'day' : 'days'}`;
+  return `Next one: ${days} in a row, or ${shortDate(nextRefill)}`;
 }

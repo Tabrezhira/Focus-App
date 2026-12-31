@@ -43,14 +43,17 @@ data class RoutineStart(
   val durationMs: Long,
   val suitcaseCount: Int,
   val date: LocalDate,
+  /** The bag it uses. Empty if it was saved before there were 3. */
+  val bag: Int? = null,
 ) {
-  fun toText(): String = listOf(id, routineId, startedAt, durationMs, suitcaseCount, date).joinToString("|")
+  fun toText(): String = listOfNotNull(id, routineId, startedAt, durationMs, suitcaseCount, date, bag).joinToString("|")
 
   companion object {
     /** Reads a start back, or null if the text is damaged. */
     fun fromText(text: String): RoutineStart? = runCatching {
       val parts = text.split('|')
-      RoutineStart(parts[0], parts[1], parts[2].toLong(), parts[3].toLong(), parts[4].toInt(), LocalDate.parse(parts[5]))
+      val date = LocalDate.parse(parts[5])
+      RoutineStart(parts[0], parts[1], parts[2].toLong(), parts[3].toLong(), parts[4].toInt(), date, parts.getOrNull(6)?.toInt())
     }.getOrNull()
   }
 }

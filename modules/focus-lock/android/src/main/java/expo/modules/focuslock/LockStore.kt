@@ -24,6 +24,8 @@ class LockStore(private val context: Context) {
       endWall = prefs.getLong("endWall", 0),
       bootCount = prefs.getInt("bootCount", 0),
       allowed = prefs.getStringSet("allowed", emptySet()).orEmpty().toSet(),
+      timesLonger = prefs.getInt("timesLonger", 0),
+      isFromRoutine = prefs.getBoolean("isFromRoutine", false),
     )
   }
 
@@ -35,12 +37,19 @@ class LockStore(private val context: Context) {
     synchronized(LockStore::class.java) {
       if (load() != null) return false
       val now = SystemClock.elapsedRealtime()
-      val lock = LockState(id, durationMs, now, now + durationMs, System.currentTimeMillis() + durationMs, bootCount(), allowed)
+      val lock = LockState(id, durationMs, now, now + durationMs, System.currentTimeMillis() + durationMs, bootCount(), allowed, isFromRoutine = start != null)
       val edit = prefs.edit().remove("focusedMs").put(lock)
       if (start != null) edit.putStringSet("starts", texts("starts") + start.toText())
       if (turn != null) edit.putStringSet("handled", texts("handled") + turn)
       edit.commit()
     }
+
+  /** Makes lock [id] 15 minutes longer. Returns false if that isn't allowed, for example because it has just ended. */
+  fun makeLonger(id: String): Boolean = synchronized(LockStore::class.java) {
+    val lock = load()?.takeIf { it.id == id } ?: return false
+    val longer = LockRules.longer(lock, SystemClock.elapsedRealtime(), System.currentTimeMillis(), bootCount())
+    longer?.let(::save) != null
+  }
 
   /**
    * Ends lock [id] and keeps how it ended, in one write. Returns false if that lock is no longer running,
@@ -53,7 +62,7 @@ class LockStore(private val context: Context) {
     skippedTurns: Set<String> = emptySet(),
   ): Boolean = synchronized(LockStore::class.java) {
     val lock = load()?.takeIf { it.id == id } ?: return false
-    val ending = Ending(id, reason, focusedMs ?: LockRules.focusedMs(lock, remainingMs()), System.currentTimeMillis())
+    val ending = Ending(id, reason, focusedMs ?: LockRules.focusedMs(lock, remainingMs()), System.currentTimeMillis(), lock.timesLonger)
     prefs.edit()
       .remove("id")
       .putStringSet("endings", texts("endings") + ending.toText())
@@ -82,12 +91,17 @@ class LockStore(private val context: Context) {
       prefs.edit().putStringSet("routines", value.map { it.toText() }.toSet()).commit()
     }
 
-  /** The packed apps as last seen. The real list can't be read before the first unlock after a restart. */
-  var lastSuitcase: Set<String>
-    get() = texts("suitcase")
-    set(value) {
-      if (value != texts("suitcase")) prefs.edit().putStringSet("suitcase", value).commit()
-    }
+  /** The bag that a lock uses, 1 to 3. */
+  val chosenBag: Int get() = prefs.getInt("bag", 1)
+
+  /** The apps in the chosen bag as last seen. The real list can't be read before the first unlock after a restart. */
+  val lastPacked: Set<String> get() = texts("suitcase")
+
+  /** Remembers the chosen bag and its apps, in one write. */
+  fun rememberBag(bag: Int, apps: Set<String>) {
+    if (bag == chosenBag && apps == lastPacked) return
+    prefs.edit().putInt("bag", bag).putStringSet("suitcase", apps).commit()
+  }
 
   /** The floating timer's switch in Settings, sent by the app. */
   var floatingTimer: Boolean
@@ -195,6 +209,8 @@ class LockStore(private val context: Context) {
       .putLong("endWall", lock.endWall)
       .putInt("bootCount", lock.bootCount)
       .putStringSet("allowed", lock.allowed)
+      .putInt("timesLonger", lock.timesLonger)
+      .putBoolean("isFromRoutine", lock.isFromRoutine)
 
   private fun texts(name: String): Set<String> = prefs.getStringSet(name, emptySet()).orEmpty().toSet()
 

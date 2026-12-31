@@ -1,8 +1,9 @@
 // Saves focus sessions from start to end. The lock and the clock are passed in, so every crash can be tested.
 import { inTransaction, type Db } from '../db/db';
 import { setMinutes } from '../rules/length';
-import { nextRefillDay, refillMonth } from '../rules/parachutes';
-import { localDay, sessionResult } from '../rules/sessions';
+import { daysToNext, earnsParachute, nextRefillDay, refillMonth } from '../rules/parachutes';
+import { localDay, MAX_ADDED, MINUTES_TO_ADD, sessionResult } from '../rules/sessions';
+import { streak } from '../rules/tower';
 import type { Ending, RoutineStart } from './lock-status';
 
 /** What this file needs from the lock module. */
@@ -10,7 +11,9 @@ export interface LockForSessions {
   start(id: string, minutes: number): void;
   /** Continues or ends a lock that lost its service. */
   resume(): void;
-  runningId(): string | null;
+  running(): { id: string; addedMinutes: number } | null;
+  /** Makes the lock 15 minutes longer. False if it had already ended by itself. */
+  extend(id: string): boolean;
   /** False if the lock had already ended by itself. */
   endWithParachute(id: string): boolean;
   listEndings(): Ending[];
@@ -28,23 +31,37 @@ export interface Session {
   id: string;
   status: 'active' | Ending['reason'];
   plannedMinutes: number;
+  /** Added during the lock. The full length is both together. */
+  addedMinutes: number;
   focusedSeconds: number;
   startedAt: Date;
   plannedEndAt: Date;
   /** The routine that started it, or null for the Start page or a deleted routine. */
   routineName: string | null;
+  /** Such a lock can't be made longer. */
+  isFromRoutine: boolean;
 }
 
-/** Parachutes held, and the day a refill can come. */
+/** The bag a lock uses. */
+export interface UsedBag {
+  number: number;
+  apps: number;
+}
+
+/** Parachutes held, and when the next one can come. */
 export interface Parachutes {
   held: number;
   nextRefill: string;
+  /** Days in a row still needed to earn one. */
+  daysToNext: number;
 }
 
 interface SessionRow {
   id: string;
   status: Session['status'];
+  source: string;
   planned_minutes: number;
+  added_minutes: number;
   focused_seconds: number;
   started_at: string;
   planned_end_at: string;
@@ -63,10 +80,12 @@ const toSession = (row: SessionRow): Session => ({
   id: row.id,
   status: row.status,
   plannedMinutes: row.planned_minutes,
+  addedMinutes: row.added_minutes,
   focusedSeconds: row.focused_seconds,
   startedAt: new Date(row.started_at),
   plannedEndAt: new Date(row.planned_end_at),
   routineName: row.routine_name,
+  isFromRoutine: row.source === 'routine',
 });
 
 const SESSIONS = `SELECT s.*, r.name AS routine_name
@@ -87,18 +106,39 @@ export function createSessions({ db, lock, now, newId }: Needs) {
     db.all<{ held: number }>('SELECT COALESCE(SUM(change), 0) AS held FROM parachute_events')[0]
       ?.held ?? 0;
 
+  const streakOn = (day: string) =>
+    streak(
+      db
+        .all<{ floor_date: string }>('SELECT floor_date FROM tower_floors')
+        .map((floor) => floor.floor_date),
+      day,
+    );
+
+  /** Saves how much longer a lock became. The app may have stopped before it could do so. */
+  function saveAdded(row: SessionRow, addedMinutes: number): void {
+    if (row.added_minutes === addedMinutes) return;
+    const end = new Date(row.planned_end_at).getTime();
+    const later = end + (addedMinutes - row.added_minutes) * 60_000;
+    db.run('UPDATE focus_sessions SET added_minutes = ?, planned_end_at = ? WHERE id = ?', [
+      addedMinutes,
+      new Date(later).toISOString(),
+      row.id,
+    ]);
+  }
+
   /** Saves a lock that started by itself. Doing it twice changes nothing. */
   function saveStart(start: RoutineStart): void {
     db.run(
       `INSERT INTO focus_sessions
-         (id, routine_id, source, planned_minutes, suitcase_count, started_at, planned_end_at, local_date)
-       VALUES (?, (SELECT id FROM routines WHERE id = ?), 'routine', ?, ?, ?, ?, ?)
+         (id, routine_id, source, planned_minutes, suitcase_count, bag, started_at, planned_end_at, local_date)
+       VALUES (?, (SELECT id FROM routines WHERE id = ?), 'routine', ?, ?, ?, ?, ?, ?)
        ON CONFLICT (id) DO NOTHING`,
       [
         start.id,
         start.routineId,
         Math.round(start.durationMs / 60_000),
         start.suitcaseCount,
+        start.bag,
         new Date(start.startedAt).toISOString(),
         new Date(start.startedAt + start.durationMs).toISOString(),
         start.localDate,
@@ -113,21 +153,30 @@ export function createSessions({ db, lock, now, newId }: Needs) {
     if (row?.status !== 'active') return;
     const { focusedSeconds, earnsFloor } = sessionResult(
       ending.reason,
-      row.planned_minutes,
+      row.planned_minutes + ending.addedMinutes,
       ending.focusedMs,
     );
     const endedAt = new Date(ending.endedAt).toISOString();
     inTransaction(db, () => {
+      saveAdded(row, ending.addedMinutes);
       db.run(
         'UPDATE focus_sessions SET status = ?, focused_seconds = ?, ended_at = ? WHERE id = ?',
         [ending.reason, focusedSeconds, endedAt, row.id],
       );
       if (earnsFloor) {
-        db.run(
+        const isNewDay = db.run(
           `INSERT INTO tower_floors (floor_date, session_id, created_at) VALUES (?, ?, ?)
            ON CONFLICT (floor_date) DO NOTHING`,
           [row.local_date, row.id, endedAt],
         );
+        // Only the session that made the day count can earn a parachute.
+        if (isNewDay > 0 && earnsParachute(streakOn(row.local_date), held())) {
+          db.run(
+            `INSERT INTO parachute_events (id, change, reason, session_id, earned_on, created_at)
+             VALUES (?, 1, 'streak', ?, ?, ?) ON CONFLICT DO NOTHING`,
+            [`streak-${row.local_date}`, row.id, row.local_date, endedAt],
+          );
+        }
       }
       if (ending.reason === 'parachute') {
         db.run(
@@ -169,13 +218,17 @@ export function createSessions({ db, lock, now, newId }: Needs) {
       lock.clearStart(start.id);
     }
     // Read before the endings: a lock that ends in between is then still seen as running, and saved next time.
-    const running = lock.runningId();
+    const running = lock.running();
     for (const ending of lock.listEndings()) {
       saveEnding(ending);
       lock.clearEnding(ending.id);
     }
     // Any other active session never got its lock, because the app stopped while starting it.
-    db.run("DELETE FROM focus_sessions WHERE status = 'active' AND id IS NOT ?", [running]);
+    db.run("DELETE FROM focus_sessions WHERE status = 'active' AND id IS NOT ?", [
+      running?.id ?? null,
+    ]);
+    const row = running && findRow(running.id);
+    if (row) saveAdded(row, running.addedMinutes);
     giveRefill();
   }
 
@@ -191,7 +244,7 @@ export function createSessions({ db, lock, now, newId }: Needs) {
   }
 
   /** Starts a lock from the Start page. Returns the running session if there already is one. */
-  function start(minutes: number, packedApps: number): Session {
+  function start(minutes: number, bag: UsedBag): Session {
     const running = active();
     if (running) return running;
     if (setMinutes(minutes) !== minutes) throw new Error('A lock cannot have this length');
@@ -199,12 +252,13 @@ export function createSessions({ db, lock, now, newId }: Needs) {
     const from = now();
     db.run(
       `INSERT INTO focus_sessions
-         (id, source, planned_minutes, suitcase_count, started_at, planned_end_at, local_date)
-       VALUES (?, 'dial', ?, ?, ?, ?, ?)`,
+         (id, source, planned_minutes, suitcase_count, bag, started_at, planned_end_at, local_date)
+       VALUES (?, 'dial', ?, ?, ?, ?, ?, ?)`,
       [
         id,
         minutes,
-        packedApps,
+        bag.apps,
+        bag.number,
         from.toISOString(),
         new Date(from.getTime() + minutes * 60_000).toISOString(),
         localDay(from),
@@ -225,10 +279,21 @@ export function createSessions({ db, lock, now, newId }: Needs) {
     return session;
   }
 
+  /** Makes the running lock 15 minutes longer. Null if it has just ended by itself. */
+  function extend(): Session | null {
+    const session = active();
+    if (!session) return null;
+    if (session.isFromRoutine || session.addedMinutes + MINUTES_TO_ADD > MAX_ADDED) {
+      throw new Error('This lock cannot be made longer');
+    }
+    lock.extend(session.id);
+    return active();
+  }
+
   /** Ends the running lock early. If its timer has just ended, no parachute is used. */
   function useParachute(): Session {
     // Read before syncing, so a lock that has just ended is still found. A routine's lock may not be saved yet.
-    const id = lock.runningId() ?? findActive()?.id;
+    const id = lock.running()?.id ?? findActive()?.id;
     if (id && active()) {
       if (held() < 1) throw new Error('No parachute left');
       lock.endWithParachute(id);
@@ -241,8 +306,12 @@ export function createSessions({ db, lock, now, newId }: Needs) {
 
   function parachutes(): Parachutes {
     sync();
-    return { held: held(), nextRefill: localDay(nextRefillDay(now())) };
+    return {
+      held: held(),
+      nextRefill: localDay(nextRefillDay(now())),
+      daysToNext: daysToNext(streakOn(localDay(now()))),
+    };
   }
 
-  return { sync, active, get, takeEnded, start, useParachute, parachutes };
+  return { sync, active, get, takeEnded, start, extend, useParachute, parachutes };
 }

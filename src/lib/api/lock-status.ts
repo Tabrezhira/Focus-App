@@ -5,6 +5,8 @@ const lockStatusSchema = z.object({
   /** Session that is running, or null. */
   id: z.string().nullable(),
   remainingMs: z.number().nonnegative(),
+  /** Minutes the running lock was made longer. */
+  addedMinutes: z.number().int().min(0).max(60),
 });
 
 /** State of the lock. */
@@ -16,6 +18,8 @@ const endingSchema = z.object({
   focusedMs: z.number(),
   /** The phone's clock when the lock ended. */
   endedAt: z.number(),
+  /** Minutes the lock was made longer. */
+  addedMinutes: z.number().int().min(0).max(60),
 });
 
 /** How a lock ended, until the app has saved it. */
@@ -33,6 +37,8 @@ const startSchema = z.object({
   startedAt: z.number(),
   durationMs: z.number().positive(),
   suitcaseCount: z.number().int().nonnegative(),
+  /** The bag that was used, or null if the start was saved before there were 3. */
+  bag: z.number().int().min(1).max(3).nullable(),
   /** The day on the phone's calendar when it started. */
   localDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
 });

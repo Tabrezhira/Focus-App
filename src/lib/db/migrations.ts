@@ -100,5 +100,34 @@ ALTER TABLE new_sessions RENAME TO focus_sessions;
 CREATE INDEX focus_sessions_date ON focus_sessions (local_date);
 `;
 
+// Step 4, version 0.6.0. A new reason for a parachute can't be added in place, so that table is made again too.
+const addBagsAndEarning = `
+ALTER TABLE focus_sessions ADD COLUMN added_minutes INTEGER NOT NULL DEFAULT 0 CHECK (added_minutes IN (0, 15, 30, 45, 60));
+ALTER TABLE focus_sessions ADD COLUMN bag INTEGER CHECK (bag BETWEEN 1 AND 3);
+CREATE TABLE new_events (
+  id TEXT PRIMARY KEY, -- random event id
+  change INTEGER NOT NULL, -- plus 1 when given, minus 1 when used
+  reason TEXT NOT NULL CHECK (reason IN ('starting', 'refill', 'used', 'streak')), -- why it changed
+  session_id TEXT REFERENCES focus_sessions(id) ON DELETE SET NULL, -- session that ended with it or earned it, one per session
+  refill_month TEXT UNIQUE, -- month of the refill, for example 2027-02, empty for other reasons
+  earned_on TEXT UNIQUE, -- the 7th day in a row, for example 2027-01-07, empty for other reasons
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, -- when it happened
+  UNIQUE (session_id)
+);
+INSERT INTO new_events (id, change, reason, session_id, refill_month, created_at)
+  SELECT id, change, reason, session_id, refill_month, created_at FROM parachute_events;
+-- Stops the update if a row is missing.
+CREATE TEMP TABLE all_copied (yes INTEGER CHECK (yes = 1));
+INSERT INTO all_copied SELECT (SELECT COUNT(*) FROM parachute_events) = (SELECT COUNT(*) FROM new_events);
+DROP TABLE all_copied;
+DROP TABLE parachute_events;
+ALTER TABLE new_events RENAME TO parachute_events;
+`;
+
 /** All steps, oldest first. */
-export const migrations: readonly string[] = [createTables, addFloatingTimer, allowLongerLocks];
+export const migrations: readonly string[] = [
+  createTables,
+  addFloatingTimer,
+  allowLongerLocks,
+  addBagsAndEarning,
+];

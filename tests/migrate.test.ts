@@ -87,10 +87,22 @@ describe('migrate', () => {
     db.run(
       "INSERT INTO parachute_events (id, change, reason, session_id) VALUES ('used-b', -1, 'used', 'b')",
     );
+    // Only the columns that were there before the update.
+    const columns = [
+      'settings',
+      'routines',
+      'focus_sessions',
+      'tower_floors',
+      'parachute_events',
+    ].map((table) => ({
+      table,
+      names: db
+        .all<{ name: string }>(`SELECT name FROM pragma_table_info('${table}')`)
+        .map(({ name }) => name)
+        .join(', '),
+    }));
     const all = () =>
-      ['settings', 'routines', 'focus_sessions', 'tower_floors', 'parachute_events'].map((table) =>
-        db.all(`SELECT * FROM ${table} ORDER BY 1`),
-      );
+      columns.map(({ table, names }) => db.all(`SELECT ${names} FROM ${table} ORDER BY 1`));
     const before = all();
     // The phone may have links switched on already. Dropping a table would then empty them.
     db.exec('PRAGMA foreign_keys = ON');
@@ -98,6 +110,32 @@ describe('migrate', () => {
     expect(all()).toEqual(before);
     expect(db.all('PRAGMA foreign_key_check')).toEqual([]);
     expect(db.all('PRAGMA foreign_keys')).toEqual([{ foreign_keys: 1 }]);
+  });
+
+  it('updates the data of version 0.5.0 with every row, and nothing added to old locks', () => {
+    const db = emptyDb();
+    migrate(db, migrations.slice(0, 3));
+    db.run(
+      `INSERT INTO focus_sessions (id, source, status, planned_minutes, started_at, planned_end_at, local_date)
+       VALUES ('a', 'dial', 'parachute', 720, '2026-12-30T08:00Z', '2026-12-30T20:00Z', '2026-12-30'),
+              ('b', 'dial', 'active', 45, '2026-12-31T08:00Z', '2026-12-31T08:45Z', '2026-12-31')`,
+    );
+    db.run(
+      `INSERT INTO parachute_events (id, change, reason, session_id, refill_month)
+       VALUES ('used-a', -1, 'used', 'a', NULL), ('refill-2027-01', 1, 'refill', NULL, '2027-01')`,
+    );
+    const events = () =>
+      db.all(
+        'SELECT id, change, reason, session_id, refill_month, created_at FROM parachute_events ORDER BY id',
+      );
+    const before = events();
+    migrate(db);
+    expect(events()).toEqual(before);
+    expect(before).toHaveLength(3);
+    expect(db.all('SELECT id, planned_minutes, added_minutes, bag FROM focus_sessions')).toEqual([
+      { id: 'a', planned_minutes: 720, added_minutes: 0, bag: null },
+      { id: 'b', planned_minutes: 45, added_minutes: 0, bag: null },
+    ]);
   });
 
   it('refuses a step that breaks a link, and keeps the old data', () => {
