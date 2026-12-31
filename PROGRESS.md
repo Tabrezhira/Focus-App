@@ -14,7 +14,7 @@ Current: Batch 8, Pomodoro · change docs/changes/batch-8-pomodoro/, approved by
 - [x] Bags fits on the screen and no longer scrolls under a finger (rule 225). Checked on the phone
 - [x] Separate review of everything since 850ed1b (rules 209 to 225): 5 findings, all fixed (rule 226).
 - [x] Restart in a Pomodoro break with the owner, sound off: the break went on and the phone locked again after it
-- [ ] A break that ends while the screen is off: tried on 2027-01-01, but the screen was turned on again before the break ended
+- [x] A break that ends while the screen is off, sound off: the phone locked by itself, the screen stayed off, YouTube was blocked after unlocking
 - [ ] The owner tries Pomodoro and smooth motion in the test version and approves
 
 Last update: 2027-01-01 · branch feat/v2-new-look, not pushed

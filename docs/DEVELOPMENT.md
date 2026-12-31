@@ -156,7 +156,9 @@ Rules 222 to 224, checked on the phone on 2027-01-01 with films: every page chan
 
 Separate review on 2027-01-01, no way found to weaken a lock. Fixed: (1) a new or moved routine could save itself and lock the phone a moment later, while still being made, now rule 226; (2) an edit that became allowed by switching the routine off was not saved, and the back button didn't save or ask; (3) tabs changed places after Settings; (4) long messages could move the Routines page; (5) after a lock the other pages were made at the same time as Start. Seen on the phone: 1 and 2. Checked by tests or reading only: 3, 4 and 5.
 
-Restart in a break on 2027-01-01, with the owner, sound off, 5 minutes of focus and a 10 minute break: restarted at 01:50:30. When the PIN had been entered, the lock service and the "Your phone locks at 02:00" message were back, and YouTube opened. At 02:00:25 the second focus ran with 4:58 left and YouTube was blocked. Ended with "End test lock". Not tested: a break that ends while the screen is off, because the screen was turned on again after 20 seconds.
+Restart in a break on 2027-01-01, with the owner, sound off, 5 minutes of focus and a 10 minute break: restarted at 01:50:30. When the PIN had been entered, the lock service and the "Your phone locks at 02:00" message were back, and YouTube opened. At 02:00:25 the second focus ran with 4:58 left and YouTube was blocked. Ended with "End test lock".
+
+Break that ends with the screen off, same day, sound off, 3 minute break: the screen went off at 02:16:54. At 02:19:49, 15 seconds after the break, it was still off and the message had changed to "Phone locked, Until 02:24". After the owner unlocked the phone, YouTube was blocked with 4:13 left. Ended with "End test lock".
 
 **Decision, 2027-01-01:** the 4 main pages moved from a stack to the JavaScript tabs that come with Expo Router. A stack makes each page new, which left a gap of 0.1 seconds, and fast taps could put pages on top of each other. No package was added.
 
