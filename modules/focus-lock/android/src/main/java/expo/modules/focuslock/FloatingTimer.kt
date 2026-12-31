@@ -51,7 +51,7 @@ class FloatingTimer(service: Context, private val store: LockStore) {
     endDrag()
   }
 
-  private fun timer(): View = CountdownView(context, store::remainingMs) { "$it. Open Focus App" }.apply {
+  private fun timer(): View = CountdownView(context, store::partRemainingMs) { "$it. Open Focus App" }.apply {
     textSize = 16f
     minHeight = style.dp(48)
     setPadding(style.dp(14), style.dp(6), style.dp(16), style.dp(6))

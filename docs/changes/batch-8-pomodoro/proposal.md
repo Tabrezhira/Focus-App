@@ -1,6 +1,6 @@
 # Batch 8: Pomodoro
 
-Status: Waiting for the owner's approval · 2026-12-31 · part of `docs/changes/v2-new-look/`
+Status: Approved by the owner on 2026-12-31 · building · part of `docs/changes/v2-new-look/`
 
 ## Why
 The fourth step to version 2. Long work is easier with short breaks, and the phone should lock again after each one without you doing anything.

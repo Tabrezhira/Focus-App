@@ -15,6 +15,9 @@ data class LockState(
   /** How often it was made 15 minutes longer. [durationMs] and both end times already have that time in them. */
   val timesLonger: Int = 0,
   val isFromRoutine: Boolean = false,
+  /** The length of one focus part and one break of a Pomodoro. Both are 0 in a normal lock. */
+  val focusMs: Long = 0,
+  val breakMs: Long = 0,
 )
 
 object LockRules {
@@ -73,8 +76,8 @@ object LockRules {
   /** Only the test version has a way to cancel a lock. */
   fun canCancel(packageName: String): Boolean = packageName.endsWith(".test")
 
-  /** Time that has passed during the lock. */
-  fun focusedMs(lock: LockState, remainingMs: Long): Long = lock.durationMs - remainingMs
+  /** Time focused so far. The breaks of a Pomodoro don't count. */
+  fun focusedMs(lock: LockState, remainingMs: Long): Long = PomodoroRules.focusedMs(lock, remainingMs)
 
   /** How a lock that lost its service must end, or null if it continues. */
   fun endingAfterStop(remainingMs: Long, forceStopped: Boolean): EndReason? = when {
@@ -89,10 +92,10 @@ object LockRules {
 
   /**
    * The lock with 15 more minutes, or null if that isn't allowed: its time is up, it was made longer 4 times,
-   * or a routine started it. The end only ever moves later.
+   * it is a Pomodoro, or a routine started it. The end only ever moves later.
    */
   fun longer(lock: LockState, nowElapsed: Long, nowWall: Long, bootCount: Int): LockState? {
-    if (lock.isFromRoutine || lock.timesLonger >= MAX_TIMES_LONGER) return null
+    if (lock.isFromRoutine || lock.focusMs > 0 || lock.timesLonger >= MAX_TIMES_LONGER) return null
     if (remainingMs(lock, nowElapsed, nowWall, bootCount) == 0L) return null
     val now = if (isSameBoot(lock, nowElapsed, bootCount)) lock else reanchor(lock, nowElapsed, nowWall, bootCount)
     return now.copy(

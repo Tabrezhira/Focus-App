@@ -5,6 +5,7 @@ import type { Ending, RoutineStart } from '@/lib/api/lock-status';
 import { createDays } from '@/lib/api/days';
 import { createSessions, type LockForSessions } from '@/lib/api/session-store';
 import type { Db } from '@/lib/db/db';
+import { totalMinutes, type Pomodoro } from '@/lib/rules/pomodoro';
 import { localDay } from '@/lib/rules/sessions';
 
 import { testDb } from './helpers/test-db';
@@ -14,7 +15,13 @@ const BAG = { number: 1, apps: 0 };
 
 /** Stands in for the phone's lock module, with the same promises: one lock, and endings kept until cleared. */
 class FakeLock implements LockForSessions {
-  lock: { id: string; endsAt: number; planned: number; addedMinutes: number } | null = null;
+  lock: {
+    id: string;
+    endsAt: number;
+    planned: number;
+    addedMinutes: number;
+    pomodoro?: Pomodoro;
+  } | null = null;
   endings: Ending[] = [];
   starts: RoutineStart[] = [];
   failStart = false;
@@ -27,6 +34,10 @@ class FakeLock implements LockForSessions {
     if (this.lock) throw new Error('A lock is already running');
     this.lock = { id, endsAt: this.clock.now + minutes(planned), planned, addedMinutes: 0 };
   }
+  startPomodoro(id: string, pomodoro: Pomodoro) {
+    this.start(id, totalMinutes(pomodoro));
+    if (this.lock) this.lock.pomodoro = pomodoro;
+  }
   resume() {
     if (this.lock && this.clock.now >= this.lock.endsAt) this.end('completed', this.lock.endsAt);
   }
@@ -35,7 +46,7 @@ class FakeLock implements LockForSessions {
   }
   extend(id: string) {
     this.resume();
-    if (this.lock?.id !== id || this.lock.addedMinutes >= 60) return false;
+    if (this.lock?.id !== id || this.lock.addedMinutes >= 60 || this.lock.pomodoro) return false;
     this.lock.endsAt += minutes(15);
     this.lock.addedMinutes += 15;
     return true;
@@ -48,8 +59,13 @@ class FakeLock implements LockForSessions {
   }
   end(reason: Ending['reason'], endedAt = this.clock.now) {
     if (!this.lock) throw new Error('nothing to end');
-    const { id, endsAt, planned, addedMinutes } = this.lock;
-    const focusedMs = minutes(planned + addedMinutes) - (endsAt - endedAt);
+    const { id, endsAt, planned, addedMinutes, pomodoro } = this.lock;
+    const passed = minutes(planned + addedMinutes) - (endsAt - endedAt);
+    const cycle = pomodoro ? minutes(pomodoro.focus + pomodoro.rest) : Infinity;
+    const focus = pomodoro ? minutes(pomodoro.focus) : Infinity;
+    // Like PomodoroRules.focusedMs: whole cycles, and then no more than one focus part.
+    const focusedMs =
+      (pomodoro ? Math.floor(passed / cycle) * focus : 0) + Math.min(focus, passed % cycle);
     this.endings.push({ id, reason, focusedMs, endedAt, addedMinutes });
     this.lock = null;
   }
@@ -771,5 +787,72 @@ describe('locks started by a routine', () => {
       { source: 'dial', status: 'completed' },
       { source: 'routine', status: 'active' },
     ]);
+  });
+});
+
+describe('Pomodoro', () => {
+  const plan = { focus: 25, rest: 5, cycles: 2 };
+  const start = () => sessions.startPomodoro(plan, { number: 2, apps: 3 });
+
+  it('is one session with only the focus time as its length', () => {
+    expect(start()).toMatchObject({ status: 'active', plannedMinutes: 50, pomodoro: plan });
+    expect(sessions.active()?.plannedEndAt.getTime()).toBe(at(1, 5, 12, 55));
+    expect(db.all('SELECT source, bag, suitcase_count AS n FROM focus_sessions')).toEqual([
+      { source: 'pomodoro', bag: 2, n: 3 },
+    ]);
+    // The normal length on the Start page stays as it was.
+    expect(db.all('SELECT last_dial_minutes AS m FROM settings')).toEqual([{ m: 45 }]);
+  });
+
+  it('counts the focus time and the day when it is finished', () => {
+    start();
+    clock.now = at(1, 5, 12, 55);
+    expect(sessions.takeEnded()).toMatchObject({ status: 'completed', focusedSeconds: 50 * 60 });
+    expect(floors()).toEqual(['2027-01-05']);
+  });
+
+  it.each([
+    [40, 35],
+    [27, 25],
+    [10, 10],
+  ])('ended after %d minutes it counts %d', (passed, focused) => {
+    start();
+    clock.now += minutes(passed);
+    expect(sessions.useParachute()).toMatchObject({
+      status: 'parachute',
+      focusedSeconds: focused * 60,
+    });
+    expect(floors()).toEqual([]);
+  });
+
+  it('counts for the day it started', () => {
+    clock.now = at(1, 5, 23, 30);
+    start();
+    clock.now = at(1, 6, 0, 25);
+    sessions.sync();
+    expect(floors()).toEqual(['2027-01-05']);
+  });
+
+  it("can't be made longer", () => {
+    start();
+    expect(() => sessions.extend()).toThrow();
+  });
+
+  it('starts only with times that are allowed, and saves nothing if the lock cannot start', () => {
+    for (const wrong of [
+      { ...plan, focus: 4 },
+      { ...plan, rest: 31 },
+      { ...plan, cycles: 3 },
+    ]) {
+      expect(() => sessions.startPomodoro(wrong, BAG)).toThrow();
+    }
+    lock.failStart = true;
+    expect(start).toThrow('no permission');
+    expect(rows()).toHaveLength(0);
+  });
+
+  it('returns the running session if there is one', () => {
+    const { id } = sessions.start(45, BAG);
+    expect(start().id).toBe(id);
   });
 });

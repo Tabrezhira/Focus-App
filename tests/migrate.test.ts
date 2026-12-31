@@ -151,9 +151,44 @@ describe('migrate', () => {
         db.all(`SELECT * FROM ${table}`),
       );
     const before = all();
-    migrate(db);
+    migrate(db, migrations.slice(0, 5));
     expect(all()).toEqual(before);
     expect(db.all('SELECT * FROM shield_events')).toEqual([]);
+  });
+
+  it('updates the data of version 0.7.0 without changing any, also during a lock', () => {
+    const db = emptyDb();
+    migrate(db, migrations.slice(0, 5));
+    db.run('UPDATE settings SET sound_enabled = 0, last_dial_minutes = 90');
+    db.run(
+      `INSERT INTO focus_sessions (id, source, status, planned_minutes, added_minutes, bag, started_at, planned_end_at, local_date)
+       VALUES ('a', 'dial', 'active', 45, 30, 2, '2026-12-31T08:00Z', '2026-12-31T09:15Z', '2026-12-31')`,
+    );
+    db.run("INSERT INTO tower_floors (floor_date, session_id) VALUES ('2026-12-30', 'a')");
+    db.run(
+      "INSERT INTO shield_events (id, change, reason, earned_on) VALUES ('s', 1, 'streak', '2026-12-30')",
+    );
+    const all = () =>
+      ['routines', 'tower_floors', 'parachute_events', 'shield_events'].map((table) =>
+        db.all(`SELECT * FROM ${table}`),
+      );
+    const before = all();
+    const [session] = db.all('SELECT * FROM focus_sessions');
+    const [settings] = db.all('SELECT * FROM settings');
+    migrate(db);
+    expect(all()).toEqual(before);
+    expect(db.all('SELECT * FROM focus_sessions')).toEqual([
+      { ...(session as object), focus_minutes: null, break_minutes: null, cycles: null },
+    ]);
+    expect(db.all('SELECT * FROM settings')).toEqual([
+      {
+        ...(settings as object),
+        is_pomodoro: 0,
+        pomodoro_focus: 25,
+        pomodoro_break: 5,
+        pomodoro_cycles: 2,
+      },
+    ]);
   });
 
   it('refuses a step that breaks a link, and keeps the old data', () => {

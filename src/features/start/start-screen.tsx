@@ -7,11 +7,12 @@ import { AppText } from '@/components/app-text';
 import { BottomBar } from '@/components/bottom-bar';
 import { Card } from '@/components/card';
 import { Page } from '@/components/page';
+import { PartSquares } from '@/components/part-squares';
 import { PixelText } from '@/components/pixel-text';
 import { Ruler } from '@/components/ruler';
 import { SlideButton } from '@/components/slide-button';
 import { TopBar } from '@/components/top-bar';
-import { startSession } from '@/features/session/session-state';
+import { startPomodoro, startSession } from '@/features/session/session-state';
 import { getBags } from '@/lib/api/apps';
 import { getSettings } from '@/lib/api/settings';
 import { click, prepareClick } from '@/lib/click';
@@ -25,10 +26,13 @@ import {
   SLIDER_MAX,
   spokenLength,
 } from '@/lib/rules/length';
+import { dotsOf, LIMITS, planText, spokenPomodoro } from '@/lib/rules/pomodoro';
 import { useTapGuard } from '@/lib/use-tap-guard';
 import { useWhenOpened } from '@/lib/use-when-opened';
 import { CustomSheet } from './custom-sheet';
 import { LengthCards } from './length-cards';
+import { PomodoroCards } from './pomodoro-cards';
+import { usePomodoro } from './use-pomodoro';
 
 /** The clock, updated often enough for a time in minutes. */
 function useNow(): Date {
@@ -46,6 +50,7 @@ export function StartScreen() {
   const now = useNow();
   const acceptsTap = useTapGuard();
   const [minutes, setLength] = useState(() => getSettings().lastMinutes());
+  const { isOn, turn, pomodoro, part, choosePart, change: changePart, ...more } = usePomodoro();
   const [bags, setBags] = useState(getBags);
   const packed = packedIn(bags);
   const [jumps, setJumps] = useState(0);
@@ -70,10 +75,21 @@ export function StartScreen() {
     setJumps((before) => before + 1);
   }
 
+  function changePomodoro(wanted: number) {
+    const next = changePart(wanted);
+    if (next !== pomodoro[part]) click(next % 5 === 0);
+  }
+
   function start() {
     if (!acceptsTap()) return;
     try {
-      startSession(minutes, { number: bags.chosen, apps: packed.length });
+      const bag = { number: bags.chosen, apps: packed.length };
+      if (isOn) {
+        more.saveNow();
+        startPomodoro(pomodoro, bag);
+      } else {
+        startSession(minutes, bag);
+      }
     } catch {
       setFailed(true);
     }
@@ -92,37 +108,83 @@ export function StartScreen() {
           <SlideButton
             label="Slide to start"
             onDone={start}
-            // As in "45 minute lock", without the s.
-            spoken={`Start ${spokenLength(minutes).replace(/s\b/g, '')} lock`}
+            spoken={
+              isOn
+                ? `Start Pomodoro, ${spokenPomodoro(pomodoro)}`
+                : // As in "45 minute lock", without the s.
+                  `Start ${spokenLength(minutes).replace(/s\b/g, '')} lock`
+            }
           />
           <AppText muted style={styles.center}>
-            {`${bagText(bags.chosen, packed.length)}. ${opensText(now, minutes)}. You can’t cancel once it starts.`}
+            {`${isOn ? planText(now, pomodoro) : opensText(now, minutes)}. ${bagText(bags.chosen, packed.length)}. You can’t cancel once it starts.`}
           </AppText>
         </>
       }
     >
       <TopBar />
       <Card kind="quiet" style={styles.clock}>
-        <PixelText
-          label={`Session length, ${spokenLength(minutes)}`}
-          square={16}
-          text={clockText(minutes)}
-        />
+        {isOn ? (
+          <>
+            <PixelText
+              label={`Pomodoro, ${spokenPomodoro(pomodoro)}`}
+              square={16}
+              text={clockText(pomodoro[part])}
+            />
+            <PartSquares parts={dotsOf(pomodoro)} size={8} />
+          </>
+        ) : (
+          <PixelText
+            label={`Session length, ${spokenLength(minutes)}`}
+            square={16}
+            text={clockText(minutes)}
+          />
+        )}
       </Card>
       <View style={styles.choices}>
-        <LengthCards minutes={minutes} onChoose={jumpTo} onCustom={() => setIsCustom(true)} />
-        <View style={styles.ruler}>
-          <Ruler
-            label="Session length"
-            jumps={jumps}
-            lastLine={SLIDER_MAX}
-            longEvery={15}
-            max={MAX_MINUTES}
-            min={MIN_MINUTES}
-            onChange={change}
-            spoken={spokenLength(minutes)}
-            value={minutes}
+        {isOn ? (
+          <PomodoroCards
+            onCycles={more.chooseCycles}
+            onNormal={() => turn(false)}
+            onPart={choosePart}
+            part={part}
+            pomodoro={pomodoro}
           />
+        ) : (
+          <LengthCards
+            minutes={minutes}
+            onChoose={jumpTo}
+            onCustom={() => setIsCustom(true)}
+            onPomodoro={() => turn(true)}
+          />
+        )}
+        <View style={styles.ruler}>
+          {isOn ? (
+            <Ruler
+              jumps={0}
+              // A new ruler for each part, because its lines are different.
+              key={part}
+              label={part === 'focus' ? 'Focus length' : 'Break length'}
+              longEvery={5}
+              max={LIMITS[part].max}
+              min={LIMITS[part].min}
+              onChange={changePomodoro}
+              spoken={spokenLength(pomodoro[part])}
+              value={pomodoro[part]}
+            />
+          ) : (
+            <Ruler
+              label="Session length"
+              jumps={jumps}
+              key="length"
+              lastLine={SLIDER_MAX}
+              longEvery={15}
+              max={MAX_MINUTES}
+              min={MIN_MINUTES}
+              onChange={change}
+              spoken={spokenLength(minutes)}
+              value={minutes}
+            />
+          )}
         </View>
       </View>
       {isCustom ? (
@@ -141,7 +203,7 @@ export function StartScreen() {
 
 const styles = StyleSheet.create({
   center: { textAlign: 'center' },
-  clock: { minHeight: 144, justifyContent: 'center' },
+  clock: { minHeight: 144, flexDirection: 'column', justifyContent: 'center', gap: 14 },
   choices: { flexGrow: 1, minHeight: 260, flexDirection: 'row', gap: 8 },
   ruler: { width: 88 },
 });

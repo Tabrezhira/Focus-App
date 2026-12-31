@@ -13,7 +13,7 @@ import { SlideButton } from '@/components/slide-button';
 import { endWithParachute, extendSession } from '@/features/session/session-state';
 import type { InstalledApp } from '@/lib/api/app-list';
 import { getBags, listApps, openApp, openPhone } from '@/lib/api/apps';
-import { endTestLock, getLockStatus } from '@/lib/api/lock';
+import { endTestLock } from '@/lib/api/lock';
 import { spokenRemaining } from '@/lib/api/lock-status';
 import type { Session } from '@/lib/api/session-store';
 import { getSessions } from '@/lib/api/sessions';
@@ -25,37 +25,20 @@ import { useWhenOpened } from '@/lib/use-when-opened';
 import { radius } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
 import { LongerCard } from './longer-card';
+import { PartCard } from './part-card';
 import { SecondsCard } from './seconds-card';
+import { useLock } from './use-lock';
 
-/** The end moves a few milliseconds with each reading. Only a bigger difference is a new end. */
-const SAME_END_MS = 2000;
-
-function readLock(before?: { remainingMs: number; endsAt: number }) {
-  const { remainingMs } = getLockStatus();
-  // From the time left and not from the database, so it follows a changed clock like the notification does.
-  const endsAt = Date.now() + remainingMs;
-  return {
-    // Rounded up to whole seconds. The lock module keeps the real time.
-    remainingMs: Math.ceil(remainingMs / 1000) * 1000,
-    endsAt: before && Math.abs(endsAt - before.endsAt) < SAME_END_MS ? before.endsAt : endsAt,
-  };
-}
-
-/** The time left and when the lock ends. */
-function useLock() {
-  const [lock, setLock] = useState(() => readLock());
-  useWhenOpened(() => setLock(readLock));
-  useEffect(() => {
-    const timer = setInterval(() => setLock(readLock), 250);
-    return () => clearInterval(timer);
-  }, []);
-  return lock;
-}
+const timeOf = (ms: number) => unlockTime(new Date(ms), 0);
 
 /** Replaces the whole app while a lock is running. */
 export function LockScreen({ session }: { session: Session }) {
   const colors = useThemeColors();
-  const { remainingMs, endsAt } = useLock();
+  const { all, part } = useLock();
+  const { pomodoro } = session;
+  const partMinutes = pomodoro
+    ? pomodoro[part.isBreak ? 'rest' : 'focus']
+    : session.plannedMinutes + session.addedMinutes;
   const [packed] = useState(() => packedIn(getBags()));
   const [names, setNames] = useState<InstalledApp[]>([]);
   const [parachutes, setParachutes] = useState(() => getSessions().parachutes());
@@ -70,6 +53,19 @@ export function LockScreen({ session }: { session: Session }) {
 
   function open(app: string) {
     setMessage(openApp(app) ? '' : 'This app could not be opened.');
+  }
+
+  function time(name: string, at: number) {
+    return (
+      <Card accessible style={styles.info}>
+        <AppText maxFontSizeMultiplier={1.2} muted numberOfLines={1} variant="label">
+          {name}
+        </AppText>
+        <AppText adjustsFontSizeToFit maxFontSizeMultiplier={1.5} numberOfLines={1} variant="title">
+          {timeOf(at)}
+        </AppText>
+      </Card>
+    );
   }
 
   /** Runs something that changes the lock, and says so if it didn't work. */
@@ -106,32 +102,41 @@ export function LockScreen({ session }: { session: Session }) {
                 ? nextText(parachutes)
                 : 'This uses 1 parachute. There is no other way out.')}
           </AppText>
-          <View style={styles.apps}>
-            <View style={[styles.light, { backgroundColor: colors.accent }]} />
-            {packed.map((app) => (
+          {part.isBreak ? (
+            <View accessible style={styles.open}>
+              <AppText variant="strong">Your phone is open</AppText>
+              <AppText muted style={styles.center}>
+                {`It locks again by itself at ${timeOf(part.endsAt)}.`}
+              </AppText>
+            </View>
+          ) : (
+            <View style={styles.apps}>
+              <View style={[styles.light, { backgroundColor: colors.accent }]} />
+              {packed.map((app) => (
+                <Pressable
+                  accessibilityLabel={`Open ${names.find(({ id }) => id === app)?.name ?? 'packed app'}`}
+                  accessibilityRole="button"
+                  key={app}
+                  onPress={() => open(app)}
+                  style={styles.touch}
+                >
+                  <View style={[styles.app, { backgroundColor: colors.card }]}>
+                    <AppIcon app={app} />
+                  </View>
+                </Pressable>
+              ))}
               <Pressable
-                accessibilityLabel={`Open ${names.find(({ id }) => id === app)?.name ?? 'packed app'}`}
+                accessibilityLabel="Open Phone"
                 accessibilityRole="button"
-                key={app}
-                onPress={() => open(app)}
+                onPress={openPhone}
                 style={styles.touch}
               >
-                <View style={[styles.app, { backgroundColor: colors.card }]}>
-                  <AppIcon app={app} />
+                <View style={[styles.app, styles.phone, { backgroundColor: colors.cardAlt }]}>
+                  <Icon color={colors.text} name="phone" size={24} />
                 </View>
               </Pressable>
-            ))}
-            <Pressable
-              accessibilityLabel="Open Phone"
-              accessibilityRole="button"
-              onPress={openPhone}
-              style={styles.touch}
-            >
-              <View style={[styles.app, styles.phone, { backgroundColor: colors.cardAlt }]}>
-                <Icon color={colors.text} name="phone" size={24} />
-              </View>
-            </Pressable>
-          </View>
+            </View>
+          )}
           {isTestVersion ? <Button label="End test lock" onPress={endTestLock} small /> : null}
         </>
       }
@@ -142,23 +147,25 @@ export function LockScreen({ session }: { session: Session }) {
             {session.routineName}
           </AppText>
         ) : (
-          <PixelText label="Phone locked" square={3.5} text="FOCUS" />
+          <PixelText
+            label={part.isBreak ? 'Break, phone open' : 'Phone locked'}
+            square={3.5}
+            text="FOCUS"
+          />
         )}
       </View>
       <Card
-        accessibilityLabel={spokenRemaining(remainingMs)}
+        accessibilityLabel={`${spokenRemaining(part.remainingMs)}${pomodoro ? (part.isBreak ? ' of the break' : ' of this focus') : ''}`}
         accessibilityRole="timer"
         accessible
         style={styles.clock}
       >
-        <PixelText square={16} text={clockText(Math.floor(remainingMs / 60_000))} />
+        <PixelText square={16} text={clockText(Math.floor(part.remainingMs / 60_000))} />
       </Card>
       <View style={styles.row}>
-        <SecondsCard
-          remainingMs={remainingMs}
-          totalMs={(session.plannedMinutes + session.addedMinutes) * 60_000}
-        />
-        {session.isFromRoutine ? null : (
+        <SecondsCard remainingMs={part.remainingMs} totalMs={partMinutes * 60_000} />
+        {pomodoro ? <PartCard cycles={pomodoro.cycles} part={part} /> : null}
+        {session.isFromRoutine || pomodoro ? null : (
           <LongerCard
             added={session.addedMinutes}
             onLonger={() => attempt(extendSession, 'The lock could not be made longer.')}
@@ -166,14 +173,11 @@ export function LockScreen({ session }: { session: Session }) {
         )}
       </View>
       <View style={styles.row}>
-        <Card accessible style={styles.info}>
-          <AppText maxFontSizeMultiplier={1.5} muted variant="label">
-            ENDS
-          </AppText>
-          <AppText maxFontSizeMultiplier={1.5} variant="title">
-            {unlockTime(new Date(endsAt), 0)}
-          </AppText>
-        </Card>
+        {/* After the last focus there is no break. */}
+        {pomodoro && (part.isBreak || part.cycle < pomodoro.cycles)
+          ? time(part.isBreak ? 'LOCKS AT' : 'BREAK AT', part.endsAt)
+          : null}
+        {time(pomodoro ? 'DONE' : 'ENDS', all.endsAt)}
         <Card accessibilityLabel={`Parachutes left: ${held}`} accessible style={styles.info}>
           <Icon color={colors.text} name="parachute" size={24} />
           <AppText maxFontSizeMultiplier={1.5} variant="strong">
@@ -190,7 +194,15 @@ const styles = StyleSheet.create({
   name: { minHeight: 40, alignItems: 'center', justifyContent: 'center' },
   clock: { minHeight: 144, justifyContent: 'center' },
   row: { flexDirection: 'row', gap: 8 },
-  info: { flex: 1, minHeight: 84, flexDirection: 'column', justifyContent: 'center', gap: 4 },
+  open: { minHeight: 54, alignItems: 'center', justifyContent: 'center', gap: 4 },
+  info: {
+    flex: 1,
+    paddingHorizontal: 6,
+    minHeight: 84,
+    flexDirection: 'column',
+    justifyContent: 'center',
+    gap: 4,
+  },
   // Reaches into the page's edges, so 6 apps and Phone keep their full touch size on a narrow phone.
   apps: {
     flexDirection: 'row',

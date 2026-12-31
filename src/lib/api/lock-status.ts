@@ -7,6 +7,15 @@ const lockStatusSchema = z.object({
   remainingMs: z.number().nonnegative(),
   /** Minutes the running lock was made longer. */
   addedMinutes: z.number().int().min(0).max(60),
+  /** The part that is going on, or null without a lock. A normal lock is one focus part. */
+  part: z
+    .object({
+      isBreak: z.boolean(),
+      /** From 1. A break belongs to the cycle before it. */
+      cycle: z.number().int().positive(),
+      remainingMs: z.number().nonnegative(),
+    })
+    .nullable(),
 });
 
 /** State of the lock. */
@@ -15,6 +24,7 @@ export type LockStatus = z.infer<typeof lockStatusSchema>;
 const endingSchema = z.object({
   id: z.string(),
   reason: z.enum(['completed', 'parachute', 'interrupted']),
+  /** Without the breaks of a Pomodoro. */
   focusedMs: z.number(),
   /** The phone's clock when the lock ended. */
   endedAt: z.number(),

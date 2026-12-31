@@ -9,14 +9,15 @@ import {
   spokenRemaining,
 } from '@/lib/api/lock-status';
 
-const status = { id: 'a', remainingMs: 1000, addedMinutes: 15 };
+const part = { isBreak: true, cycle: 1, remainingMs: 500 };
+const status = { id: 'a', remainingMs: 1000, addedMinutes: 15, part };
 
 it('accepts a valid status from the lock module', () => {
   expect(parseLockStatus(status)).toEqual(status);
 });
 
 it('accepts a status without a lock', () => {
-  expect(parseLockStatus({ ...status, id: null }).id).toBeNull();
+  expect(parseLockStatus({ ...status, id: null, part: null }).id).toBeNull();
 });
 
 it('reads endings and refuses an unknown reason', () => {

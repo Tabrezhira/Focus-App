@@ -6,6 +6,7 @@ import { getRoutines } from '@/lib/api/routines';
 import type { EndedSession, Session, UsedBag } from '@/lib/api/session-store';
 import { getSessions } from '@/lib/api/sessions';
 import { getSettings } from '@/lib/api/settings';
+import type { Pomodoro } from '@/lib/rules/pomodoro';
 import { useWhenOpened } from '@/lib/use-when-opened';
 
 interface SessionState {
@@ -68,6 +69,12 @@ export function useWatchLock(): void {
 /** Starts a lock. Throws if the phone refuses. */
 export function startSession(minutes: number, bag: UsedBag): void {
   getSessions().start(minutes, bag);
+  change(read(state));
+}
+
+/** Starts a Pomodoro. Throws if the phone refuses. */
+export function startPomodoro(pomodoro: Pomodoro, bag: UsedBag): void {
+  getSessions().startPomodoro(pomodoro, bag);
   change(read(state));
 }
 

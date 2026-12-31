@@ -137,6 +137,17 @@ CREATE TABLE shield_events (
 );
 `;
 
+// Step 6, version 0.8.0.
+const addPomodoro = `
+ALTER TABLE focus_sessions ADD COLUMN focus_minutes INTEGER CHECK (focus_minutes BETWEEN 5 AND 60);
+ALTER TABLE focus_sessions ADD COLUMN break_minutes INTEGER CHECK (break_minutes BETWEEN 1 AND 30);
+ALTER TABLE focus_sessions ADD COLUMN cycles INTEGER CHECK (cycles IN (2, 4, 6, 8));
+ALTER TABLE settings ADD COLUMN is_pomodoro INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE settings ADD COLUMN pomodoro_focus INTEGER NOT NULL DEFAULT 25 CHECK (pomodoro_focus BETWEEN 5 AND 60);
+ALTER TABLE settings ADD COLUMN pomodoro_break INTEGER NOT NULL DEFAULT 5 CHECK (pomodoro_break BETWEEN 1 AND 30);
+ALTER TABLE settings ADD COLUMN pomodoro_cycles INTEGER NOT NULL DEFAULT 2 CHECK (pomodoro_cycles IN (2, 4, 6, 8));
+`;
+
 /** All steps, oldest first. */
 export const migrations: readonly string[] = [
   createTables,
@@ -144,4 +155,5 @@ export const migrations: readonly string[] = [
   allowLongerLocks,
   addBagsAndEarning,
   addShields,
+  addPomodoro,
 ];

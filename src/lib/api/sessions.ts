@@ -10,6 +10,7 @@ import {
   getStarts,
   resumeLock,
   startLock,
+  startPomodoro,
 } from './lock';
 import { newId } from './new-id';
 import { createSessions } from './session-store';
@@ -22,6 +23,7 @@ export function getSessions() {
     db: openDb(),
     lock: {
       start: startLock,
+      startPomodoro,
       resume: resumeLock,
       running: () => {
         const { id, addedMinutes } = getLockStatus();

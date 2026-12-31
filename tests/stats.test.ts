@@ -190,3 +190,14 @@ it('reads years of locks quickly', () => {
   expect(sum(stats().chart(periodOf('year', '2026-01-01')).seconds)).toBe(365 * 3600);
   expect(performance.now() - started).toBeLessThan(500);
 });
+
+it('shows the focus time of a Pomodoro in the hours it happened, without the breaks', () => {
+  save('a', '2027-01-06', 35, 'parachute', '10:40');
+  db.run(
+    "UPDATE focus_sessions SET source = 'pomodoro', focus_minutes = 25, break_minutes = 5, cycles = 2",
+  );
+  const { seconds, total } = stats().chart(periodOf('day', '2027-01-06'));
+  // 10:40 to 11:00, 11:00 to 11:05, and 11:10 to 11:20.
+  expect([seconds[10], seconds[11]]).toEqual([20 * 60, 15 * 60]);
+  expect(total).toBe(35 * 60);
+});

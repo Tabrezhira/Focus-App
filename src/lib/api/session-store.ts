@@ -3,14 +3,17 @@ import { inTransaction, type Db } from '../db/db';
 import { addDays } from '../rules/calendar';
 import { setMinutes } from '../rules/length';
 import { daysToNext, earnsOne, nextRefillDay, refillMonth, type Reward } from '../rules/parachutes';
+import { focusMinutes, isAllowed, totalMinutes, type Pomodoro } from '../rules/pomodoro';
 import { localDay, MAX_ADDED, MINUTES_TO_ADD, sessionResult } from '../rules/sessions';
 import { streak } from '../rules/streak';
 import { createDays } from './days';
+import { pomodoroOf, type PomodoroColumns } from './pomodoro-columns';
 import type { Ending, RoutineStart } from './lock-status';
 
 /** What this file needs from the lock module. */
 export interface LockForSessions {
   start(id: string, minutes: number): void;
+  startPomodoro(id: string, pomodoro: Pomodoro): void;
   /** Continues or ends a lock that lost its service. */
   resume(): void;
   running(): { id: string; addedMinutes: number } | null;
@@ -36,6 +39,7 @@ export type EndedSession = Session & {
 export interface Session {
   id: string;
   status: 'active' | Ending['reason'];
+  /** Only the focus time, if it is a Pomodoro. */
   plannedMinutes: number;
   /** Added during the lock. The full length is both together. */
   addedMinutes: number;
@@ -46,6 +50,8 @@ export interface Session {
   routineName: string | null;
   /** Such a lock can't be made longer. */
   isFromRoutine: boolean;
+  /** The parts, or null for a normal lock. A Pomodoro can't be made longer either. */
+  pomodoro: Pomodoro | null;
 }
 
 /** The bag a lock uses. */
@@ -62,7 +68,7 @@ export interface Parachutes {
   daysToNext: number;
 }
 
-interface SessionRow {
+interface SessionRow extends PomodoroColumns {
   id: string;
   status: Session['status'];
   source: string;
@@ -92,6 +98,7 @@ const toSession = (row: SessionRow): Session => ({
   plannedEndAt: new Date(row.planned_end_at),
   routineName: row.routine_name,
   isFromRoutine: row.source === 'routine',
+  pomodoro: pomodoroOf(row),
 });
 
 const SESSIONS = `SELECT s.*, r.name AS routine_name
@@ -274,47 +281,69 @@ export function createSessions({ db, lock, now, newId }: Needs) {
     return row ? toSession(row) : null;
   }
 
+  /** Saves a session and starts its lock, or neither. */
+  function begin(minutes: number, pomodoro: Pomodoro | null, bag: UsedBag): Session {
+    const id = newId();
+    const from = now();
+    const total = pomodoro ? totalMinutes(pomodoro) : minutes;
+    db.run(
+      `INSERT INTO focus_sessions
+         (id, source, planned_minutes, focus_minutes, break_minutes, cycles,
+          suitcase_count, bag, started_at, planned_end_at, local_date)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        id,
+        pomodoro ? 'pomodoro' : 'dial',
+        minutes,
+        pomodoro?.focus ?? null,
+        pomodoro?.rest ?? null,
+        pomodoro?.cycles ?? null,
+        bag.apps,
+        bag.number,
+        from.toISOString(),
+        new Date(from.getTime() + total * 60_000).toISOString(),
+        localDay(from),
+      ],
+    );
+    try {
+      if (pomodoro) lock.startPomodoro(id, pomodoro);
+      else lock.start(id, minutes);
+    } catch (error) {
+      db.run('DELETE FROM focus_sessions WHERE id = ?', [id]);
+      throw error;
+    }
+    const session = get(id);
+    if (!session) throw new Error('The session was not saved');
+    return session;
+  }
+
   /** Starts a lock from the Start page. Returns the running session if there already is one. */
   function start(minutes: number, bag: UsedBag): Session {
     const running = active();
     if (running) return running;
     if (setMinutes(minutes) !== minutes) throw new Error('A lock cannot have this length');
-    const id = newId();
-    const from = now();
-    db.run(
-      `INSERT INTO focus_sessions
-         (id, source, planned_minutes, suitcase_count, bag, started_at, planned_end_at, local_date)
-       VALUES (?, 'dial', ?, ?, ?, ?, ?, ?)`,
-      [
-        id,
-        minutes,
-        bag.apps,
-        bag.number,
-        from.toISOString(),
-        new Date(from.getTime() + minutes * 60_000).toISOString(),
-        localDay(from),
-      ],
-    );
-    try {
-      lock.start(id, minutes);
-    } catch (error) {
-      db.run('DELETE FROM focus_sessions WHERE id = ?', [id]);
-      throw error;
-    }
+    const session = begin(minutes, null, bag);
     db.run('UPDATE settings SET last_dial_minutes = ?, updated_at = ? WHERE id = 1', [
       minutes,
-      from.toISOString(),
+      now().toISOString(),
     ]);
-    const session = get(id);
-    if (!session) throw new Error('The session was not saved');
     return session;
+  }
+
+  /** Starts a Pomodoro from the Start page. Returns the running session if there already is one. */
+  function startPomodoro(pomodoro: Pomodoro, bag: UsedBag): Session {
+    const running = active();
+    if (running) return running;
+    if (!isAllowed(pomodoro)) throw new Error('A Pomodoro cannot have these times');
+    return begin(focusMinutes(pomodoro), pomodoro, bag);
   }
 
   /** Makes the running lock 15 minutes longer. Null if it has just ended by itself. */
   function extend(): Session | null {
     const session = active();
     if (!session) return null;
-    if (session.isFromRoutine || session.addedMinutes + MINUTES_TO_ADD > MAX_ADDED) {
+    const isFixed = session.isFromRoutine || session.pomodoro !== null;
+    if (isFixed || session.addedMinutes + MINUTES_TO_ADD > MAX_ADDED) {
       throw new Error('This lock cannot be made longer');
     }
     lock.extend(session.id);
@@ -345,5 +374,5 @@ export function createSessions({ db, lock, now, newId }: Needs) {
     };
   }
 
-  return { sync, active, get, takeEnded, start, extend, useParachute, parachutes };
+  return { sync, active, get, takeEnded, start, startPomodoro, extend, useParachute, parachutes };
 }

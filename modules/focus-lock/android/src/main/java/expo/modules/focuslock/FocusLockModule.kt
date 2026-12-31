@@ -48,6 +48,8 @@ class FocusLockModule : Module() {
     }
 
     // The switch in Settings. Called after a change and when the app opens.
+    Function("setMessageSound") { on: Boolean -> LockStore(context).messageSound = on }
+
     Function("setFloatingTimer") { on: Boolean -> LockStore(context).floatingTimer = on }
 
     Function("getStarts") {
@@ -82,15 +84,15 @@ class FocusLockModule : Module() {
 
     Function("startLock") { id: String, minutes: Int ->
       if (minutes !in 1..MAX_MINUTES) throw CodedException("A lock must last 1 to $MAX_MINUTES minutes")
-      if (!LockStore(context).create(id, minutes * 60_000L, InstalledApps(context).chosenBag().toSet())) {
-        throw CodedException("A lock is already running")
+      begin(id, LockStore(context).create(id, minutes * 60_000L, InstalledApps(context).chosenBag().toSet()))
+    }
+
+    Function("startPomodoro") { id: String, focusMinutes: Int, breakMinutes: Int, cycles: Int ->
+      if (focusMinutes !in 5..60 || breakMinutes !in 1..30 || cycles !in 2..8) {
+        throw CodedException("A Pomodoro can't have these times")
       }
-      try {
-        LockService.start(context)
-      } catch (e: RuntimeException) {
-        LockStore(context).cancelStart(id)
-        throw CodedException("The lock could not start", e)
-      }
+      val allowed = InstalledApps(context).chosenBag().toSet()
+      begin(id, LockStore(context).createPomodoro(id, focusMinutes * 60_000L, breakMinutes * 60_000L, cycles, allowed))
     }
 
     Function("getStatus") {
@@ -98,7 +100,10 @@ class FocusLockModule : Module() {
       val lock = store.load()
       mapOf(
         "id" to lock?.id,
-        "remainingMs" to store.remainingMs(),
+        "remainingMs" to (lock?.let(store::remainingMs) ?: 0),
+        "part" to lock?.let(store::part)?.let {
+          mapOf("isBreak" to it.isBreak, "cycle" to it.cycle, "remainingMs" to it.leftMs)
+        },
         "addedMinutes" to (lock?.timesLonger ?: 0) * LockRules.MINUTES_LONGER,
       )
     }
@@ -162,6 +167,17 @@ class FocusLockModule : Module() {
       if (!LockRules.canCancel(context.packageName)) throw CodedException("Only the test version can end a lock")
       val store = LockStore(context)
       store.load()?.let { store.end(it.id, EndReason.INTERRUPTED) }
+    }
+  }
+
+  /** Starts the service for a lock that was just saved. */
+  private fun begin(id: String, isSaved: Boolean) {
+    if (!isSaved) throw CodedException("A lock is already running")
+    try {
+      LockService.start(context)
+    } catch (e: RuntimeException) {
+      LockStore(context).cancelStart(id)
+      throw CodedException("The lock could not start", e)
     }
   }
 

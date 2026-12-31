@@ -2,6 +2,7 @@
 // It saves nothing of its own, so it can't disagree with the history.
 import type { Db } from '../db/db';
 import { addDays, dateOf } from '../rules/calendar';
+import { focusSpans } from '../rules/pomodoro';
 import { FLOOR_MINUTES, localDay } from '../rules/sessions';
 import { lastDay, periodOf, secondsByDay, timeIn, type Period, type Span } from '../rules/stats';
 import {
@@ -13,6 +14,7 @@ import {
   type WeekDay,
 } from '../rules/streak';
 import { createDays } from './days';
+import { pomodoroOf, type PomodoroColumns } from './pomodoro-columns';
 
 /** One page of Stats, in seconds. */
 export interface Chart {
@@ -57,15 +59,16 @@ const add = (numbers: Iterable<number>) => [...numbers].reduce((sum, one) => sum
 export function createStats({ db, sync, now }: Needs) {
   const { countedDays, shieldsOn } = createDays(db);
 
-  /** Focus time of the locks that started on these days. A running lock is left out. */
+  /** Focus time of the locks that started on these days, without breaks. A running lock is left out. */
   const spans = (from: string, to: string): Span[] =>
     db
-      .all<{ started_at: string; seconds: number }>(
-        `SELECT started_at, focused_seconds AS seconds FROM focus_sessions
+      .all<PomodoroColumns & { started_at: string; seconds: number }>(
+        `SELECT started_at, focused_seconds AS seconds, focus_minutes, break_minutes, cycles
+         FROM focus_sessions
          WHERE local_date BETWEEN ? AND ? AND status <> 'active'`,
         [from, to],
       )
-      .map((row) => ({ startedAt: new Date(row.started_at), seconds: row.seconds }));
+      .flatMap((row) => focusSpans(new Date(row.started_at), row.seconds, pomodoroOf(row)));
 
   const firstDay = () =>
     db.all<{ day: string | null }>(

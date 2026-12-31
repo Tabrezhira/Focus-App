@@ -2,6 +2,7 @@
 import { requireNativeModule } from 'expo';
 import { z } from 'zod';
 
+import type { Pomodoro } from '../rules/pomodoro';
 import {
   parseEndings,
   parseLockStatus,
@@ -41,6 +42,7 @@ interface FocusLockNative {
   getPermissions(): unknown;
   openPermissionSettings(name: LockPermission): void;
   startLock(id: string, minutes: number): void;
+  startPomodoro(id: string, focus: number, rest: number, cycles: number): void;
   resumeLock(): void;
   getStatus(): unknown;
   endWithParachute(id: string): boolean;
@@ -51,6 +53,7 @@ interface FocusLockNative {
   clearStart(id: string): void;
   setRoutines(routines: RoutineToRun[]): void;
   setFloatingTimer(on: boolean): void;
+  setMessageSound(on: boolean): void;
   pickTime(title: string, time: string): Promise<string | null>;
   closeTimeWindow(): Promise<void>;
   endTestLock(): void;
@@ -71,6 +74,11 @@ export function openPermissionSettings(name: LockPermission): void {
 /** Starts a lock with the packed apps. Throws if one is already running. */
 export function startLock(id: string, minutes: number): void {
   native.startLock(id, minutes);
+}
+
+/** Starts a Pomodoro with the packed apps. Throws if a lock is already running. */
+export function startPomodoro(id: string, { focus, rest, cycles }: Pomodoro): void {
+  native.startPomodoro(id, focus, rest, cycles);
 }
 
 /** Continues or ends a lock whose service has stopped. */
@@ -121,6 +129,11 @@ export function setRoutines(routines: RoutineToRun[]): void {
 /** Switches the countdown on top of other apps on or off. */
 export function setFloatingTimer(on: boolean): void {
   native.setFloatingTimer(on);
+}
+
+/** Lets messages about breaks make a sound, or keeps them silent. */
+export function setMessageSound(on: boolean): void {
+  native.setMessageSound(on);
 }
 
 /** Lets the owner choose a time in Android's clock window. Null if it was closed without choosing. */

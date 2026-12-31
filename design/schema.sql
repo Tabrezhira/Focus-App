@@ -1,5 +1,5 @@
 -- Focus App database schema (SQLite, stored on the phone)
--- Status: version 0.7.0, 2026-12-31, personal use on one Android phone
+-- Status: version 0.8.0, 2026-12-31, personal use on one Android phone
 -- There is no server database. Nothing in these tables leaves the phone.
 -- The 3 bags are saved by the lock module, which needs it while the app is closed.
 -- Dates and times are saved as text in ISO format. Yes and no values are saved as 1 and 0.
@@ -11,7 +11,11 @@ CREATE TABLE settings (
   sound_enabled INTEGER NOT NULL DEFAULT 1, -- dial clicks and vibration, 1 is on
   last_dial_minutes INTEGER NOT NULL DEFAULT 45, -- length to show next time
   updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, -- last change
-  floating_timer INTEGER NOT NULL DEFAULT 1 -- countdown on top of other apps, 1 is on, added in version 0.4.0
+  floating_timer INTEGER NOT NULL DEFAULT 1, -- countdown on top of other apps, 1 is on, added in version 0.4.0
+  is_pomodoro INTEGER NOT NULL DEFAULT 0, -- how the Start page opens, 1 is Pomodoro
+  pomodoro_focus INTEGER NOT NULL DEFAULT 25 CHECK (pomodoro_focus BETWEEN 5 AND 60), -- minutes of focus to show next time
+  pomodoro_break INTEGER NOT NULL DEFAULT 5 CHECK (pomodoro_break BETWEEN 1 AND 30), -- minutes of break to show next time
+  pomodoro_cycles INTEGER NOT NULL DEFAULT 2 CHECK (pomodoro_cycles IN (2, 4, 6, 8)) -- cycles to show next time
 );
 
 -- routines: automatic schedules, built-in templates are part of the app and not stored here
@@ -32,7 +36,7 @@ CREATE TABLE focus_sessions (
   routine_id TEXT REFERENCES routines(id) ON DELETE SET NULL, -- routine that started it, if any
   source TEXT NOT NULL CHECK (source IN ('dial', 'routine', 'pomodoro')), -- what started the lock, dial is the Start page
   status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'completed', 'parachute', 'interrupted')), -- how it ended
-  planned_minutes INTEGER NOT NULL, -- chosen length, 1 to 720 unless a routine started it
+  planned_minutes INTEGER NOT NULL, -- chosen length, 1 to 720 unless a routine started it, for a Pomodoro only the focus time
   focused_seconds INTEGER NOT NULL DEFAULT 0, -- time really focused
   suitcase_count INTEGER NOT NULL DEFAULT 0 CHECK (suitcase_count BETWEEN 0 AND 6), -- how many apps were allowed
   started_at TEXT NOT NULL, -- lock start
@@ -41,6 +45,9 @@ CREATE TABLE focus_sessions (
   local_date TEXT NOT NULL, -- the day it counts for
   added_minutes INTEGER NOT NULL DEFAULT 0 CHECK (added_minutes IN (0, 15, 30, 45, 60)), -- made longer during the lock, not part of planned_minutes
   bag INTEGER CHECK (bag BETWEEN 1 AND 3), -- bag that was used, empty before version 0.6.0
+  focus_minutes INTEGER CHECK (focus_minutes BETWEEN 5 AND 60), -- one focus part of a Pomodoro, empty for other locks
+  break_minutes INTEGER CHECK (break_minutes BETWEEN 1 AND 30), -- one break of a Pomodoro, empty for other locks
+  cycles INTEGER CHECK (cycles IN (2, 4, 6, 8)), -- focus parts of a Pomodoro, empty for other locks
   CHECK (source = 'routine' OR planned_minutes BETWEEN 1 AND 720)
 );
 
