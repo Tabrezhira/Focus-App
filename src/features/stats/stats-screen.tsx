@@ -103,7 +103,7 @@ export function StatsScreen() {
   };
 
   return (
-    <Page isClear bar={<BottomBar current="stats" />}>
+    <Page isClear page="stats" bar={<BottomBar current="stats" />}>
       <TopBar />
       <BarChart
         chosen={bar}

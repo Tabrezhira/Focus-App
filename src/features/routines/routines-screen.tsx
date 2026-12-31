@@ -196,7 +196,7 @@ export function RoutinesScreen() {
   // Quieter while it is off, as it then doesn't lock.
   const timeColor = isActive ? colors.text : colors.textMuted;
   return (
-    <Page isClear bar={<BottomBar current="routines" onLeave={leave} />}>
+    <Page isClear page="routines" bar={<BottomBar current="routines" onLeave={leave} />}>
       <TopBar />
       {open ? (
         <TopCard

@@ -78,7 +78,7 @@ function ParachuteCards() {
           {isFull ? 'All 3' : days}
         </AppText>
         <AppText muted style={styles.center}>
-          {isFull ? 'You can hold no more' : 'in a row until the next one'}
+          {isFull ? 'You can hold no more' : 'until the next one'}
         </AppText>
       </Card>
     </View>
@@ -94,7 +94,7 @@ export function BagsScreen() {
   const nameOf = (id: string) => apps?.find((app) => app.id === id)?.name ?? '';
 
   return (
-    <Page isClear bar={<BottomBar current="bags" />}>
+    <Page isClear page="bags" bar={<BottomBar current="bags" />}>
       <TopBar />
       <TopCard page="bags" style={styles.drawings}>
         {BAGS.map((bag) => (
@@ -206,7 +206,8 @@ export function BagsScreen() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  lower: { gap: 12 },
+  // The whole page fits on the screen at normal text size, so it doesn't scroll.
+  lower: { flexGrow: 1, gap: 12 },
   center: { textAlign: 'center' },
   drawings: { justifyContent: 'center', gap: 20 },
   bag: { flexDirection: 'column', alignItems: 'stretch', gap: 8, padding: 8, paddingHorizontal: 8 },
@@ -224,7 +225,7 @@ const styles = StyleSheet.create({
     // Three in a row, with the space between them.
     flexBasis: '30%',
     flexGrow: 1,
-    minHeight: 84,
+    minHeight: 80,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 4,
@@ -232,10 +233,10 @@ const styles = StyleSheet.create({
     borderRadius: radius.button,
   },
   name: { alignSelf: 'stretch', fontSize: 12, textAlign: 'center' },
-  row: { flexDirection: 'row', gap: 8 },
+  row: { flexGrow: 1, flexDirection: 'row', gap: 8 },
   info: {
     flex: 1,
-    minHeight: 116,
+    minHeight: 100,
     flexDirection: 'column',
     justifyContent: 'center',
     gap: 6,

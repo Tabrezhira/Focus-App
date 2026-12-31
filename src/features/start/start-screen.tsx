@@ -123,6 +123,7 @@ export function StartScreen({ isClear }: { isClear: boolean }) {
     <Page
       bar={<BottomBar current="start" />}
       isClear={isClear}
+      page="start"
       footer={
         <PageSlide page="start">
           <SlideButton

@@ -19,7 +19,7 @@ const values = Object.fromEntries(
 ) as Record<MainPage, { slide: Animated.Value; build: Animated.Value }>;
 
 let inFront: MainPage | null = null;
-const visitors = new Map<MainPage, () => void>();
+const visitors = new Set<(page: MainPage) => void>();
 
 /** The two moving values of a page. */
 export const pageTurn = (page: MainPage) => values[page];
@@ -38,7 +38,7 @@ export function arrive(page: MainPage, lessMotion: boolean): void {
     build.setValue(lessMotion ? 1 : 0);
     moveTo(values[last].slide, -side, slideMs);
     moveTo(values[last].build, 0, breakMs);
-    visitors.get(page)?.();
+    visitors.forEach((visit) => visit(page));
   }
   moveTo(slide, 0, slideMs);
   // The new drawing starts just before the old one is gone, so the card itself never blinks.
@@ -46,12 +46,15 @@ export function arrive(page: MainPage, lessMotion: boolean): void {
 }
 
 /** Runs the action when this page is opened from another main page, but not when Settings above it closes. */
-export function useVisit(page: MainPage, action: () => void): void {
-  const onVisit = useEffectEvent(action);
+export function useVisit(page: MainPage | undefined, action: () => void): void {
+  const onVisit = useEffectEvent((opened: MainPage) => {
+    if (opened === page) action();
+  });
   useEffect(() => {
-    visitors.set(page, () => onVisit());
+    const visit = (opened: MainPage) => onVisit(opened);
+    visitors.add(visit);
     return () => {
-      visitors.delete(page);
+      visitors.delete(visit);
     };
-  }, [page]);
+  }, []);
 }
