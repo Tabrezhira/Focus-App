@@ -13,8 +13,9 @@ Status: Draft 2 · 2026-12-29
 | 4 | Floating timer | Done | `docs/changes/archive/2026-12-30-batch-4-floating-timer/` | Yes, 2026-12-30 | Yes, 2026-12-30 |
 | 5 | New look and Start page | Done | `docs/changes/archive/2026-12-31-batch-5-new-look/` | Yes, 2026-12-31 | Yes, 2026-12-31 |
 | 6 | Bags, Lock page, earned parachutes, Done page | Done | `docs/changes/archive/2026-12-31-batch-6-bags-lock/` | Yes, 2026-12-31 | Yes, 2026-12-31 |
-| 7 | Stats, Streak page with shields, Routines page | Building | `docs/changes/batch-7-stats-streak-routines/` | Yes, 2026-12-31 | No |
-| 8 to 9 | Pomodoro, dim screen and sounds | Planned | `docs/changes/v2-new-look/` | Overall plan, 2026-12-31 | No |
+| 7 | Stats, Streak page with shields, Routines page | Done | `docs/changes/archive/2026-12-31-batch-7-stats-streak-routines/` | Yes, 2026-12-31 | Yes, 2026-12-31 |
+| 8 | Pomodoro | Waiting for approval | `docs/changes/batch-8-pomodoro/` | No | No |
+| 9 | Dim screen and sounds | Planned | `docs/changes/v2-new-look/` | Overall plan, 2026-12-31 | No |
 
 Batch 0 tests blocking first because it is the biggest risk. If it isn't reliable on the owner's phone, stop and show the owner the options before Batch 1.
 
@@ -37,7 +38,7 @@ Batch 0 tests blocking first because it is the biggest risk. If it isn't reliabl
 - Android 10 can't tell the app about a force stop. There, the lock continues when the app is opened. The owner's phone has Android 17.
 - In split screen next to Focus App, a blocked app that opens a second copy of its own page may be uncovered. Full screen is not affected. Not seen on the phone.
 - **Never install the daily version 0.1.0.** It has the double tap problem below. It was replaced by 0.2.0 on 2026-12-29 and its file was taken off GitHub.
-- The daily version 0.6.0 was installed over 0.5.0 on 2026-12-31. It opens with its data. No lock was tried with this exact file.
+- The daily version 0.7.0 was installed over 0.6.0 on 2026-12-31. It opens with its data. No lock was tried with this exact file.
 - The daily version 0.4.0 was installed over 0.3.0 on the owner's phone on 2026-12-30 and opens on the dial. A lock was not tried with this exact file yet.
 - Up to version 0.2.0 the phone's Clock app is covered during a lock. A ringing alarm can still be stopped: tried on the phone on 2026-12-29, its popup and its full page with the screen off both show above the cover. Rule 79 opens the Clock app too.
 - If a lock of 5 minutes or more finishes while the phone's date is wrong, that day counts, and shields can be used up for the days before it. Only looking at the app with a wrong date uses up nothing.

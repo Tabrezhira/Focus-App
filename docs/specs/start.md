@@ -21,7 +21,7 @@ The numbers are kept from the change folder, because tests and commits refer to 
 
 ## Moving around
 106. **The bar has Start, Bags, Routines and Stats, on those four pages.** Each has a name for a screen reader, and the open one is filled. Replaces rules 49 and 80. P
-107. **The top shows the streak, the parachutes and Settings.** Tapping the streak opens the Tower. P
+107. **The top shows the streak, the parachutes and Settings.** Tapping the streak opens the Streak page. P
 
 ## Look
 108. **Every page uses the new style in dark and light,** also Allow access, Settings, sheets, the page over a blocked app and the floating timer. P

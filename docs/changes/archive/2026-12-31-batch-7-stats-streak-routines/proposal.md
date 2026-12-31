@@ -1,6 +1,6 @@
 # Batch 7: Stats, Streak page with shields, and Routines
 
-Status: Approved by the owner on 2026-12-31 · building · part of `docs/changes/v2-new-look/`
+Status: Approved, tried and accepted by the owner on 2026-12-31
 
 ## Why
 The third step to version 2. You see when you really focus, one missed day no longer ends your streak, and a routine is changed on one page.

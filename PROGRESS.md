@@ -1,10 +1,7 @@
 # Progress
-Current: Batch 7, Stats, Streak page and Routines · change docs/changes/batch-7-stats-streak-routines/, approved by the owner on 2026-12-31
+Batch 7 done, approved by the owner on 2026-12-31. Version 0.7.0 is the daily app on the phone. Nothing after 0.4.0 is on GitHub.
 
-- [x] 1 to 5. Shields, Stats, Streak page and Routines page, with tests
-- [x] 6. Silent phone checks
-- [x] 7. Separate review, fixes and docs
-- [ ] 8. The owner tries test version 0.7.0 and approves   ← next
+Next: Batch 8, Pomodoro · change docs/changes/batch-8-pomodoro/, waiting for the owner's approval. No code before that.
 
 Last update: 2026-12-31 · branch feat/v2-new-look, not pushed
 

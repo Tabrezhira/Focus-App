@@ -35,7 +35,7 @@ The numbers are kept from the change folder, because tests and commits refer to 
 133. **A finished lock shows DONE, one that ended early shows ENDED,** with the reason in words below it. P
 134. **It shows minutes of this session, minutes of today, the streak and this week.** Monday to Sunday, with days that count filled and today marked. P
 135. **Share opens Android's share window with one line of text.** It is only there after a finished lock. Nothing is sent by the app itself. P
-136. **The tick goes to Start, and the streak opens the Tower.** With a permission turned off, the streak can't be tapped. Replaces rule 48.
+136. **The tick goes to Start, and the streak opens the Streak page (rule 160).** With a permission turned off, the streak can't be tapped. Replaces rule 48.
 
 ## Everywhere
 137. **All new pages follow rules 108 to 110,** and a screen reader reads every number with its meaning. P

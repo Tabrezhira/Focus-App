@@ -9,4 +9,4 @@ Each task starts with its failing test. Numbers are the rules in `specs.md`.
 - [x] 5. Ruler for times and the Routines page (162 to 169)
 - [x] 6. Silent phone checks: new pages, blocking, a routine start, update from 0.6.0 (P rules)
 - [x] 7. Separate review, fixes and docs
-- [ ] 8. Install the test version, owner tries it and approves. Then version 0.7.0
+- [x] 8. Install the test version, owner tries it and approves. Then version 0.7.0
