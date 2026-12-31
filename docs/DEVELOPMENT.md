@@ -11,6 +11,7 @@ Status: Draft 2 · 2026-12-29
 | 2 | Tower | Done | `docs/changes/archive/2026-12-29-batch-2-tower/` | Yes, 2026-12-29 | Yes, 2026-12-29 |
 | 3 | Routines | Done | `docs/changes/archive/2026-12-29-batch-3-routines/` | Yes, 2026-12-29 | Yes, 2026-12-29, with rule 83 and some phone checks skipped |
 | 4 | Floating timer | Done | `docs/changes/archive/2026-12-30-batch-4-floating-timer/` | Yes, 2026-12-30 | Yes, 2026-12-30 |
+| 5 to 9 | Version 2: new look, bags, Pomodoro, stats, sounds | Waiting for approval | `docs/changes/v2-new-look/` | No | No |
 
 Batch 0 tests blocking first because it is the biggest risk. If it isn't reliable on the owner's phone, stop and show the owner the options before Batch 1.
 
@@ -23,7 +24,7 @@ Batch 0 tests blocking first because it is the biggest risk. If it isn't reliabl
 
 ## Features
 - **Completed:** Lock, Settings, Tower, Routines and the floating timer. Rules are in `docs/specs/`.
-- **Pending:** nothing planned. Version 0.4.0 has everything.
+- **Pending:** version 2, Batches 5 to 9. Payments and the Play Store come after it. Version 0.4.0 has everything.
 
 ## Known issues
 - If the phone's text size is changed while the floating timer shows, the timer keeps its old size until it is shown again.

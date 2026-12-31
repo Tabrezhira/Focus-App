@@ -1,6 +1,6 @@
 # Progress
-No task in progress. Batch 4 is done. Next: the owner merges the pull request of Batch 4 and uses the daily version 0.4.0.
-Last update: 2026-12-30 · branch feat/batch-4-floating-timer
+Version 2: the plan docs/changes/v2-new-look/ and the pages design/v2-pages.html wait for the owner's approval. No code before that. Batch 4 is done, merged with pull request 4.
+Last update: 2026-12-31 · branch feat/v2-new-look, not pushed
 
 - Batch 0 done, approved by the owner on 2026-12-29.
 - Batch 1 done, approved by the owner on 2026-12-29. Change folder: docs/changes/archive/2026-12-29-batch-1-lock/
@@ -15,5 +15,5 @@ Notes:
 - The daily version 0.4.0 (commit 358538a, dist/focus-app.apk) is on the phone next to the test version, with its 4 permissions on, and published on GitHub. Never install 0.1.0: it has the double tap problem.
 - android/ is the daily variant. Run `pnpm build` before installing a test version again.
 - Use routines in only one of the two apps, or both lock the phone.
-- main has Batches 0, 1 and 2 (pull request 1) and the new README (pull request 2). Batch 3 was merged with pull request 3. Batch 4 is in its own pull request.
+- main has Batches 0, 1 and 2 (pull request 1) and the new README (pull request 2). Batch 3 was merged with pull request 3. Batch 4 was merged with pull request 4. The owner's reference pictures are in ../UI-v2, outside this public repository: never commit them.
 - Push and publish only when the owner asks.
