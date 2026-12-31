@@ -29,10 +29,11 @@ export function Button(props: ButtonProps) {
   } = props;
   const colors = useThemeColors();
   const look = {
-    main: { back: colors.accent, front: colors.onAccent, border: colors.accent },
-    dark: { back: colors.text, front: colors.background, border: colors.text },
-    plain: { back: colors.card, front: colors.text, border: colors.border },
-    off: { back: colors.cardAlt, front: colors.textMuted, border: colors.border },
+    main: { back: colors.accent, front: colors.onAccent },
+    dark: { back: colors.text, front: colors.background },
+    // Small ones often sit on a card, so they need another color than the card.
+    plain: { back: small ? colors.cardAlt : colors.card, front: colors.text },
+    off: { back: colors.cardAlt, front: colors.textMuted },
   }[disabled ? 'off' : kind];
   return (
     <Pressable
@@ -44,7 +45,7 @@ export function Button(props: ButtonProps) {
       style={({ pressed }) => [
         styles.button,
         small ? styles.small : styles.large,
-        { backgroundColor: look.back, borderColor: look.border },
+        { backgroundColor: look.back },
         pressed ? styles.pressed : null,
       ]}
     >
@@ -65,14 +66,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.button,
-    borderWidth: 1,
   },
-  large: { minHeight: 54, paddingHorizontal: 20, paddingVertical: 12 },
+  large: { minHeight: 56, paddingHorizontal: 20, paddingVertical: 12 },
   small: { paddingHorizontal: 8, paddingVertical: 8 },
   pressed: { transform: [{ scale: 0.97 }, { translateY: 1 }] },
   largeText: {
-    fontFamily: fonts.mono,
-    fontSize: textSizes.body,
+    fontFamily: fonts.text,
+    fontSize: textSizes.bodyLarge,
     fontWeight: '700',
     textAlign: 'center',
   },

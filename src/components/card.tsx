@@ -1,4 +1,4 @@
-// A bordered surface that groups things.
+// A surface that groups things.
 import { StyleSheet, View, type ViewProps } from 'react-native';
 
 import { radius } from '@/theme/tokens';
@@ -18,8 +18,8 @@ export function Card({ kind = 'solid', style, ...rest }: CardProps) {
       {...rest}
       style={[
         styles.card,
-        { backgroundColor, borderColor: kind === 'empty' ? colors.dialTick : colors.border },
-        kind === 'empty' ? styles.empty : null,
+        { backgroundColor },
+        kind === 'empty' ? [styles.empty, { borderColor: colors.textMuted }] : null,
         style,
       ]}
     />
@@ -35,7 +35,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: radius.card,
-    borderWidth: 1,
   },
-  empty: { borderStyle: 'dashed', justifyContent: 'center' },
+  empty: { borderWidth: 1, borderStyle: 'dashed', justifyContent: 'center' },
 });

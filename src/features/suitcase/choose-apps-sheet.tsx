@@ -86,7 +86,7 @@ export function ChooseAppsSheet(props: ChooseAppsSheetProps) {
         placeholderTextColor={colors.textMuted}
         style={[
           styles.search,
-          { backgroundColor: colors.card, borderColor: colors.border, color: colors.text },
+          { backgroundColor: colors.card, borderColor: colors.textMuted, color: colors.text },
         ]}
         value={search}
       />
@@ -107,7 +107,10 @@ export function ChooseAppsSheet(props: ChooseAppsSheetProps) {
       />
       {/* Below the list, so the apps don't move under the finger. */}
       {isFull ? (
-        <Card accessibilityLiveRegion="polite" style={{ borderColor: colors.accent }}>
+        <Card
+          accessibilityLiveRegion="polite"
+          style={{ borderWidth: 2, borderColor: colors.accent }}
+        >
           <AppText style={styles.name}>You have packed 4 apps. Remove one to add another.</AppText>
         </Card>
       ) : null}

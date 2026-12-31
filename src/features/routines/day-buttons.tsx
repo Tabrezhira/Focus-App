@@ -11,7 +11,7 @@ interface DayButtonsProps {
   onChange: (days: number[]) => void;
 }
 
-/** Monday to Sunday, in one row. A chosen day is filled, with a thicker frame. */
+/** Monday to Sunday, in one row. A chosen day is filled. */
 export function DayButtons({ days, onChange }: DayButtonsProps) {
   const colors = useThemeColors();
   return (
@@ -28,9 +28,7 @@ export function DayButtons({ days, onChange }: DayButtonsProps) {
             onPress={() => onChange(isChosen ? others : [...others, day])}
             style={[
               styles.day,
-              isChosen
-                ? { backgroundColor: colors.text, borderColor: colors.text }
-                : { backgroundColor: colors.card, borderColor: colors.border },
+              isChosen ? { backgroundColor: colors.text } : { backgroundColor: colors.card },
             ]}
           >
             <AppText
@@ -55,6 +53,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.button,
-    borderWidth: 1,
   },
 });

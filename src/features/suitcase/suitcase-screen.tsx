@@ -1,14 +1,14 @@
 // The Suitcase: up to 4 apps that stay open during a lock.
-import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AppIcon } from '@/components/app-icon';
 import { AppText } from '@/components/app-text';
+import { BottomBar } from '@/components/bottom-bar';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Page } from '@/components/page';
-import { PageTitle } from '@/components/page-title';
+import { TopBar } from '@/components/top-bar';
 import { packedApps } from '@/lib/api/app-list';
 import { MAX_APPS } from '@/lib/rules/suitcase';
 import { ChooseAppsSheet } from './choose-apps-sheet';
@@ -16,14 +16,19 @@ import { useSuitcase } from './use-suitcase';
 
 /** Shows the 4 spaces and opens the list to choose apps from. */
 export function SuitcaseScreen() {
-  const router = useRouter();
   const { packed, locked, apps, failed, readApps, add, remove } = useSuitcase();
   const [choosing, setChoosing] = useState(false);
   const loading = !apps && !failed;
 
   return (
-    <Page footer={<Button kind="dark" label="Done" onPress={() => router.back()} />}>
-      <PageTitle detail={`${packed.length}/${MAX_APPS} packed`} title="The Suitcase" />
+    <Page bar={<BottomBar current="bags" />}>
+      <TopBar />
+      <View style={styles.title}>
+        <AppText accessibilityRole="header" style={styles.fill} variant="title">
+          The Suitcase
+        </AppText>
+        <AppText variant="label">{`${packed.length}/${MAX_APPS} packed`}</AppText>
+      </View>
       <AppText muted>Pack up to 4 apps to use while locked.</AppText>
 
       {packedApps(apps ?? [], packed).map((app) => (
@@ -82,4 +87,8 @@ export function SuitcaseScreen() {
   );
 }
 
-const styles = StyleSheet.create({ fill: { flex: 1 }, center: { textAlign: 'center' } });
+const styles = StyleSheet.create({
+  title: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  fill: { flex: 1 },
+  center: { textAlign: 'center' },
+});

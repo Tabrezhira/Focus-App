@@ -107,7 +107,7 @@ export function LockScreen({ session }: { session: Session }) {
             accessibilityRole="button"
             key={app}
             onPress={() => open(app)}
-            style={[styles.app, { backgroundColor: colors.card, borderColor: colors.border }]}
+            style={[styles.app, { backgroundColor: colors.card }]}
           >
             <AppIcon app={app} />
           </Pressable>
@@ -116,7 +116,7 @@ export function LockScreen({ session }: { session: Session }) {
           accessibilityLabel="Open Phone"
           accessibilityRole="button"
           onPress={openPhone}
-          style={[styles.app, { backgroundColor: colors.card, borderColor: colors.border }]}
+          style={[styles.app, { backgroundColor: colors.card }]}
         >
           <Icon color={colors.text} name="phone" size={24} />
         </Pressable>
@@ -150,6 +150,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.button,
-    borderWidth: 1,
   },
 });

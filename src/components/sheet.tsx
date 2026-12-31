@@ -44,7 +44,6 @@ export function Sheet({ title, detail, visible, onClose, tall = false, children 
             tall ? styles.tall : null,
             {
               backgroundColor: colors.background,
-              borderColor: colors.border,
               paddingBottom: insets.bottom + 16,
             },
           ]}
@@ -71,8 +70,6 @@ const styles = StyleSheet.create({
     paddingTop: 20,
     borderTopLeftRadius: radius.sheetTop,
     borderTopRightRadius: radius.sheetTop,
-    borderWidth: 1,
-    borderBottomWidth: 0,
   },
   tall: { height: '85%', flexShrink: 1 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12 },

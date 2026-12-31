@@ -33,6 +33,6 @@ export function Page({ children, footer, bar }: PageProps) {
 
 const styles = StyleSheet.create({
   page: { flex: 1 },
-  content: { flexGrow: 1, padding: 24, gap: 12 },
-  footer: { paddingHorizontal: 24, paddingVertical: 12, gap: 8 },
+  content: { flexGrow: 1, paddingHorizontal: 16, paddingVertical: 12, gap: 12 },
+  footer: { paddingHorizontal: 16, paddingBottom: 12, gap: 8 },
 });

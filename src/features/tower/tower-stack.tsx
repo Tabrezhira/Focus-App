@@ -26,9 +26,7 @@ function Block({ floor, index }: { floor: Floor; index: number }) {
       style={[
         styles.floor,
         { width: widthOf(index) },
-        isNewest
-          ? { backgroundColor: colors.accent, borderColor: colors.accent }
-          : { backgroundColor: colors.cardAlt, borderColor: colors.border },
+        isNewest ? { backgroundColor: colors.accent } : { backgroundColor: colors.cardAlt },
       ]}
     >
       <AppText maxFontSizeMultiplier={1.3} style={{ color }} variant="label">
@@ -81,8 +79,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 12,
-    borderRadius: 6,
-    borderWidth: 1,
+    borderRadius: 8,
   },
   ground: { width: '100%', height: 6, borderRadius: 3 },
 });

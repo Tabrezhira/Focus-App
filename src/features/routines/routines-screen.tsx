@@ -7,6 +7,7 @@ import { AppText } from '@/components/app-text';
 import { BottomBar } from '@/components/bottom-bar';
 import { Button } from '@/components/button';
 import { Page } from '@/components/page';
+import { TopBar } from '@/components/top-bar';
 import { getRoutines } from '@/lib/api/routines';
 import { useTapGuard } from '@/lib/use-tap-guard';
 import { RoutineCard } from './routine-card';
@@ -43,6 +44,7 @@ export function RoutinesScreen() {
 
   return (
     <Page bar={<BottomBar current="routines" />}>
+      <TopBar />
       <View style={styles.top}>
         <AppText accessibilityRole="header" style={styles.title} variant="title">
           Routines

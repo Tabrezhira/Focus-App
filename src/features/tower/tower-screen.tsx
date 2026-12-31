@@ -8,6 +8,7 @@ import { BottomBar } from '@/components/bottom-bar';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Page } from '@/components/page';
+import { TopBar } from '@/components/top-bar';
 import { getTower } from '@/lib/api/tower';
 import { daysText } from '@/lib/rules/tower';
 import { useWhenOpened } from '@/lib/use-when-opened';
@@ -27,8 +28,9 @@ export function TowerScreen() {
   const { floors, todayDone, streak, total, sessions, days, average } = tower;
 
   return (
-    <Page bar={<BottomBar current="tower" />}>
-      <AppText accessibilityRole="header" style={styles.title} variant="title">
+    <Page bar={<BottomBar current="stats" />}>
+      <TopBar />
+      <AppText accessibilityRole="header" variant="title">
         The Tower
       </AppText>
 
@@ -65,8 +67,6 @@ export function TowerScreen() {
 }
 
 const styles = StyleSheet.create({
-  // As tall as the row with the gear on the dial, so the title doesn't jump between the two pages.
-  title: { minHeight: 48, textAlignVertical: 'center' },
   tower: { flexDirection: 'column', alignItems: 'stretch', paddingVertical: 14 },
   row: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 8 },
   empty: { minHeight: 180, justifyContent: 'center', gap: 20 },

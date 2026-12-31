@@ -19,7 +19,7 @@ export function TemplateButtons({ onChoose }: { onChoose: (template: RoutineDraf
           onPress={() => onChoose(template)}
           style={({ pressed }) => [
             styles.template,
-            { backgroundColor: colors.card, borderColor: colors.border },
+            { backgroundColor: colors.card },
             pressed ? styles.pressed : null,
           ]}
         >
@@ -37,7 +37,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 14,
     borderRadius: radius.button,
-    borderWidth: 1,
   },
   pressed: { transform: [{ scale: 0.97 }] },
   name: { fontWeight: '600' },

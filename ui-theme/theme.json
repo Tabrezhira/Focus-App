@@ -1,17 +1,19 @@
 {
-  "source": "ui-ref/focus-app-mockup.html, with muted text darkened for contrast",
+  "source": "design/v2-pages.html, approved on 2026-12-31. black is for pages during and after a lock",
   "fonts": { "text": "Space Grotesk", "numbersAndLabels": "JetBrains Mono" },
   "light": {
-    "background": "#F3F3EF", "card": "#FFFFFF", "cardAlt": "#E8E8E3", "border": "#D8D8D2",
-    "text": "#121212", "textMuted": "#666661", "accent": "#FF4D00", "onAccent": "#121212",
-    "bezel": "#1A1A1A", "dialTick": "#A8A8A2", "dialTickMajor": "#121212"
+    "background": "#F6EFE7", "card": "#FFFFFF", "cardAlt": "#EADFD3", "border": "#CDBFB1",
+    "text": "#1D1A18", "textMuted": "#665B52", "accent": "#FF4D00", "onAccent": "#121212"
   },
   "dark": {
-    "background": "#0E0E0E", "card": "#18181A", "cardAlt": "#222225", "border": "#2A2A2E",
-    "text": "#F4F4F2", "textMuted": "#8E8E93", "accent": "#FF4D00", "onAccent": "#121212",
-    "bezel": "#242426", "dialTick": "#48484D", "dialTickMajor": "#F4F4F2"
+    "background": "#1D1A18", "card": "#272320", "cardAlt": "#352D29", "border": "#55493F",
+    "text": "#FBEDE2", "textMuted": "#A99C92", "accent": "#FF4D00", "onAccent": "#121212"
   },
-  "radius": { "small": 8, "button": 12, "card": 16, "sheetTop": 28, "pill": 999 },
+  "black": {
+    "background": "#000000", "card": "#1D1C1A", "cardAlt": "#2B2927", "border": "#45403B",
+    "text": "#FFFFFF", "textMuted": "#9A928B", "accent": "#FF4D00", "onAccent": "#121212"
+  },
+  "radius": { "small": 10, "button": 16, "card": 20, "sheetTop": 28, "pill": 999 },
   "spacing": [4, 8, 12, 16, 20, 24, 32, 48],
   "textSizes": { "label": 12, "body": 14, "bodyLarge": 16, "title": 22, "timer": 52 }
 }

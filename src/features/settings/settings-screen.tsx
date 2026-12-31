@@ -43,7 +43,7 @@ function Row({ label, value, onPress }: { label: string; value: string; onPress?
   );
 }
 
-/** Opens from the gear on the dial page. */
+/** Opens from the gear at the top of the main pages. */
 export function SettingsScreen() {
   const router = useRouter();
   const theme = useThemeChoice();

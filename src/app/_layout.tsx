@@ -18,8 +18,8 @@ export default function RootLayout() {
   const isDark = useIsDark();
   const { active, ended } = useSessionState();
   const ready = allOn(usePermissions());
-  // The Lock screen is dark in both themes.
-  const barStyle = isDark || active ? 'light' : 'dark';
+  // The pages during and after a lock are black in both themes.
+  const barStyle = isDark || active || ended ? 'light' : 'dark';
   useThemeOnAndroid();
   useWatchLock();
   return (
@@ -34,12 +34,12 @@ export default function RootLayout() {
         {/* These close when a lock starts, a result shows or a phone setting is turned off. */}
         <Stack.Protected guard={ready && !active && !ended}>
           {/* No movement and never twice, because these are tabs and not deeper pages. */}
+          <Stack.Screen dangerouslySingular name="suitcase" options={{ animation: 'none' }} />
           <Stack.Screen dangerouslySingular name="tower" options={{ animation: 'none' }} />
           <Stack.Screen dangerouslySingular name="routines/index" options={{ animation: 'none' }} />
           {/* Never twice, or a double tap leaves an old copy below the page. */}
           <Stack.Screen dangerouslySingular name="routines/new" />
           <Stack.Screen dangerouslySingular name="routines/[id]" />
-          <Stack.Screen name="suitcase" />
           <Stack.Screen name="settings" />
           <Stack.Screen name="allow-access" />
         </Stack.Protected>

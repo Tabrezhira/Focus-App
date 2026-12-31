@@ -1,7 +1,7 @@
 // The sound setting stops both clicks and vibration.
 import { beforeEach, expect, it, vi } from 'vitest';
 
-import { clickDial } from '@/features/focus/dial-feedback';
+import { click } from '@/features/start/click';
 
 const phone = vi.hoisted(() => ({ soundOn: true, play: vi.fn(), vibrate: vi.fn() }));
 
@@ -16,14 +16,26 @@ beforeEach(() => void vi.clearAllMocks());
 
 it('clicks and vibrates while sound is on', () => {
   phone.soundOn = true;
-  clickDial(false);
+  click(false);
   expect(phone.play).toHaveBeenCalledTimes(1);
   expect(phone.vibrate).toHaveBeenCalledTimes(1);
 });
 
+it('leaves out clicks that come too fast, but never a strong one', () => {
+  phone.soundOn = true;
+  vi.useFakeTimers({ now: Date.now() + 1000 });
+  click(false);
+  click(false);
+  click(true);
+  vi.advanceTimersByTime(50);
+  click(false);
+  vi.useRealTimers();
+  expect(phone.vibrate).toHaveBeenCalledTimes(3);
+});
+
 it('does neither when sound is off', () => {
   phone.soundOn = false;
-  clickDial(true);
+  click(true);
   expect(phone.play).not.toHaveBeenCalled();
   expect(phone.vibrate).not.toHaveBeenCalled();
 });

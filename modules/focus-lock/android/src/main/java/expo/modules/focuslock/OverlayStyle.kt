@@ -60,10 +60,10 @@ class OverlayStyle(private val context: Context) {
   }
 
   companion object {
-    // The dark theme from ui-theme/theme.json.
-    val BACKGROUND = Color.parseColor("#0E0E0E")
-    val TEXT = Color.parseColor("#F4F4F2")
-    val MUTED = Color.parseColor("#8E8E93")
+    // The black colors from ui-theme/theme.json. A test compares them.
+    val BACKGROUND = Color.parseColor("#000000")
+    val TEXT = Color.parseColor("#FFFFFF")
+    val MUTED = Color.parseColor("#9A928B")
     val ACCENT = Color.parseColor("#FF4D00")
     val ON_ACCENT = Color.parseColor("#121212")
   }

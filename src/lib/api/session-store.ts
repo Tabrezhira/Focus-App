@@ -31,7 +31,7 @@ export interface Session {
   focusedSeconds: number;
   startedAt: Date;
   plannedEndAt: Date;
-  /** The routine that started it, or null for the dial or a deleted routine. */
+  /** The routine that started it, or null for the Start page or a deleted routine. */
   routineName: string | null;
 }
 

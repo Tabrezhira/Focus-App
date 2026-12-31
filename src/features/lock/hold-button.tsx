@@ -1,22 +1,13 @@
 // A button that works only after holding it for 1.5 seconds. It fills up while held.
 import { useEffect, useState } from 'react';
-import { AccessibilityInfo, Animated, Pressable, StyleSheet } from 'react-native';
+import { Animated, Pressable, StyleSheet } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { createHold, HOLD_MS } from '@/lib/rules/hold';
+import { useScreenReader } from '@/lib/use-accessibility';
 import { fonts, radius } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
-
-function useScreenReader(): boolean {
-  const [isOn, setIsOn] = useState(false);
-  useEffect(() => {
-    AccessibilityInfo.isScreenReaderEnabled().then(setIsOn, () => undefined);
-    const listener = AccessibilityInfo.addEventListener('screenReaderChanged', setIsOn);
-    return () => listener.remove();
-  }, []);
-  return isOn;
-}
 
 /** Holding is hard with a screen reader, so there it asks a second time instead. */
 export function HoldButton({ label, onDone }: { label: string; onDone: () => void }) {

@@ -1,5 +1,5 @@
 // Ignores taps right after a page appears. The second tap of a double tap would otherwise hit
-// whatever is in the same place on the next page, and on the dial that starts a lock.
+// whatever is in the same place on the next page, and that could start or end something.
 const QUIET_MS = 500;
 
 /** Creates a guard for one page. */

@@ -33,7 +33,7 @@ export function TimeButton({ label, time, onChange }: TimeButtonProps) {
       onPress={() => void choose()}
       style={({ pressed }) => [
         styles.button,
-        { backgroundColor: colors.card, borderColor: colors.border },
+        { backgroundColor: colors.card },
         pressed ? styles.pressed : null,
       ]}
     >
@@ -53,7 +53,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: radius.button,
-    borderWidth: 1,
   },
   pressed: { transform: [{ scale: 0.98 }] },
   time: { fontFamily: fonts.mono, fontSize: 24, fontWeight: '700' },

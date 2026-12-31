@@ -86,7 +86,7 @@ class BlockedCover(private val context: Context, private val remainingMs: () -> 
 
   private fun closeButton() = text("Close", 16f, OverlayStyle.ON_ACCENT, style.numberFont, Typeface.BOLD).apply {
     val shape = GradientDrawable().apply {
-      cornerRadius = dp(12).toFloat()
+      cornerRadius = dp(16).toFloat()
       setColor(OverlayStyle.ACCENT)
     }
     background = RippleDrawable(ColorStateList.valueOf(Color.argb(60, 0, 0, 0)), shape, null)

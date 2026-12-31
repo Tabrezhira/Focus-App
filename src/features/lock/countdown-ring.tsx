@@ -3,13 +3,16 @@ import { StyleSheet, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
 import { AppText } from '@/components/app-text';
+import { PixelText } from '@/components/pixel-text';
 import { formatRemaining, spokenRemaining } from '@/lib/api/lock-status';
+import { pixelWidth } from '@/lib/rules/pixels';
 import { litDots, RING_DOTS } from '@/lib/rules/ring';
-import { fonts } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
 
 const SIZE = 264;
 const MIDDLE = SIZE / 2;
+/** The width inside the lights. With hours, the time needs smaller squares. */
+const ROOM = 220;
 
 /** Shows the time left, as numbers and as lights. */
 export function CountdownRing({ remainingMs, totalMs }: { remainingMs: number; totalMs: number }) {
@@ -40,12 +43,7 @@ export function CountdownRing({ remainingMs, totalMs }: { remainingMs: number; t
       <AppText maxFontSizeMultiplier={1.3} muted variant="label">
         Time left
       </AppText>
-      <AppText
-        maxFontSizeMultiplier={1.1}
-        style={[styles.time, time.length > 6 ? styles.long : null]}
-      >
-        {time}
-      </AppText>
+      <PixelText square={Math.min(11, Math.floor(ROOM / pixelWidth(time)))} text={time} />
     </View>
   );
 }
@@ -57,8 +55,6 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 14,
   },
-  time: { fontFamily: fonts.mono, fontSize: 48, fontWeight: '700' },
-  // With hours, which only a routine can have.
-  long: { fontSize: 36 },
 });

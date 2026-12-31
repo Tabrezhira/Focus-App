@@ -39,7 +39,7 @@ export function createSettings(db: Db, lock: LockModule) {
   return {
     theme: () => row().theme,
     saveTheme: (theme: ThemeChoice) => save('theme', theme),
-    /** Dial clicks and vibration. */
+    /** Clicks and vibration while choosing a length. */
     soundOn: () => row().sound_enabled === 1,
     saveSoundOn: (on: boolean) => save('sound_enabled', on ? 1 : 0),
     /** The countdown on top of other apps during a lock. */
@@ -50,7 +50,7 @@ export function createSettings(db: Db, lock: LockModule) {
     },
     /** Gives the lock module its settings again. It keeps its own copy, because it works while the app is closed. */
     send: () => lock.setFloatingTimer(floatingTimerOn()),
-    /** The length of the last lock. The dial starts there. */
+    /** The length of the last lock. The Start page opens with it. */
     lastMinutes: () => row().last_dial_minutes,
   };
 }

@@ -100,7 +100,7 @@ export function EditRoutineScreen({ routine }: { routine?: Routine }) {
           returnKeyType="done"
           style={[
             styles.name,
-            { backgroundColor: colors.card, borderColor: colors.border, color: colors.text },
+            { backgroundColor: colors.card, borderColor: colors.textMuted, color: colors.text },
           ]}
           value={draft.name}
         />

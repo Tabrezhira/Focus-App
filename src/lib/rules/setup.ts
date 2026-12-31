@@ -1,6 +1,6 @@
 // Rules for what the app opens on.
 
-/** True when all 4 phone settings are on. The dial opens only then. */
+/** True when all 4 phone settings are on. The Start page opens only then. */
 export function allOn(permissions: Record<string, boolean>): boolean {
   return Object.values(permissions).every(Boolean);
 }
@@ -15,7 +15,7 @@ export function mustAsk(state: {
 }
 
 /** What the start page shows. */
-export type HomePage = 'lock' | 'result' | 'allow-access' | 'dial';
+export type HomePage = 'lock' | 'result' | 'allow-access' | 'start';
 
 /** Picks what the start page shows. A running lock always comes first. */
 export function homePage(state: {
@@ -25,5 +25,5 @@ export function homePage(state: {
 }): HomePage {
   if (state.isLocked) return 'lock';
   if (state.hasResult) return 'result';
-  return state.isAsking ? 'allow-access' : 'dial';
+  return state.isAsking ? 'allow-access' : 'start';
 }
