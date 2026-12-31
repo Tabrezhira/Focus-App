@@ -34,6 +34,7 @@ Batch 0 tests blocking first because it is the biggest risk. If it isn't reliabl
 - If the phone's text size is changed while the floating timer shows, the timer keeps its old size until it is shown again.
 - **Version 0.3.0 covers the phone's Clock app during a lock,** although rule 79 says it stays open. Found on 2026-12-30 and fixed for 0.4.0.
 - **After a restart, apps can be used for about 12 seconds** after the PIN is entered. It was 53 seconds. The lock now starts before the PIN, but the phone is so busy just after unlocking that one check took 9.5 seconds.
+- **After an update during a lock, Android can be late in telling the app.** Once, YouTube was open for about 10 seconds until Focus App was opened. In the other tries the lock was back in about a second. Only installing an update does this.
 - Now and then a check comes up to 2 seconds late while the phone is busy, so a blocked app can show for about 2 seconds.
 - Android 10 can't tell the app about a force stop. There, the lock continues when the app is opened. The owner's phone has Android 17.
 - In split screen next to Focus App, a blocked app that opens a second copy of its own page may be uncovered. Full screen is not affected. Not seen on the phone.
@@ -121,6 +122,27 @@ Batch 0 tests blocking first because it is the biggest risk. If it isn't reliabl
 | 2026-12-31 | A session keeps its chosen length and its added minutes apart | The chosen length has a limit of 12 hours, and history shows both |
 | 2026-12-31 | The chosen bag's number is kept in the storage that opens before the first unlock | A routine may start right after a restart |
 | 2026-12-31 | Bag 1 keeps the old name of the list in storage | Nothing has to be moved, so nothing can get lost |
+| 2026-12-31 | The parts of a Pomodoro are worked out from the time that has passed, never saved | A second copy could be wrong after a restart |
+| 2026-12-31 | The big number on the Pomodoro page is the part that the slider changes | It must show what the finger does |
+| 2026-12-31 | After a change of the clock in a break, the message about the break goes away | Its time would be wrong. The running message shows the new one |
+
+## Batch 8: review and phone check, 2026-12-31
+
+The separate review found 1 serious problem and 3 small ones. All are fixed:
+- If the clock was turned back in a break, the app that was open could stay open in the next focus part. The lock now keeps reading the open app in a break.
+- The message about a break could stay when a routine started right after a test lock was ended.
+- Messages kept the old time after a change of the clock or time zone.
+- The rule about a permission that is off in a break had no test.
+
+Checked on the phone with the sound off, with Pomodoros of 5 and 1, and 5 and 3 minutes:
+- Focus: YouTube covered with the time until the break, the timer over the packed Calculator, all times on the Lock page.
+- Break: YouTube opened, the timer was gone, the message came in the silent channel, and the break page showed when the phone locks.
+- After the break YouTube was covered again 0.1 s after the alarm, with Focus App in the background. The message was gone.
+- The second message came 1 minute before the end of a 3 minute break. A 1 minute break had only the first.
+- Clock 1 hour back in a break: all times changed with it, the break kept its length, and YouTube was covered 0.1 s after it.
+- Updated from 0.7.0 during a lock, and again during a Pomodoro: the end time was kept.
+- Ended in the second focus part, it counted 5 minutes: the first part, without the break.
+- Start and Lock page at 360 dp with 150% text, Start also in dark.
 
 ## Batch 7: review and phone check, 2026-12-31
 
