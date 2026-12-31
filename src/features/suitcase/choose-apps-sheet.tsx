@@ -26,7 +26,7 @@ function AppChoice(props: { app: InstalledApp; isPacked: boolean; onPress: () =>
   const { app, isPacked, onPress } = props;
   const colors = useThemeColors();
   const box = isPacked
-    ? { backgroundColor: colors.accent, borderColor: colors.accent }
+    ? { backgroundColor: colors.text, borderColor: colors.text }
     : { borderColor: colors.textMuted };
   return (
     <Pressable
@@ -41,7 +41,7 @@ function AppChoice(props: { app: InstalledApp; isPacked: boolean; onPress: () =>
         {app.name}
       </AppText>
       <View style={[styles.box, box]}>
-        {isPacked ? <Icon color={colors.onAccent} name="tick" size={18} /> : null}
+        {isPacked ? <Icon color={colors.background} name="tick" size={18} /> : null}
       </View>
     </Pressable>
   );

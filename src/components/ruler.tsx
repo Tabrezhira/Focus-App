@@ -1,6 +1,13 @@
 // A strip of lines that moves under an orange one, with arrows below it. Android's own scrolling moves it.
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
+import {
+  PixelRatio,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+  type ScrollViewInstance,
+} from 'react-native';
 
 import { createRepeat } from '@/lib/rules/repeat';
 import { useLessMotion } from '@/lib/use-accessibility';
@@ -8,7 +15,8 @@ import { radius, TOUCH_SIZE } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
 import { Icon } from './icon';
 
-const SPACE = 10;
+// Whole pixels, because Android rounds the distance between two stops.
+const SPACE = PixelRatio.roundToNearestPixel(10);
 
 interface RulerProps {
   label: string;
@@ -19,6 +27,8 @@ interface RulerProps {
   lastLine?: number;
   /** Every so many lines there is a longer one. */
   longEvery: number;
+  /** One higher each time something other than this ruler changes the value. */
+  jumps: number;
   /** The value in words. */
   spoken: string;
   /** May get a value outside min and max. */
@@ -27,7 +37,7 @@ interface RulerProps {
 
 /** Chooses a number. Screen readers move it with up and down. */
 export function Ruler(props: RulerProps) {
-  const { label, value, min, max, lastLine = max, longEvery, spoken, onChange } = props;
+  const { label, value, min, max, lastLine = max, longEvery, jumps, spoken, onChange } = props;
   const colors = useThemeColors();
   const lessMotion = useLessMotion();
   const strip = useRef<ScrollViewInstance>(null);
@@ -36,21 +46,31 @@ export function Ruler(props: RulerProps) {
   const line = Math.min(value, lastLine);
   // Only the first position. If this followed the value, the strip would jump under the finger.
   const [start] = useState(() => ({ x: 0, y: (line - min) * SPACE }));
-  // The line the strip shows. If the value differs, something else changed it and the strip must follow.
+  // The last line that a finger moved to.
   const shown = useRef(line);
   // While the strip moves by itself, the lines passing by don't count.
   const byFinger = useRef(false);
+  const [steps, setSteps] = useState(0);
 
-  useEffect(() => {
-    if (line === shown.current) return;
+  // Only after a card, a sheet or an arrow. Comparing values instead would stop a fast finger,
+  // because the page can be one line behind the strip.
+  const moveStrip = useEffectEvent(() => {
+    byFinger.current = false;
     // One step at a time doesn't need a movement, and a held arrow would be faster than it.
     const animated = !lessMotion && Math.abs(line - shown.current) > 1;
-    byFinger.current = false;
     shown.current = line;
     strip.current?.scrollTo({ y: (line - min) * SPACE, animated });
-  }, [line, min, lessMotion]);
+  });
+  useEffect(() => {
+    if (steps > 0 || jumps > 0) moveStrip();
+  }, [steps, jumps]);
 
-  const step = useEffectEvent(() => onChange(value + held));
+  function stepBy(by: number) {
+    onChange(value + by);
+    setSteps((before) => before + 1);
+  }
+
+  const step = useEffectEvent(() => stepBy(held));
   useEffect(() => {
     if (held === 0) return;
     const repeat = createRepeat(() => step());
@@ -75,7 +95,7 @@ export function Ruler(props: RulerProps) {
         accessibilityValue={{ min, max, now: value, text: spoken }}
         accessible
         onAccessibilityAction={({ nativeEvent }) =>
-          onChange(value + (nativeEvent.actionName === 'increment' ? 1 : -1))
+          stepBy(nativeEvent.actionName === 'increment' ? 1 : -1)
         }
         onLayout={({ nativeEvent }) => setHeight(nativeEvent.layout.height)}
         style={[styles.box, { backgroundColor: colors.card }]}
@@ -93,6 +113,7 @@ export function Ruler(props: RulerProps) {
             }}
             overScrollMode="never"
             ref={strip}
+            scrollEnabled={max > min}
             scrollEventThrottle={16}
             showsVerticalScrollIndicator={false}
             snapToInterval={SPACE}
@@ -103,7 +124,7 @@ export function Ruler(props: RulerProps) {
                   style={
                     n % longEvery === 0
                       ? [styles.longLine, { backgroundColor: colors.textMuted }]
-                      : [styles.line, { backgroundColor: colors.border }]
+                      : [styles.line, { backgroundColor: colors.textMuted }]
                   }
                 />
               </View>
@@ -127,7 +148,7 @@ export function Ruler(props: RulerProps) {
               delayLongPress={350}
               key={by}
               onLongPress={() => setHeld(by)}
-              onPress={() => onChange(value + by)}
+              onPress={() => stepBy(by)}
               onPressOut={() => setHeld(0)}
               // Never really switched off, because then a held arrow would not notice that it is let go.
               style={[styles.arrow, isOff ? styles.off : null]}
@@ -145,8 +166,8 @@ const styles = StyleSheet.create({
   all: { flex: 1, gap: 8 },
   box: { flex: 1, minHeight: 100, overflow: 'hidden', borderRadius: radius.card },
   space: { height: SPACE, alignItems: 'center', justifyContent: 'center' },
-  line: { width: 34, height: 2, borderRadius: 1 },
-  longLine: { width: 50, height: 2, borderRadius: 1 },
+  line: { width: 28, height: 2, borderRadius: 1 },
+  longLine: { width: 52, height: 2, borderRadius: 1 },
   needle: {
     position: 'absolute',
     left: '50%',

@@ -22,23 +22,25 @@ interface CustomSheetProps {
 /** Shown only while it is open, so it always starts with the length on the page. */
 export function CustomSheet({ minutes, onChoose, onClose }: CustomSheetProps) {
   const [hours, setHours] = useState(Math.floor(minutes / 60));
-  const [rest, setRest] = useState(minutes % 60);
+  const [chosenMinutes, setChosenMinutes] = useState(minutes % 60);
+  // 12 hours is the longest, so there are no minutes on top. They come back with fewer hours.
+  const isLongest = hours === MAX_HOURS;
+  const rest = isLongest ? 0 : chosenMinutes;
   const length = customLength(hours, rest);
+  const [jumps, setJumps] = useState(0);
 
   function changeHours(wanted: number) {
     const next = Math.min(MAX_HOURS, Math.max(0, wanted));
-    if (next === hours) return;
     setHours(next);
-    // 12 hours is the longest, so there are no minutes on top.
-    if (next === MAX_HOURS) setRest(0);
-    click(false);
+    if (next !== hours) click(false);
+    if ((next === MAX_HOURS) !== isLongest) setJumps((before) => before + 1);
   }
 
   function changeMinutes(wanted: number) {
-    const next = hours === MAX_HOURS ? 0 : Math.min(59, Math.max(0, wanted));
-    if (next === rest) return;
-    setRest(next);
-    click(next % 15 === 0);
+    if (isLongest) return;
+    const next = Math.min(59, Math.max(0, wanted));
+    setChosenMinutes(next);
+    if (next !== rest) click(next % 15 === 0);
   }
 
   return (
@@ -56,6 +58,7 @@ export function CustomSheet({ minutes, onChoose, onClose }: CustomSheetProps) {
             Hours
           </AppText>
           <Ruler
+            jumps={0}
             label="Hours"
             longEvery={3}
             max={MAX_HOURS}
@@ -70,10 +73,11 @@ export function CustomSheet({ minutes, onChoose, onClose }: CustomSheetProps) {
             Minutes
           </AppText>
           <Ruler
+            jumps={jumps}
             label="Minutes"
             lastLine={59}
             longEvery={15}
-            max={hours === MAX_HOURS ? 0 : 59}
+            max={isLongest ? 0 : 59}
             min={0}
             onChange={changeMinutes}
             spoken={`${rest} minutes`}

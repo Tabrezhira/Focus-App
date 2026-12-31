@@ -91,6 +91,10 @@ INSERT INTO new_sessions (
   id, routine_id, source, status, planned_minutes, focused_seconds, suitcase_count,
   started_at, planned_end_at, ended_at, local_date
 FROM focus_sessions;
+-- Stops the update if a row is missing.
+CREATE TEMP TABLE all_copied (yes INTEGER CHECK (yes = 1));
+INSERT INTO all_copied SELECT (SELECT COUNT(*) FROM focus_sessions) = (SELECT COUNT(*) FROM new_sessions);
+DROP TABLE all_copied;
 DROP TABLE focus_sessions;
 ALTER TABLE new_sessions RENAME TO focus_sessions;
 CREATE INDEX focus_sessions_date ON focus_sessions (local_date);

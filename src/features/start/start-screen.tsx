@@ -46,6 +46,7 @@ export function StartScreen() {
   const acceptsTap = useTapGuard();
   const [minutes, setLength] = useState(() => getSettings().lastMinutes());
   const [packed, setPacked] = useState(getSuitcase);
+  const [jumps, setJumps] = useState(0);
   const [isCustom, setIsCustom] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -56,9 +57,15 @@ export function StartScreen() {
 
   function change(wanted: number) {
     const next = setMinutes(wanted);
-    if (next === minutes) return;
+    // Always saved, because a fast finger can be ahead of what the page shows.
     setLength(next);
-    click(next % 15 === 0);
+    if (next !== minutes) click(next % 15 === 0);
+  }
+
+  /** A length that doesn't come from the ruler, so the ruler must follow. */
+  function jumpTo(wanted: number) {
+    change(wanted);
+    setJumps((before) => before + 1);
   }
 
   function start() {
@@ -104,10 +111,11 @@ export function StartScreen() {
         />
       </Card>
       <View style={styles.choices}>
-        <LengthCards minutes={minutes} onChoose={change} onCustom={() => setIsCustom(true)} />
+        <LengthCards minutes={minutes} onChoose={jumpTo} onCustom={() => setIsCustom(true)} />
         <View style={styles.ruler}>
           <Ruler
             label="Session length"
+            jumps={jumps}
             lastLine={SLIDER_MAX}
             longEvery={15}
             max={MAX_MINUTES}
@@ -123,7 +131,7 @@ export function StartScreen() {
           minutes={minutes}
           onChoose={(length) => {
             setIsCustom(false);
-            change(length);
+            jumpTo(length);
           }}
           onClose={() => setIsCustom(false)}
         />

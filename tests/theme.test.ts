@@ -33,6 +33,11 @@ describe.each(['light', 'dark', 'black'] as const)('%s theme', (name) => {
     expect(contrast(front, back)).toBeGreaterThanOrEqual(4.5);
   });
 
+  it('the lines of a ruler and the frame of a field are visible (3 to 1)', () => {
+    expect(contrast(c.textMuted, c.card)).toBeGreaterThanOrEqual(3);
+    expect(contrast(c.textMuted, c.background)).toBeGreaterThanOrEqual(3);
+  });
+
   // The open tab, the slider's line and a switch that is on. All of them sit on a card.
   it('orange signs stand out on a card (3 to 1)', () => {
     expect(contrast(c.accent, c.card)).toBeGreaterThanOrEqual(3);

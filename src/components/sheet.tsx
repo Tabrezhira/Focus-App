@@ -1,8 +1,9 @@
 // A panel that slides up from the bottom, over the page.
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { sheetClosed } from '@/lib/use-tap-guard';
 import { radius } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
 import { AppText } from './app-text';
@@ -22,6 +23,7 @@ interface SheetProps {
 export function Sheet({ title, detail, visible, onClose, tall = false, children }: SheetProps) {
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
+  useEffect(() => (visible ? sheetClosed : undefined), [visible]);
   return (
     <Modal
       animationType="slide"
