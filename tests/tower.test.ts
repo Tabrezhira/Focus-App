@@ -72,6 +72,23 @@ it('shows the time of a session that ended early, also without any floor', () =>
   expect(read.days.at(-1)?.minutes).toBe(20);
 });
 
+it('says why a lock under 5 minutes builds nothing', () => {
+  db.run(
+    `INSERT INTO focus_sessions (id, source, status, planned_minutes, focused_seconds, started_at, planned_end_at, local_date)
+     VALUES ('a', 'dial', 'completed', 4, 240, '2027-01-06T08:00Z', '2027-01-06T08:04Z', '2027-01-06')`,
+  );
+  expect(tower().after('a')).toMatchObject({
+    title: 'Locks of 5 minutes or more count for your streak',
+    newDay: null,
+  });
+});
+
+it('gives the streak for the top of the pages', () => {
+  save('a', '2027-01-04', 45);
+  save('b', '2027-01-05', 45);
+  expect(tower().streak()).toBe(2);
+});
+
 it('leaves out the running session', () => {
   save('a', '2027-01-06', 0, 'active');
   expect(tower().read()).toMatchObject({ floors: [], sessions: { unit: 'of 0' } });

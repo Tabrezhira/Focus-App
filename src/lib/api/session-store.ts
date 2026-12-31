@@ -1,6 +1,6 @@
 // Saves focus sessions from start to end. The lock and the clock are passed in, so every crash can be tested.
 import { inTransaction, type Db } from '../db/db';
-import { setMinutes } from '../rules/dial';
+import { setMinutes } from '../rules/length';
 import { nextRefillDay, refillMonth } from '../rules/parachutes';
 import { localDay, sessionResult } from '../rules/sessions';
 import type { Ending, RoutineStart } from './lock-status';
@@ -190,11 +190,11 @@ export function createSessions({ db, lock, now, newId }: Needs) {
     return row ? toSession(row) : null;
   }
 
-  /** Starts a lock from the dial. Returns the running session if there already is one. */
+  /** Starts a lock from the Start page. Returns the running session if there already is one. */
   function start(minutes: number, packedApps: number): Session {
     const running = active();
     if (running) return running;
-    if (setMinutes(minutes) !== minutes) throw new Error('The dial has no such length');
+    if (setMinutes(minutes) !== minutes) throw new Error('A lock cannot have this length');
     const id = newId();
     const from = now();
     db.run(

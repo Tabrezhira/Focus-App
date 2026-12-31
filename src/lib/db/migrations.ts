@@ -68,5 +68,33 @@ const addFloatingTimer = `
 ALTER TABLE settings ADD COLUMN floating_timer INTEGER NOT NULL DEFAULT 1; -- countdown on top of other apps, 1 is on
 `;
 
+// Step 3, version 0.5.0. SQLite can't change a limit in place, so the table is made again with all its rows.
+const allowLongerLocks = `
+CREATE TABLE new_sessions (
+  id TEXT PRIMARY KEY, -- random session id
+  routine_id TEXT REFERENCES routines(id) ON DELETE SET NULL, -- routine that started it, if any
+  source TEXT NOT NULL CHECK (source IN ('dial', 'routine', 'pomodoro')), -- what started the lock, dial is the Start page
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'completed', 'parachute', 'interrupted')), -- how it ended
+  planned_minutes INTEGER NOT NULL, -- chosen length, 1 to 720 unless a routine started it
+  focused_seconds INTEGER NOT NULL DEFAULT 0, -- time really focused
+  suitcase_count INTEGER NOT NULL DEFAULT 0 CHECK (suitcase_count BETWEEN 0 AND 6), -- how many apps were allowed
+  started_at TEXT NOT NULL, -- lock start
+  planned_end_at TEXT NOT NULL, -- when the timer should end
+  ended_at TEXT, -- real end, empty while active
+  local_date TEXT NOT NULL, -- the day it counts for
+  CHECK (source = 'routine' OR planned_minutes BETWEEN 1 AND 720)
+);
+INSERT INTO new_sessions (
+  id, routine_id, source, status, planned_minutes, focused_seconds, suitcase_count,
+  started_at, planned_end_at, ended_at, local_date
+) SELECT
+  id, routine_id, source, status, planned_minutes, focused_seconds, suitcase_count,
+  started_at, planned_end_at, ended_at, local_date
+FROM focus_sessions;
+DROP TABLE focus_sessions;
+ALTER TABLE new_sessions RENAME TO focus_sessions;
+CREATE INDEX focus_sessions_date ON focus_sessions (local_date);
+`;
+
 /** All steps, oldest first. */
-export const migrations: readonly string[] = [createTables, addFloatingTimer];
+export const migrations: readonly string[] = [createTables, addFloatingTimer, allowLongerLocks];

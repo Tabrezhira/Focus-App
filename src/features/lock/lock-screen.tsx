@@ -15,7 +15,7 @@ import { endTestLock, getLockStatus } from '@/lib/api/lock';
 import type { Session } from '@/lib/api/session-store';
 import { getSessions } from '@/lib/api/sessions';
 import { isTestVersion } from '@/lib/is-test-version';
-import { unlockTime } from '@/lib/rules/dial';
+import { unlockTime } from '@/lib/rules/length';
 import { parachuteButton } from '@/lib/rules/parachutes';
 import { useWhenOpened } from '@/lib/use-when-opened';
 import { radius } from '@/theme/tokens';

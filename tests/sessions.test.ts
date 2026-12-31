@@ -108,6 +108,11 @@ describe('start', () => {
     expect(db.all('SELECT suitcase_count AS n FROM focus_sessions')).toEqual([{ n: 2 }]);
   });
 
+  it.each([1, 720])('starts and remembers a lock of %d minutes', (length) => {
+    expect(sessions.start(length, 0).plannedMinutes).toBe(length);
+    expect(db.all('SELECT last_dial_minutes AS m FROM settings')).toEqual([{ m: length }]);
+  });
+
   it('returns the same session when Start is tapped twice', () => {
     expect(sessions.start(45, 0).id).toBe(sessions.start(45, 0).id);
     expect(rows()).toHaveLength(1);
@@ -120,9 +125,8 @@ describe('start', () => {
     expect(db.all('SELECT last_dial_minutes AS m FROM settings')).toEqual([{ m: 45 }]);
   });
 
-  it('refuses a length the dial does not have', () => {
-    expect(() => sessions.start(200, 0)).toThrow();
-    expect(() => sessions.start(7, 0)).toThrow();
+  it('takes 1 minute to 12 hours and nothing else', () => {
+    for (const length of [0, 7.5, 721]) expect(() => sessions.start(length, 0)).toThrow();
     expect(lock.running).toBeNull();
   });
 
@@ -214,6 +218,16 @@ describe('ending', () => {
     clock.now += minutes(5);
     lock.resume();
     expect(open().takeEnded()).toMatchObject({ id: 's1', status: 'completed' });
+  });
+
+  it('finishes a lock under 5 minutes without a floor', () => {
+    sessions.start(4, 0);
+    clock.now += minutes(4);
+    sessions.sync();
+    expect(rows()).toEqual([
+      { status: 'completed', focused_seconds: 240, local_date: '2027-01-05' },
+    ]);
+    expect(floors()).toEqual([]);
   });
 
   it('gives one floor a day', () => {

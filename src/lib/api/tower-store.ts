@@ -1,6 +1,6 @@
 // Reads the Tower from the saved sessions and floors. It saves nothing of its own, so it can't disagree with the history.
 import type { Db } from '../db/db';
-import { localDay } from '../rules/sessions';
+import { FLOOR_MINUTES, localDay } from '../rules/sessions';
 import {
   average,
   buildFloors,
@@ -76,11 +76,17 @@ export function createTower({ db, sync, now }: Needs) {
     };
   }
 
+  /** Days in a row, for the top of the pages. */
+  function streakNow(): number {
+    sync();
+    return streak(floorDays(), localDay(now()));
+  }
+
   /** The floor and streak after a finished session, or null if the session was not finished. */
   function after(sessionId: string): TowerResult | null {
     sync();
-    const session = db.all<{ local_date: string }>(
-      "SELECT local_date FROM focus_sessions WHERE id = ? AND status = 'completed'",
+    const session = db.all<{ local_date: string; planned_minutes: number }>(
+      "SELECT local_date, planned_minutes FROM focus_sessions WHERE id = ? AND status = 'completed'",
       [sessionId],
     )[0];
     if (!session) return null;
@@ -91,11 +97,14 @@ export function createTower({ db, sync, now }: Needs) {
     const number = days.filter((day) => day <= session.local_date).length;
     const { value, unit } = daysText(streak(days, today));
     return {
-      title: floorText(builtFloor ? { number } : null, session.local_date === today),
+      title:
+        session.planned_minutes < FLOOR_MINUTES
+          ? `Locks of ${FLOOR_MINUTES} minutes or more count for your streak`
+          : floorText(builtFloor ? { number } : null, session.local_date === today),
       streak: `Streak: ${value} ${unit}`,
       newDay: builtFloor ? session.local_date : null,
     };
   }
 
-  return { read, after };
+  return { read, after, streak: streakNow };
 }

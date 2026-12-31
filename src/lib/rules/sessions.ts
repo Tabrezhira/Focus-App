@@ -3,6 +3,9 @@
 /** How a lock can end. */
 export type EndReason = 'completed' | 'parachute' | 'interrupted';
 
+/** A finished lock of at least this long makes a day of the streak. */
+export const FLOOR_MINUTES = 5;
+
 /** The time that counts, and whether the day's floor is earned. */
 export function sessionResult(
   reason: EndReason,
@@ -10,7 +13,9 @@ export function sessionResult(
   focusedMs: number,
 ): { focusedSeconds: number; earnsFloor: boolean } {
   const planned = plannedMinutes * 60;
-  if (reason === 'completed') return { focusedSeconds: planned, earnsFloor: true };
+  if (reason === 'completed') {
+    return { focusedSeconds: planned, earnsFloor: plannedMinutes >= FLOOR_MINUTES };
+  }
   const soFar = Math.floor(focusedMs / 1000);
   return { focusedSeconds: Math.min(planned, Math.max(0, soFar)), earnsFloor: false };
 }

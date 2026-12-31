@@ -1,44 +1,9 @@
-// The dial, parachute and session rules.
+// The parachute, Suitcase and session rules.
 import { describe, expect, it } from 'vitest';
 
-import { minutesAt, setMinutes, stepOf, STEPS, unlockTime } from '@/lib/rules/dial';
 import { nextRefillDay, refillMonth } from '@/lib/rules/parachutes';
 import { localDay, sessionResult } from '@/lib/rules/sessions';
 import { addApp, MAX_APPS } from '@/lib/rules/suitcase';
-
-describe('dial', () => {
-  it.each([
-    [175 + 15, 180],
-    [5 - 15, 5],
-    [45 + 5, 50],
-    [47.4, 45],
-    [48, 50],
-  ])('turns %d into %d minutes', (wanted, minutes) => {
-    expect(setMinutes(wanted)).toBe(minutes);
-  });
-
-  it('has one tick for every length from 5 to 180', () => {
-    expect(STEPS).toHaveLength(36);
-    expect([STEPS[0], STEPS.at(-1)]).toEqual([5, 180]);
-    expect(stepOf(45)).toBe(8);
-  });
-
-  it.each([
-    [0, 5],
-    [8 * 20, 45],
-    [8 * 20 + 9, 45],
-    [8 * 20 + 11, 50],
-    [-50, 5],
-    [99_999, 180],
-  ])('reads %d dp of turning as %d minutes, with ticks 20 dp apart', (turned, minutes) => {
-    expect(minutesAt(turned, 20)).toBe(minutes);
-  });
-
-  it('shows the unlock time', () => {
-    expect(unlockTime(new Date(2027, 0, 5, 18, 1), 45)).toBe('18:46');
-    expect(unlockTime(new Date(2027, 0, 5, 23, 30), 60)).toBe('00:30');
-  });
-});
 
 describe('suitcase', () => {
   it('takes 4 apps and refuses a fifth', () => {
@@ -83,6 +48,11 @@ describe('parachute refills', () => {
 describe('session results', () => {
   it('counts all planned time and earns a floor when the timer ends', () => {
     expect(sessionResult('completed', 45, 0)).toEqual({ focusedSeconds: 2700, earnsFloor: true });
+  });
+
+  it('earns a floor from 5 minutes, and counts the time of shorter ones', () => {
+    expect(sessionResult('completed', 5, 0).earnsFloor).toBe(true);
+    expect(sessionResult('completed', 4, 0)).toEqual({ focusedSeconds: 240, earnsFloor: false });
   });
 
   it.each(['parachute', 'interrupted'] as const)(

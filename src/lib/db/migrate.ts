@@ -8,12 +8,17 @@ export function migrate(db: Db, steps: readonly string[] = migrations): void {
   if (done > steps.length) {
     throw new Error('This data was saved by a newer version of the app');
   }
+  // Links are off while tables change, or removing an old table would empty every link to it.
+  // They can't be switched inside a transaction.
+  db.exec('PRAGMA foreign_keys = OFF');
   steps.slice(done).forEach((sql, i) => {
     inTransaction(db, () => {
       db.exec(sql);
+      if (db.all('PRAGMA foreign_key_check').length > 0) {
+        throw new Error('This update would break a link between tables');
+      }
       db.exec(`PRAGMA user_version = ${done + i + 1}`);
     });
   });
-  // Off by default in SQLite, and it can't be switched inside a transaction.
   db.exec('PRAGMA foreign_keys = ON');
 }

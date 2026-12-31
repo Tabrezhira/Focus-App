@@ -19,6 +19,8 @@ const tables = (db: Db) =>
 const plain = (sql: string) =>
   sql
     .replace(/--.*$/gm, '')
+    // SQLite writes quotes around the name of a table that was renamed.
+    .replaceAll('"', '')
     .replace(/\s+/g, ' ')
     .replace(/ ([,)])/g, '$1')
     .trim();
@@ -61,6 +63,50 @@ describe('migrate', () => {
       db.all('SELECT theme, sound_enabled, last_dial_minutes, floating_timer FROM settings'),
     ).toEqual([{ theme: 'dark', sound_enabled: 0, last_dial_minutes: 90, floating_timer: 1 }]);
     expect(db.all('SELECT id FROM parachute_events')).toHaveLength(2);
+  });
+
+  it('updates the data of version 0.4.0 with every row and link', () => {
+    const db = emptyDb();
+    migrate(db, migrations.slice(0, 2));
+    db.run(
+      `INSERT INTO routines (id, name, days, start_time, end_time)
+       VALUES ('r1', 'Deep Work', '12345', '09:00', '11:00')`,
+    );
+    const add = (id: string, source: string, status: string, planned: number) =>
+      db.run(
+        `INSERT INTO focus_sessions (id, routine_id, source, status, planned_minutes, focused_seconds,
+           suitcase_count, started_at, planned_end_at, ended_at, local_date)
+         VALUES (?, ?, ?, ?, ?, 300, 4, '2026-12-30T08:00Z', '2026-12-30T09:00Z', '2026-12-30T09:00Z', '2026-12-30')`,
+        [id, source === 'routine' ? 'r1' : null, source, status, planned],
+      );
+    add('a', 'dial', 'completed', 5);
+    add('b', 'dial', 'parachute', 180);
+    add('c', 'routine', 'interrupted', 900);
+    add('d', 'dial', 'active', 45);
+    db.run("INSERT INTO tower_floors (floor_date, session_id) VALUES ('2026-12-30', 'a')");
+    db.run(
+      "INSERT INTO parachute_events (id, change, reason, session_id) VALUES ('used-b', -1, 'used', 'b')",
+    );
+    const all = () =>
+      ['settings', 'routines', 'focus_sessions', 'tower_floors', 'parachute_events'].map((table) =>
+        db.all(`SELECT * FROM ${table} ORDER BY 1`),
+      );
+    const before = all();
+    // The phone may have links switched on already. Dropping a table would then empty them.
+    db.exec('PRAGMA foreign_keys = ON');
+    migrate(db);
+    expect(all()).toEqual(before);
+    expect(db.all('PRAGMA foreign_key_check')).toEqual([]);
+    expect(db.all('PRAGMA foreign_keys')).toEqual([{ foreign_keys: 1 }]);
+  });
+
+  it('refuses a step that breaks a link, and keeps the old data', () => {
+    const db = testDb();
+    const broken =
+      "INSERT INTO tower_floors (floor_date, session_id) VALUES ('2027-01-01', 'none');";
+    expect(() => migrate(db, [...migrations, broken])).toThrow('link');
+    expect(db.all('SELECT floor_date FROM tower_floors')).toEqual([]);
+    expect(version(db)).toBe(migrations.length);
   });
 
   it('undoes a step that fails halfway and keeps the old data', () => {
