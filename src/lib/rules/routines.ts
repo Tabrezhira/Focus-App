@@ -49,7 +49,7 @@ const minuteOf = (time: string): number => {
 };
 
 /** Length in minutes. The same start and end is a whole day, which is too long to save. */
-function lengthOf({ start, end }: RoutineTimes): number {
+function lengthOf({ start, end }: Pick<RoutineTimes, 'start' | 'end'>): number {
   const length = minuteOf(end) - minuteOf(start);
   return length > 0 ? length : length + DAY;
 }
@@ -117,4 +117,59 @@ export function lengthText(times: RoutineTimes): string {
 /** Start and end, for example "22:30 to 07:00 next day". */
 export function timesText({ start, end }: RoutineTimes): string {
   return `${start} to ${end}${minuteOf(end) <= minuteOf(start) ? ' next day' : ''}`;
+}
+
+/** Minutes from one line of the time ruler to the next. */
+const STEP = 5;
+
+/** The last line of the time ruler, for 23:55. */
+export const LAST_LINE = DAY / STEP - 1;
+
+/** The line of a time, or the nearest one. */
+export const lineOf = (time: string): number =>
+  Math.min(LAST_LINE, Math.round(minuteOf(time) / STEP));
+
+/** The time of a line, for example 09:05. */
+export function timeOf(line: number): string {
+  const minute = line * STEP;
+  return [Math.floor(minute / 60), minute % 60].map((n) => String(n).padStart(2, '0')).join(':');
+}
+
+const HALF_HOURS = 48;
+
+/** The 48 half hours of a day, true where the phone is locked. */
+export function dayLine(times: Pick<RoutineTimes, 'start' | 'end'>): boolean[] {
+  const start = minuteOf(times.start);
+  const length = lengthOf(times);
+  return Array.from({ length: HALF_HOURS }, (_, i) => {
+    // From the start of the routine to this half hour. The day is a circle.
+    const after = (i * 30 - start + DAY) % DAY;
+    return after < length || after > DAY - 30;
+  });
+}
+
+/** The routine that starts next. One that is switched off only if no other is on. */
+export function nextRoutine<T extends RoutineTimes & { isActive: boolean }>(
+  routines: readonly T[],
+  now: Date,
+): T | undefined {
+  // Sunday is 0 on the phone, but the last day here.
+  const minuteNow = ((now.getDay() + 6) % 7) * DAY + now.getHours() * 60 + now.getMinutes();
+  const wait = ({ days, start }: T) =>
+    Math.min(
+      ...days.map((day) => {
+        const until = ((day - 1) * DAY + minuteOf(start) - minuteNow + WEEK) % WEEK;
+        // One that starts this very minute has started already.
+        return until === 0 ? WEEK : until;
+      }),
+    );
+  const active = routines.filter(({ isActive }) => isActive);
+  return [...(active.length > 0 ? active : routines)].sort((a, b) => wait(a) - wait(b))[0];
+}
+
+/** Whether saving would change anything. */
+export function isChanged(saved: RoutineDraft, draft: RoutineDraft): boolean {
+  const text = ({ name, days, start, end }: RoutineDraft) =>
+    JSON.stringify([cleanName(name), [...days].sort(), start, end]);
+  return text(saved) !== text(draft);
 }

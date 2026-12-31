@@ -16,17 +16,25 @@ const TABS = [
 
 type Tab = (typeof TABS)[number];
 
+interface BottomBarProps {
+  current: Tab['id'];
+  /** Asked before another page opens. It opens when "go" is called. */
+  onLeave?: (go: () => void) => void;
+}
+
 /** Moves between the main pages. Start is always right below the others, so the back button leads to it. */
-export function BottomBar({ current }: { current: Tab['id'] }) {
+export function BottomBar({ current, onLeave = (go) => go() }: BottomBarProps) {
   const router = useRouter();
   const colors = useThemeColors();
   const acceptsTap = useTapGuard();
 
   function open({ id, page }: Tab) {
     if (id === current || !acceptsTap()) return;
-    if (page === '/') router.dismissTo(page);
-    else if (current === 'start') router.push(page);
-    else router.replace(page);
+    onLeave(() => {
+      if (page === '/') router.dismissTo(page);
+      else if (current === 'start') router.push(page);
+      else router.replace(page);
+    });
   }
 
   return (

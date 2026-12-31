@@ -3,9 +3,14 @@ import { describe, expect, it } from 'vitest';
 
 import {
   cleanName,
+  dayLine,
   daysText,
+  isChanged,
   lengthText,
+  lineOf,
+  nextRoutine,
   problemWith,
+  timeOf,
   TEMPLATES,
   timesText,
   type RoutineTimes,
@@ -102,4 +107,72 @@ describe('texts', () => {
     expect(timesText(work)).toBe('09:00 to 11:00');
     expect(timesText(night)).toBe('22:30 to 07:00 next day');
   });
+});
+
+describe('the ruler', () => {
+  it('has a line for every 5 minutes', () => {
+    expect(lineOf('00:00')).toBe(0);
+    expect(lineOf('09:05')).toBe(109);
+    expect(lineOf('23:55')).toBe(287);
+    expect(timeOf(109)).toBe('09:05');
+    expect(timeOf(287)).toBe('23:55');
+  });
+
+  it('shows an exact minute at the nearest line', () => {
+    expect(lineOf('09:07')).toBe(109);
+    expect(lineOf('09:08')).toBe(110);
+    expect(lineOf('23:59')).toBe(287);
+  });
+});
+
+describe('the line of the day', () => {
+  const filled = (start: string, end: string) =>
+    dayLine({ start, end }).flatMap((isOn, i) => (isOn ? [i] : []));
+
+  it('fills the half hours that are locked', () => {
+    expect(filled('09:00', '11:00')).toEqual([18, 19, 20, 21]);
+    expect(filled('09:10', '09:40')).toEqual([18, 19]);
+  });
+
+  it('goes over midnight', () => {
+    expect(filled('23:00', '01:00')).toEqual([0, 1, 46, 47]);
+    expect(filled('23:00', '00:00')).toEqual([46, 47]);
+  });
+});
+
+describe('the routine that is open first', () => {
+  const routine = (id: string, days: number[], start: string, isActive = true) => ({
+    id,
+    isActive,
+    ...times(days, start, '23:59'),
+  });
+  // 6 January 2027 is a Wednesday.
+  const now = new Date(2027, 0, 6, 12, 0);
+
+  it('is the one that starts next', () => {
+    const list = [
+      routine('a', [3], '09:00'),
+      routine('b', [4], '08:00'),
+      routine('c', [3], '12:01'),
+    ];
+    expect(nextRoutine(list, now)?.id).toBe('c');
+    expect(nextRoutine(list.slice(0, 2), now)?.id).toBe('b');
+    // Next week, not today.
+    expect(nextRoutine(list.slice(0, 1), now)?.id).toBe('a');
+  });
+
+  it('is one that is switched off only if no other is on', () => {
+    const off = routine('a', [3], '13:00', false);
+    expect(nextRoutine([off, routine('b', [2], '09:00')], now)?.id).toBe('b');
+    expect(nextRoutine([off], now)?.id).toBe('a');
+    expect(nextRoutine([], now)).toBeUndefined();
+  });
+});
+
+it('knows if something was changed, but not only the order of the days', () => {
+  expect(isChanged(work, { ...work, days: [5, 4, 3, 2, 1] })).toBe(false);
+  expect(isChanged(work, { ...work, days: [1] })).toBe(true);
+  expect(isChanged(work, { ...work, end: '11:05' })).toBe(true);
+  expect(isChanged(work, { ...work, name: 'Work' })).toBe(true);
+  expect(isChanged(work, { ...work, name: ' Deep Work  Morning ' })).toBe(false);
 });
