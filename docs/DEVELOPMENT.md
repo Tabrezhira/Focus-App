@@ -138,6 +138,7 @@ Checked on the phone with the sound off:
 - Start, Bags and the Lock page at 360 dp with 150% text.
 - 6 apps in a bag, and the message for a seventh. All buttons on the Lock page stay 48 dp wide on a 360 dp screen.
 - +15 four times: 75 minutes left, then the button is off.
+- Restart during a lock with 15 added minutes: after the PIN the lock was running before the app was opened, still until 21:35. +15 still said 1 of 4 used. After the app was opened, YouTube was covered and a packed app opened.
 
 Not seen on the phone, only tested in code: the DONE page and Share (a finished lock makes a sound, so the owner checks it), an earned parachute, a lock from a routine, a real screen reader.
 

@@ -2,9 +2,9 @@
 Current: Batch 6, bags, Lock page and Done page · change docs/changes/batch-6-bags-lock/, approved by the owner on 2026-12-31
 
 - [x] 1 to 6. Data, lock module and pages, with tests (adc881c, 442025c)
-- [ ] 7. Silent phone checks   ← next: only the restart is left, after +15. The owner enters the PIN. Results are in docs/DEVELOPMENT.md
+- [x] 7. Silent phone checks, also the restart. Results are in docs/DEVELOPMENT.md
 - [x] 8. Separate review and fixes (ac7ac84), docs
-- [ ] 9. The owner tries it and approves
+- [ ] 9. The owner tries it and approves   ← next
 
 Last update: 2026-12-31 · branch feat/v2-new-look, not pushed
 
