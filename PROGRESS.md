@@ -12,6 +12,7 @@ Last update: 2026-12-31 · branch feat/v2-new-look, not pushed
 - Batch 4 done, approved by the owner on 2026-12-30. Change folder: docs/changes/archive/2026-12-30-batch-4-floating-timer/
 - Batch 5 done, approved by the owner on 2026-12-31. Change folder: docs/changes/archive/2026-12-31-batch-5-new-look/
 - Batch 6 done, approved by the owner on 2026-12-31. Change folder: docs/changes/archive/2026-12-31-batch-6-bags-lock/
+- Batch 7 done, approved by the owner on 2026-12-31. Change folder: docs/changes/archive/2026-12-31-batch-7-stats-streak-routines/
 
 Notes:
 - **The owner skipped the remaining sound checks, the overnight routine and the parachute in a routine.** docs/DEVELOPMENT.md lists what was not seen on a phone. Never run sound tests yourself.
