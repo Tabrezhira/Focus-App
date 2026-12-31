@@ -9,13 +9,15 @@ import { Card } from '@/components/card';
 import { Icon } from '@/components/icon';
 import { Sheet } from '@/components/sheet';
 import { searchApps, type InstalledApp } from '@/lib/api/app-list';
-import { MAX_APPS } from '@/lib/rules/suitcase';
+import { MAX_APPS } from '@/lib/rules/bags';
 import { fonts, radius, textSizes, TOUCH_SIZE } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
 
 interface ChooseAppsSheetProps {
   apps: InstalledApp[];
   packed: string[];
+  /** The bag's name. */
+  title: string;
   visible: boolean;
   onAdd: (app: string) => boolean;
   onRemove: (app: string) => void;
@@ -47,10 +49,15 @@ function AppChoice(props: { app: InstalledApp; isPacked: boolean; onPress: () =>
   );
 }
 
-/** A tall sheet for choosing up to 4 apps. */
+/** A tall sheet for choosing up to 6 apps. The ones packed when it opens come first. */
 export function ChooseAppsSheet(props: ChooseAppsSheetProps) {
-  const { apps, packed, visible, onAdd, onRemove, onClose } = props;
+  const { apps, packed, title, visible, onAdd, onRemove, onClose } = props;
   const colors = useThemeColors();
+  const [first] = useState(packed);
+  const sorted = [
+    ...apps.filter(({ id }) => first.includes(id)),
+    ...apps.filter(({ id }) => !first.includes(id)),
+  ];
   const [search, setSearch] = useState('');
   const [isFull, setIsFull] = useState(false);
 
@@ -74,7 +81,7 @@ export function ChooseAppsSheet(props: ChooseAppsSheetProps) {
       detail={`${packed.length}/${MAX_APPS} packed`}
       onClose={close}
       tall
-      title="Choose apps"
+      title={title}
       visible={visible}
     >
       <TextInput
@@ -92,7 +99,7 @@ export function ChooseAppsSheet(props: ChooseAppsSheetProps) {
       />
       <FlatList
         ListEmptyComponent={<AppText muted>No app with this name.</AppText>}
-        data={searchApps(apps, search)}
+        data={searchApps(sorted, search)}
         extraData={packed}
         keyExtractor={(app) => app.id}
         keyboardShouldPersistTaps="handled"
@@ -111,7 +118,7 @@ export function ChooseAppsSheet(props: ChooseAppsSheetProps) {
           accessibilityLiveRegion="polite"
           style={{ borderWidth: 2, borderColor: colors.accent }}
         >
-          <AppText style={styles.name}>You have packed 4 apps. Remove one to add another.</AppText>
+          <AppText style={styles.name}>This bag is full. Remove one app to add another.</AppText>
         </Card>
       ) : null}
       <Button kind="dark" label="Done" onPress={close} />

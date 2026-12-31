@@ -1,19 +1,60 @@
-// The parachute, Suitcase and session rules.
+// The parachute, bag and session rules.
 import { describe, expect, it } from 'vitest';
 
-import { nextRefillDay, refillMonth } from '@/lib/rules/parachutes';
+import { addApp, bagText, MAX_APPS, packedIn, parseBags } from '@/lib/rules/bags';
+import {
+  daysToNext,
+  earnsParachute,
+  MAX_HELD,
+  nextRefillDay,
+  nextText,
+  refillMonth,
+} from '@/lib/rules/parachutes';
 import { localDay, sessionResult } from '@/lib/rules/sessions';
-import { addApp, MAX_APPS } from '@/lib/rules/suitcase';
 
-describe('suitcase', () => {
-  it('takes 4 apps and refuses a fifth', () => {
-    const four = ['a', 'b', 'c', 'd'].reduce<string[]>((apps, app) => addApp(apps, app) ?? [], []);
-    expect(four).toHaveLength(MAX_APPS);
-    expect(addApp(four, 'e')).toBeNull();
+describe('bags', () => {
+  it('takes 6 apps and refuses a seventh', () => {
+    const six = [...'abcdef'].reduce<string[]>((apps, app) => addApp(apps, app) ?? [], []);
+    expect(six).toHaveLength(MAX_APPS);
+    expect(addApp(six, 'g')).toBeNull();
   });
 
   it('does not pack the same app twice', () => {
     expect(addApp(['a'], 'a')).toEqual(['a']);
+  });
+
+  it('reads the bags and gives the apps of the chosen one', () => {
+    const bags = parseBags({ chosen: 2, bags: [['a'], ['a', 'b'], []] });
+    expect(packedIn(bags)).toEqual(['a', 'b']);
+    expect(() => parseBags({ chosen: 4, bags: [[], [], []] })).toThrow();
+    expect(() => parseBags({ chosen: 1, bags: [[]] })).toThrow();
+  });
+
+  it('says which bag a lock uses, and what an empty one means', () => {
+    expect(bagText(1, 4)).toBe('Bag 1, 4 apps');
+    expect(bagText(3, 1)).toBe('Bag 3, 1 app');
+    expect(bagText(2, 0)).toBe('Bag 2 is empty, so only Phone, Clock and Settings work');
+  });
+});
+
+describe('parachutes for a streak', () => {
+  it('come on every 7th day, while there is room', () => {
+    expect([0, 6, 7, 8, 14].map((days) => earnsParachute(days, 1))).toEqual([
+      false,
+      false,
+      true,
+      false,
+      true,
+    ]);
+    expect(earnsParachute(7, MAX_HELD)).toBe(false);
+  });
+
+  it('say how many days are left', () => {
+    expect([0, 3, 6, 7].map(daysToNext)).toEqual([7, 4, 1, 7]);
+    expect(nextText({ daysToNext: 4, nextRefill: '2027-02-01' })).toBe(
+      'Next one: 4 more days in a row, or 1 February',
+    );
+    expect(nextText({ daysToNext: 1, nextRefill: '2027-02-01' })).toContain('1 more day in');
   });
 });
 

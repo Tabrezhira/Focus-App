@@ -1,18 +1,19 @@
 // Reads the Tower from the saved sessions and floors. It saves nothing of its own, so it can't disagree with the history.
 import type { Db } from '../db/db';
+import { DAYS_TO_EARN } from '../rules/parachutes';
 import { FLOOR_MINUTES, localDay } from '../rules/sessions';
 import {
   average,
   buildFloors,
-  daysText,
-  floorText,
   lastDays,
   sessionsText,
   streak,
+  thisWeek,
   totalText,
   type ChartDay,
   type Floor,
   type NumberText,
+  type WeekDay,
 } from '../rules/tower';
 
 /** Everything the Tower page shows. */
@@ -26,11 +27,14 @@ export interface Tower {
   average: number;
 }
 
-/** What the result page says about the Tower. */
-export interface TowerResult {
-  title: string;
-  streak: string;
-  /** The day whose floor this session built, or null if it was already there. */
+/** The numbers on the Done page. */
+export interface Result {
+  todayMinutes: number;
+  streak: number;
+  week: WeekDay[];
+  /** Says that a parachute was earned, or why a short lock doesn't count. */
+  note: string | null;
+  /** The day that this session made count, or null if it already did. */
   newDay: string | null;
 }
 
@@ -82,29 +86,41 @@ export function createTower({ db, sync, now }: Needs) {
     return streak(floorDays(), localDay(now()));
   }
 
-  /** The floor and streak after a finished session, or null if the session was not finished. */
-  function after(sessionId: string): TowerResult | null {
+  /** What the Done page shows for an ended session. */
+  function result(sessionId: string): Result {
     sync();
-    const session = db.all<{ local_date: string; planned_minutes: number }>(
-      "SELECT local_date, planned_minutes FROM focus_sessions WHERE id = ? AND status = 'completed'",
-      [sessionId],
-    )[0];
-    if (!session) return null;
     const today = localDay(now());
     const days = floorDays();
-    const builtFloor =
-      db.all('SELECT floor_date FROM tower_floors WHERE session_id = ?', [sessionId]).length > 0;
-    const number = days.filter((day) => day <= session.local_date).length;
-    const { value, unit } = daysText(streak(days, today));
+    const seconds =
+      db.all<{ seconds: number }>(
+        `SELECT COALESCE(SUM(focused_seconds), 0) AS seconds FROM focus_sessions
+         WHERE local_date = ? AND status <> 'active'`,
+        [today],
+      )[0]?.seconds ?? 0;
+    const session = db.all<{ status: string; minutes: number }>(
+      'SELECT status, planned_minutes + added_minutes AS minutes FROM focus_sessions WHERE id = ?',
+      [sessionId],
+    )[0];
+    const isTooShort = session?.status === 'completed' && session.minutes < FLOOR_MINUTES;
+    const hasEarned =
+      db.all("SELECT id FROM parachute_events WHERE reason = 'streak' AND session_id = ?", [
+        sessionId,
+      ]).length > 0;
     return {
-      title:
-        session.planned_minutes < FLOOR_MINUTES
+      todayMinutes: Math.floor(seconds / 60),
+      streak: streak(days, today),
+      week: thisWeek(days, today),
+      note: hasEarned
+        ? `You earned a parachute for ${DAYS_TO_EARN} days in a row`
+        : isTooShort
           ? `Locks of ${FLOOR_MINUTES} minutes or more count for your streak`
-          : floorText(builtFloor ? { number } : null, session.local_date === today),
-      streak: `Streak: ${value} ${unit}`,
-      newDay: builtFloor ? session.local_date : null,
+          : null,
+      newDay:
+        db.all<{ floor_date: string }>('SELECT floor_date FROM tower_floors WHERE session_id = ?', [
+          sessionId,
+        ])[0]?.floor_date ?? null,
     };
   }
 
-  return { read, after, streak: streakNow };
+  return { read, result, streak: streakNow };
 }

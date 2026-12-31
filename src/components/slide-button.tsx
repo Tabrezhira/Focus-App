@@ -19,18 +19,27 @@ interface SlideButtonProps {
   /** What it does, for the button that a screen reader gets. For example "Start 45 minute lock". */
   spoken: string;
   onDone: () => void;
+  icon?: 'play' | 'parachute';
+  /** Which way it slides. */
+  to?: 'right' | 'left';
+  /** The second question, for a screen reader or a switch. Without it, one tap there is enough. */
+  confirm?: string;
+  disabled?: boolean;
 }
 
 /** Sliding is hard with a screen reader, so there it is a normal button. */
-export function SlideButton({ label, spoken, onDone }: SlideButtonProps) {
+export function SlideButton(props: SlideButtonProps) {
+  const { label, spoken, onDone, icon = 'play', to = 'right', confirm, disabled = false } = props;
   const colors = useThemeColors();
   const hasScreenReader = useScreenReader();
   const lessMotion = useLessMotion();
   const [track, setTrack] = useState(0);
   const [isFull, setIsFull] = useState(false);
+  const [isAsking, setIsAsking] = useState(false);
   /** Where the finger came down. */
   const from = useRef(0);
   const [position] = useState(() => new Animated.Value(0));
+  const direction = to === 'right' ? 1 : -1;
 
   useEffect(() => () => position.stopAnimation(), [position]);
 
@@ -40,10 +49,11 @@ export function SlideButton({ label, spoken, onDone }: SlideButtonProps) {
     else Animated.timing(position, { toValue: 0, duration: 180, useNativeDriver: true }).start();
   }
 
-  const movedBy = (event: GestureResponderEvent) => event.nativeEvent.pageX - from.current;
+  const movedBy = (event: GestureResponderEvent) =>
+    (event.nativeEvent.pageX - from.current) * direction;
 
   function follow(event: GestureResponderEvent) {
-    position.setValue(slideTo(movedBy(event), track));
+    position.setValue(slideTo(movedBy(event), track) * direction);
     setIsFull(isAtEnd(movedBy(event), track));
   }
 
@@ -53,20 +63,46 @@ export function SlideButton({ label, spoken, onDone }: SlideButtonProps) {
     if (isAtEnd(movedBy(event), track)) onDone();
   }
 
-  if (hasScreenReader) return <Button kind="main" label={spoken} onPress={onDone} />;
+  function press() {
+    if (confirm) setIsAsking(true);
+    else onDone();
+  }
 
+  if (isAsking && confirm && !disabled) {
+    return (
+      <>
+        <Button kind="main" label={confirm} onPress={onDone} />
+        <Button label="No, stay" onPress={() => setIsAsking(false)} />
+      </>
+    );
+  }
+  if (hasScreenReader) {
+    return <Button disabled={disabled} kind="main" label={spoken} onPress={press} />;
+  }
+
+  const knob = disabled
+    ? { back: colors.cardAlt, front: colors.textMuted }
+    : isFull
+      ? { back: colors.accent, front: colors.onAccent }
+      : { back: colors.text, front: colors.background };
   return (
     <View
       // For other tools, such as voice control or a switch.
-      accessibilityActions={[{ name: 'activate' }]}
+      accessibilityActions={disabled ? [] : [{ name: 'activate' }]}
       accessibilityLabel={spoken}
       accessibilityRole="button"
+      accessibilityState={{ disabled }}
       accessible
-      onAccessibilityAction={onDone}
+      onAccessibilityAction={press}
       onLayout={({ nativeEvent }) => setTrack(nativeEvent.layout.width - KNOB - 2 * EDGE)}
       style={[styles.track, { backgroundColor: colors.card }]}
     >
-      <AppText maxFontSizeMultiplier={1.5} style={styles.label} variant="strong">
+      <AppText
+        maxFontSizeMultiplier={1.5}
+        muted={disabled}
+        style={[styles.label, to === 'right' ? styles.labelRight : styles.labelLeft]}
+        variant="strong"
+      >
         {isFull ? 'Let go' : label}
       </AppText>
       <Animated.View
@@ -77,16 +113,14 @@ export function SlideButton({ label, spoken, onDone }: SlideButtonProps) {
         onResponderRelease={letGo}
         onResponderTerminate={goBack}
         onResponderTerminationRequest={() => false}
-        onStartShouldSetResponder={() => true}
+        onStartShouldSetResponder={() => !disabled}
         style={[
           styles.knob,
-          {
-            backgroundColor: isFull ? colors.accent : colors.text,
-            transform: [{ translateX: position }],
-          },
+          to === 'right' ? { left: EDGE } : { right: EDGE },
+          { backgroundColor: knob.back, transform: [{ translateX: position }] },
         ]}
       >
-        <Icon color={isFull ? colors.onAccent : colors.background} name="play" size={22} />
+        <Icon color={knob.front} name={icon} size={22} />
       </Animated.View>
     </View>
   );
@@ -94,12 +128,13 @@ export function SlideButton({ label, spoken, onDone }: SlideButtonProps) {
 
 const styles = StyleSheet.create({
   track: { minHeight: 64, justifyContent: 'center', borderRadius: radius.card },
-  label: { textAlign: 'center', paddingLeft: KNOB + EDGE, paddingRight: 12, paddingVertical: 8 },
+  label: { textAlign: 'center', paddingVertical: 8 },
+  labelRight: { paddingLeft: KNOB + EDGE, paddingRight: 12 },
+  labelLeft: { paddingRight: KNOB + EDGE, paddingLeft: 12 },
   knob: {
     position: 'absolute',
     top: EDGE,
     bottom: EDGE,
-    left: EDGE,
     width: KNOB,
     alignItems: 'center',
     justifyContent: 'center',

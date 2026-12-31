@@ -9,7 +9,7 @@ import { Icon } from './icon';
 
 const TABS = [
   { id: 'start', label: 'Start', page: '/' },
-  { id: 'bags', label: 'Bags', page: '/suitcase' },
+  { id: 'bags', label: 'Bags', page: '/bags' },
   { id: 'routines', label: 'Routines', page: '/routines' },
   { id: 'stats', label: 'Stats', page: '/tower' },
 ] as const;

@@ -1,27 +1,31 @@
-// The page during a lock: time left, packed apps, Phone and the parachute. There is no cancel button.
+// The page during a lock: time left, 15 more minutes, the packed apps, Phone and the way out. There is no cancel button.
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppIcon } from '@/components/app-icon';
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
+import { Card } from '@/components/card';
 import { Icon } from '@/components/icon';
 import { Page } from '@/components/page';
-import { Sheet } from '@/components/sheet';
-import { endWithParachute } from '@/features/session/session-state';
+import { PixelText } from '@/components/pixel-text';
+import { SlideButton } from '@/components/slide-button';
+import { endWithParachute, extendSession } from '@/features/session/session-state';
 import type { InstalledApp } from '@/lib/api/app-list';
-import { getSuitcase, listApps, openApp, openPhone } from '@/lib/api/apps';
+import { getBags, listApps, openApp, openPhone } from '@/lib/api/apps';
 import { endTestLock, getLockStatus } from '@/lib/api/lock';
+import { spokenRemaining } from '@/lib/api/lock-status';
 import type { Session } from '@/lib/api/session-store';
 import { getSessions } from '@/lib/api/sessions';
 import { isTestVersion } from '@/lib/is-test-version';
-import { unlockTime } from '@/lib/rules/length';
-import { parachuteButton } from '@/lib/rules/parachutes';
+import { packedIn } from '@/lib/rules/bags';
+import { clockText, unlockTime } from '@/lib/rules/length';
+import { nextText } from '@/lib/rules/parachutes';
 import { useWhenOpened } from '@/lib/use-when-opened';
 import { radius } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
-import { CountdownRing } from './countdown-ring';
-import { HoldButton } from './hold-button';
+import { LongerCard } from './longer-card';
+import { SecondsCard } from './seconds-card';
 
 /** Time left, rounded up to whole seconds. The lock module keeps the real time. */
 function useRemaining(): number {
@@ -39,12 +43,11 @@ function useRemaining(): number {
 export function LockScreen({ session }: { session: Session }) {
   const colors = useThemeColors();
   const remainingMs = useRemaining();
-  const [packed] = useState(getSuitcase);
+  const [packed] = useState(() => packedIn(getBags()));
   const [names, setNames] = useState<InstalledApp[]>([]);
   const [parachutes, setParachutes] = useState(() => getSessions().parachutes());
-  const parachute = parachuteButton(parachutes);
-  const [isAsking, setIsAsking] = useState(false);
   const [message, setMessage] = useState('');
+  const { held } = parachutes;
 
   useEffect(() => {
     // Only screen readers need the names, so the page doesn't wait for them.
@@ -56,12 +59,13 @@ export function LockScreen({ session }: { session: Session }) {
     setMessage(openApp(app) ? '' : 'This app could not be opened.');
   }
 
-  function leaveEarly() {
+  /** Runs something that changes the lock, and says so if it didn't work. */
+  function attempt(change: () => void, failed: string) {
     try {
-      endWithParachute();
+      change();
+      setMessage('');
     } catch {
-      setIsAsking(false);
-      setMessage('The parachute could not be used. The lock is still running.');
+      setMessage(failed);
     }
   }
 
@@ -69,86 +73,117 @@ export function LockScreen({ session }: { session: Session }) {
     <Page
       footer={
         <>
-          <Button
-            disabled={parachute.isOff}
-            label={parachute.label}
-            onPress={() => setIsAsking(true)}
+          <SlideButton
+            confirm="Yes, end the session"
+            disabled={held < 1}
+            icon="parachute"
+            label={held < 1 ? 'No parachute left' : 'Slide to exit'}
+            onDone={() =>
+              attempt(
+                endWithParachute,
+                'The parachute could not be used. The lock is still running.',
+              )
+            }
+            spoken={held < 1 ? 'No parachute left' : 'End early with 1 parachute'}
+            to="left"
           />
-          <AppText muted style={styles.center}>
-            {parachute.note}
+          <AppText accessibilityLiveRegion="polite" muted={message === ''} style={styles.center}>
+            {message ||
+              (held < 1
+                ? nextText(parachutes)
+                : 'This uses 1 parachute. There is no other way out.')}
           </AppText>
+          <View style={styles.apps}>
+            <View style={[styles.light, { backgroundColor: colors.accent }]} />
+            {packed.map((app) => (
+              <Pressable
+                accessibilityLabel={`Open ${names.find(({ id }) => id === app)?.name ?? 'packed app'}`}
+                accessibilityRole="button"
+                key={app}
+                onPress={() => open(app)}
+                style={[styles.app, { backgroundColor: colors.card }]}
+              >
+                <AppIcon app={app} />
+              </Pressable>
+            ))}
+            <Pressable
+              accessibilityLabel="Open Phone"
+              accessibilityRole="button"
+              onPress={openPhone}
+              style={[styles.app, styles.phone, { backgroundColor: colors.cardAlt }]}
+            >
+              <Icon color={colors.text} name="phone" size={24} />
+            </Pressable>
+          </View>
           {isTestVersion ? <Button label="End test lock" onPress={endTestLock} small /> : null}
         </>
       }
     >
-      <View style={styles.top}>
-        <View style={[styles.light, { backgroundColor: colors.accent }]} />
-        <AppText accessibilityRole="header" style={styles.fill} variant="label">
-          PHONE LOCKED
-        </AppText>
-        <AppText muted variant="label">
-          UNTIL {unlockTime(session.plannedEndAt, 0)}
-        </AppText>
-      </View>
-
-      <View style={styles.middle}>
+      <View style={styles.name}>
         {session.routineName ? (
-          <AppText style={styles.center} variant="title">
+          <AppText accessibilityRole="header" style={styles.center} variant="title">
             {session.routineName}
           </AppText>
-        ) : null}
-        <CountdownRing remainingMs={remainingMs} totalMs={session.plannedMinutes * 60_000} />
+        ) : (
+          <PixelText label="Phone locked" square={3.5} text="FOCUS" />
+        )}
       </View>
-
-      <View style={styles.apps}>
-        {packed.map((app) => (
-          <Pressable
-            accessibilityLabel={`Open ${names.find(({ id }) => id === app)?.name ?? 'packed app'}`}
-            accessibilityRole="button"
-            key={app}
-            onPress={() => open(app)}
-            style={[styles.app, { backgroundColor: colors.card }]}
-          >
-            <AppIcon app={app} />
-          </Pressable>
-        ))}
-        <Pressable
-          accessibilityLabel="Open Phone"
-          accessibilityRole="button"
-          onPress={openPhone}
-          style={[styles.app, { backgroundColor: colors.card }]}
-        >
-          <Icon color={colors.text} name="phone" size={24} />
-        </Pressable>
+      <Card
+        accessibilityLabel={spokenRemaining(remainingMs)}
+        accessibilityRole="timer"
+        accessible
+        style={styles.clock}
+      >
+        <PixelText square={16} text={clockText(Math.floor(remainingMs / 60_000))} />
+      </Card>
+      <View style={styles.row}>
+        <SecondsCard
+          remainingMs={remainingMs}
+          totalMs={(session.plannedMinutes + session.addedMinutes) * 60_000}
+        />
+        {session.isFromRoutine ? null : (
+          <LongerCard
+            added={session.addedMinutes}
+            onLonger={() => attempt(extendSession, 'The lock could not be made longer.')}
+          />
+        )}
       </View>
-      <AppText accessibilityLiveRegion="polite" muted={message === ''} style={styles.center}>
-        {message ||
-          (packed.length > 0
-            ? 'Tap an app to open it. Phone always works.'
-            : 'Phone always works.')}
-      </AppText>
-
-      <Sheet onClose={() => setIsAsking(false)} title="End early?" visible={isAsking}>
-        <AppText>This uses 1 parachute. Hold the button until it is full, then let go.</AppText>
-        <HoldButton label="Hold to end" onDone={leaveEarly} />
-        <Button kind="dark" label="Stay focused" onPress={() => setIsAsking(false)} />
-      </Sheet>
+      <View style={styles.row}>
+        <Card accessible style={styles.info}>
+          <AppText maxFontSizeMultiplier={1.5} muted variant="label">
+            ENDS
+          </AppText>
+          <AppText maxFontSizeMultiplier={1.5} variant="title">
+            {unlockTime(session.plannedEndAt, 0)}
+          </AppText>
+        </Card>
+        <Card accessibilityLabel={`Parachutes left: ${held}`} accessible style={styles.info}>
+          <Icon color={colors.text} name="parachute" size={24} />
+          <AppText maxFontSizeMultiplier={1.5} variant="strong">
+            {held}
+          </AppText>
+        </Card>
+      </View>
     </Page>
   );
 }
 
 const styles = StyleSheet.create({
-  top: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  light: { width: 8, height: 8, borderRadius: 4 },
-  fill: { flex: 1 },
   center: { textAlign: 'center' },
-  middle: { flexGrow: 1, justifyContent: 'center', gap: 16, paddingVertical: 12 },
-  apps: { flexDirection: 'row', justifyContent: 'center', gap: 10 },
+  name: { minHeight: 40, alignItems: 'center', justifyContent: 'center' },
+  clock: { minHeight: 144, justifyContent: 'center' },
+  row: { flexDirection: 'row', gap: 8 },
+  info: { flex: 1, minHeight: 84, flexDirection: 'column', justifyContent: 'center', gap: 4 },
+  apps: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  light: { width: 8, height: 8, borderRadius: 4, marginRight: 2 },
   app: {
+    // Smaller with 6 apps on a narrow phone.
+    flexShrink: 1,
     width: 54,
     height: 54,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.button,
   },
+  phone: { borderRadius: radius.pill },
 });

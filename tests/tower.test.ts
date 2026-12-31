@@ -3,6 +3,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 
 import { createTower } from '@/lib/api/tower-store';
 import type { Db } from '@/lib/db/db';
+import { spokenWeek } from '@/lib/rules/tower';
 
 import { testDb } from './helpers/test-db';
 
@@ -77,10 +78,15 @@ it('says why a lock under 5 minutes builds nothing', () => {
     `INSERT INTO focus_sessions (id, source, status, planned_minutes, focused_seconds, started_at, planned_end_at, local_date)
      VALUES ('a', 'dial', 'completed', 4, 240, '2027-01-06T08:00Z', '2027-01-06T08:04Z', '2027-01-06')`,
   );
-  expect(tower().after('a')).toMatchObject({
-    title: 'Locks of 5 minutes or more count for your streak',
+  expect(tower().result('a')).toMatchObject({
+    todayMinutes: 4,
+    streak: 0,
+    note: 'Locks of 5 minutes or more count for your streak',
     newDay: null,
   });
+  // Made longer during the lock, so it was long enough after all.
+  db.run('UPDATE focus_sessions SET added_minutes = 15');
+  expect(tower().result('a').note).toBeNull();
 });
 
 it('gives the streak for the top of the pages', () => {
@@ -105,35 +111,52 @@ it('saves waiting endings before it reads', () => {
   sync.mockImplementationOnce(() => save('late', '2027-01-06', 25));
   expect(tower().read().floors).toHaveLength(1);
   sync.mockImplementationOnce(() => save('later', '2027-01-06', 25));
-  expect(tower().after('later')).not.toBeNull();
+  expect(tower().result('later').todayMinutes).toBe(50);
 });
 
-it('tells the first finished session of a day which floor it built', () => {
+it('shows today, the streak and this week after a session', () => {
+  // 6 January 2027 is a Wednesday, 3 January a Sunday.
+  save('x', '2027-01-03', 45);
   save('a', '2027-01-05', 45);
   save('b', '2027-01-06', 45);
-  expect(tower().after('b')).toEqual({
-    title: 'Floor 2 added to your Tower',
-    streak: 'Streak: 2 days',
-    newDay: '2027-01-06',
-  });
+  save('c', '2027-01-06', 20, 'parachute');
+  const result = tower().result('b');
+  expect(result).toMatchObject({ todayMinutes: 65, streak: 2, note: null, newDay: '2027-01-06' });
+  expect(result.week.map(({ letter }) => letter).join('')).toBe('MTWTFSS');
+  expect(result.week.map(({ counts }) => counts)).toEqual([
+    false,
+    true,
+    true,
+    false,
+    false,
+    false,
+    false,
+  ]);
+  expect(result.week.findIndex(({ isToday }) => isToday)).toBe(2);
+  expect(spokenWeek(result.week)).toBe('Days that count this week: Tuesday, Wednesday');
+  expect(tower().result('c').newDay).toBeNull();
 });
 
-it('tells a later one that the floor is already built', () => {
+it('starts the week on Monday, also on a Sunday', () => {
+  now = new Date(2027, 0, 10, 12);
+  const { week } = tower().result('none');
+  expect(week[0]?.day).toBe('2027-01-04');
+  expect(week[6]).toMatchObject({ day: '2027-01-10', isToday: true });
+  expect(spokenWeek(week)).toBe('Days that count this week: none');
+});
+
+it('counts today by the calendar, also after midnight', () => {
   save('a', '2027-01-06', 45);
-  save('b', '2027-01-06', 45);
-  expect(tower().after('b')).toEqual({
-    title: "Today's floor is already built",
-    streak: 'Streak: 1 day',
-    newDay: null,
-  });
   now = new Date(2027, 0, 7, 0, 30);
-  expect(tower().after('b')?.title).toBe("That day's floor is already built");
+  expect(tower().result('a')).toMatchObject({ todayMinutes: 0, streak: 1 });
 });
 
-it('shows no floor after a parachute, an interruption or an unknown session', () => {
-  save('a', '2027-01-06', 20, 'parachute');
-  save('b', '2027-01-06', 20, 'interrupted');
-  expect([tower().after('a'), tower().after('b'), tower().after('c')]).toEqual([null, null, null]);
+it('says when the session earned a parachute', () => {
+  save('a', '2027-01-06', 45);
+  db.run(
+    "INSERT INTO parachute_events (id, change, reason, session_id, earned_on) VALUES ('s', 1, 'streak', 'a', '2027-01-06')",
+  );
+  expect(tower().result('a').note).toBe('You earned a parachute for 7 days in a row');
 });
 
 it('reads 400 floors', () => {

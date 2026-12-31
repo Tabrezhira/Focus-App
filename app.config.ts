@@ -14,7 +14,7 @@ const fontFamily = (name: string, folder: string, weights: Record<number, string
 const config: ExpoConfig = {
   name: isDaily ? 'Focus App' : 'Focus App Test',
   slug: 'focus-app',
-  version: '0.5.0',
+  version: '0.6.0',
   orientation: 'portrait',
   icon: './assets/images/icon.png',
   scheme: isDaily ? 'focusapp' : 'focusapp-test',
@@ -23,7 +23,7 @@ const config: ExpoConfig = {
   android: {
     // Separate IDs let both versions sit side by side with separate data.
     package: isDaily ? 'app.focus.personal' : 'app.focus.personal.test',
-    versionCode: 5,
+    versionCode: 6,
     // Keeps focus history out of Google's cloud backup.
     allowBackup: false,
     // The light vibration while choosing a length.

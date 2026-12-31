@@ -4,6 +4,7 @@ import {
   clearEnding,
   clearStart,
   endWithParachute,
+  extendLock,
   getEndings,
   getLockStatus,
   getStarts,
@@ -22,7 +23,11 @@ export function getSessions() {
     lock: {
       start: startLock,
       resume: resumeLock,
-      runningId: () => getLockStatus().id,
+      running: () => {
+        const { id, addedMinutes } = getLockStatus();
+        return id === null ? null : { id, addedMinutes };
+      },
+      extend: extendLock,
       endWithParachute,
       listEndings: getEndings,
       clearEnding,

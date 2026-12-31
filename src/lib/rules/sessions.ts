@@ -1,4 +1,5 @@
 // Rules for how a session counts once it has ended.
+import { spokenLength } from './length';
 
 /** How a lock can end. */
 export type EndReason = 'completed' | 'parachute' | 'interrupted';
@@ -32,25 +33,28 @@ export function localDay(date: Date): string {
   return parts.map((n) => String(n).padStart(2, '0')).join('-');
 }
 
-/** What the result page says about an ended session. */
+/** What the Done page says about an ended session. */
 export function resultText(session: { status: EndReason; focusedSeconds: number }): {
   title: string;
-  time: string;
+  /** Big, for example 45. */
+  minutes: string;
   detail: string;
 } {
-  const minutes = Math.floor(session.focusedSeconds / 60);
-  const time = minutes < 1 ? 'Under 1 min' : `${minutes} min`;
-  return {
-    completed: { title: 'Session complete', time, detail: 'Your phone is unlocked.' },
-    parachute: {
-      title: 'Ended early',
-      time,
-      detail: 'You used a parachute. Your phone is unlocked.',
-    },
-    interrupted: {
-      title: 'Session interrupted',
-      time,
-      detail: 'The lock was turned off in settings.',
-    },
+  const whole = Math.floor(session.focusedSeconds / 60);
+  const detail = {
+    completed: 'Your phone is unlocked.',
+    parachute: 'You used a parachute. Your phone is unlocked.',
+    interrupted: 'The lock was turned off in settings.',
   }[session.status];
+  return {
+    title: session.status === 'completed' ? 'DONE' : 'ENDED',
+    minutes: whole < 1 ? '<1' : String(whole),
+    detail,
+  };
+}
+
+/** The text for Android's share window. */
+export function shareText(focusedSeconds: number, streak: number): string {
+  const focused = `${spokenLength(Math.floor(focusedSeconds / 60))} focused.`;
+  return streak === 0 ? focused : `${focused} ${streak} ${streak === 1 ? 'day' : 'days'} in a row.`;
 }

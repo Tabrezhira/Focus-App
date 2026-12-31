@@ -44,6 +44,7 @@ interface FocusLockNative {
   resumeLock(): void;
   getStatus(): unknown;
   endWithParachute(id: string): boolean;
+  extendLock(id: string): boolean;
   getEndings(): unknown;
   clearEnding(id: string): void;
   getStarts(): unknown;
@@ -85,6 +86,11 @@ export function getLockStatus(): LockStatus {
 /** Ends the lock with a parachute. False if it had already ended by itself. */
 export function endWithParachute(id: string): boolean {
   return native.endWithParachute(id);
+}
+
+/** Makes the lock 15 minutes longer. False if it had already ended by itself. */
+export function extendLock(id: string): boolean {
+  return native.extendLock(id);
 }
 
 /** Reads how locks ended that the app has not saved yet. */

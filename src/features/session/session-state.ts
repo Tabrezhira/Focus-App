@@ -3,7 +3,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 
 import { getLockStatus } from '@/lib/api/lock';
 import { getRoutines } from '@/lib/api/routines';
-import type { EndedSession, Session } from '@/lib/api/session-store';
+import type { EndedSession, Session, UsedBag } from '@/lib/api/session-store';
 import { getSessions } from '@/lib/api/sessions';
 import { getSettings } from '@/lib/api/settings';
 import { useWhenOpened } from '@/lib/use-when-opened';
@@ -21,7 +21,7 @@ function read(before?: SessionState): SessionState {
   const active = sessions.active();
   // Not taken here if a lock is running: it may end at this very moment, and its result would be lost.
   if (active) return { active, ended: null };
-  // A result stays until Done is tapped, or until a new lock starts.
+  // A result stays until it is closed, or until a new lock starts.
   return { active, ended: sessions.takeEnded() ?? before?.ended ?? null };
 }
 
@@ -66,8 +66,14 @@ export function useWatchLock(): void {
 }
 
 /** Starts a lock. Throws if the phone refuses. */
-export function startSession(minutes: number, packedApps: number): void {
-  getSessions().start(minutes, packedApps);
+export function startSession(minutes: number, bag: UsedBag): void {
+  getSessions().start(minutes, bag);
+  change(read(state));
+}
+
+/** Makes the lock 15 minutes longer. Throws if it can't be. */
+export function extendSession(): void {
+  getSessions().extend();
   change(read(state));
 }
 

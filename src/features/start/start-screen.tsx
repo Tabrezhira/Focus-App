@@ -12,8 +12,9 @@ import { Ruler } from '@/components/ruler';
 import { SlideButton } from '@/components/slide-button';
 import { TopBar } from '@/components/top-bar';
 import { startSession } from '@/features/session/session-state';
-import { getSuitcase } from '@/lib/api/apps';
+import { getBags } from '@/lib/api/apps';
 import { getSettings } from '@/lib/api/settings';
+import { bagText, packedIn } from '@/lib/rules/bags';
 import {
   clockText,
   MAX_MINUTES,
@@ -45,14 +46,15 @@ export function StartScreen() {
   const now = useNow();
   const acceptsTap = useTapGuard();
   const [minutes, setLength] = useState(() => getSettings().lastMinutes());
-  const [packed, setPacked] = useState(getSuitcase);
+  const [bags, setBags] = useState(getBags);
+  const packed = packedIn(bags);
   const [jumps, setJumps] = useState(0);
   const [isCustom, setIsCustom] = useState(false);
   const [failed, setFailed] = useState(false);
 
   // The bag can change on another page, and an app in it can be uninstalled.
-  useFocusEffect(useCallback(() => setPacked(getSuitcase()), []));
-  useWhenOpened(() => setPacked(getSuitcase()));
+  useFocusEffect(useCallback(() => setBags(getBags()), []));
+  useWhenOpened(() => setBags(getBags()));
   useEffect(prepareClick, []);
 
   function change(wanted: number) {
@@ -71,7 +73,7 @@ export function StartScreen() {
   function start() {
     if (!acceptsTap()) return;
     try {
-      startSession(minutes, packed.length);
+      startSession(minutes, { number: bags.chosen, apps: packed.length });
     } catch {
       setFailed(true);
     }
@@ -94,10 +96,7 @@ export function StartScreen() {
             spoken={`Start ${spokenLength(minutes).replace(/s\b/g, '')} lock`}
           />
           <AppText muted style={styles.center}>
-            {`${opensText(now, minutes)}. You can’t cancel once it starts.`}
-            {packed.length === 0
-              ? ' Your bag is empty, so only Phone, Clock and Settings work.'
-              : ''}
+            {`${bagText(bags.chosen, packed.length)}. ${opensText(now, minutes)}. You can’t cancel once it starts.`}
           </AppText>
         </>
       }

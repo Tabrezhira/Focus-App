@@ -1,4 +1,4 @@
-// The app's numbers and name, made of squares: 5 high and 3 wide.
+// The app's numbers and name, made of squares: 5 high and mostly 3 wide.
 
 /** Every text is this many squares high. */
 export const PIXEL_HEIGHT = 5;
@@ -21,6 +21,9 @@ const drawings: Record<string, string> = {
   C: '### #.. #.. #.. ###',
   U: '#.# #.# #.# #.# ###',
   S: '### #.. ### ..# ###',
+  D: '##. #.# #.# #.# ##.',
+  E: '### #.. ### #.. ###',
+  N: '#...# ##..# #.#.# #..## #...#',
 };
 
 function rowsOf(character: string): string[] {

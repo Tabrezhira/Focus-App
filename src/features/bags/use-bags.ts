@@ -1,18 +1,19 @@
-// The packed apps and the apps to choose from.
+// The 3 bags and the apps to choose from.
 import { useEffect, useState } from 'react';
 
 import type { InstalledApp } from '@/lib/api/app-list';
-import { getSuitcase, listApps, saveSuitcase } from '@/lib/api/apps';
+import { chooseBag, getBags, listApps, saveBag } from '@/lib/api/apps';
 import { getLockStatus } from '@/lib/api/lock';
-import { addApp } from '@/lib/rules/suitcase';
+import { addApp, packedIn } from '@/lib/rules/bags';
 import { useWhenOpened } from '@/lib/use-when-opened';
 
-/** Reads the Suitcase and saves each change at once. Both lists are read again when the app opens. */
-export function useSuitcase() {
-  const [packed, setPacked] = useState(getSuitcase);
+/** Reads the bags and saves each change at once. Everything is read again when the app opens. */
+export function useBags() {
+  const [bags, setBags] = useState(getBags);
   const [locked, setLocked] = useState(() => getLockStatus().id !== null);
   const [apps, setApps] = useState<InstalledApp[]>();
   const [failed, setFailed] = useState(false);
+  const packed = packedIn(bags);
 
   async function readApps() {
     try {
@@ -28,33 +29,41 @@ export function useSuitcase() {
   }, []);
 
   useWhenOpened(() => {
-    setPacked(getSuitcase());
+    setBags(getBags());
     setLocked(getLockStatus().id !== null);
     void readApps();
   });
 
-  function save(next: string[]) {
+  function change(save: () => void) {
     try {
-      saveSuitcase(next);
+      save();
     } catch {
       // A lock may have started, or an app may have just been uninstalled. Show what is really saved.
       setLocked(getLockStatus().id !== null);
     }
-    setPacked(getSuitcase());
+    setBags(getBags());
   }
 
   return {
+    chosen: bags.chosen,
     packed,
     locked,
     apps,
     failed,
     readApps,
-    /** Packs an app. False if the Suitcase is full. */
+    choose: (bag: number) => change(() => chooseBag(bag)),
+    /** Packs an app in the chosen bag. False if it is full. */
     add: (app: string): boolean => {
       const next = addApp(packed, app);
-      if (next) save(next);
+      if (next) change(() => saveBag(bags.chosen, next));
       return next !== null;
     },
-    remove: (app: string) => save(packed.filter((other) => other !== app)),
+    remove: (app: string) =>
+      change(() =>
+        saveBag(
+          bags.chosen,
+          packed.filter((other) => other !== app),
+        ),
+      ),
   };
 }

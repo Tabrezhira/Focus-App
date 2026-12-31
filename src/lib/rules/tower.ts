@@ -110,10 +110,34 @@ export function average(secondsByDay: ReadonlyMap<string, number>, today: string
   return Math.round(counted.reduce((sum, { minutes }) => sum + minutes, 0) / counted.length);
 }
 
-/** What the result page says about the floor of a finished session. */
-export function floorText(built: { number: number } | null, isToday: boolean): string {
-  if (built) return `Floor ${built.number} added to your Tower`;
-  return `${isToday ? "Today's" : "That day's"} floor is already built`;
+/** One day of this week on the Done page. */
+export interface WeekDay {
+  day: string;
+  letter: string;
+  counts: boolean;
+  isToday: boolean;
+}
+
+/** This week from Monday to Sunday, with the days that count for the streak. */
+export function thisWeek(floors: string[], today: string): WeekDay[] {
+  const [year, month, date] = parts(today);
+  // Sunday is 0, but it is the last day of the week here.
+  const sinceMonday = (new Date(year, month - 1, date).getDay() + 6) % WEEK;
+  return Array.from({ length: WEEK }, (_, index) => {
+    const day = daysBefore(today, sinceMonday - index);
+    return {
+      day,
+      letter: (WEEKDAYS[(index + 1) % WEEK] ?? '').charAt(0),
+      counts: floors.includes(day),
+      isToday: day === today,
+    };
+  });
+}
+
+/** This week for a screen reader. */
+export function spokenWeek(week: WeekDay[]): string {
+  const names = week.flatMap(({ counts }, i) => (counts ? [WEEKDAYS[(i + 1) % WEEK]] : []));
+  return `Days that count this week: ${names.join(', ') || 'none'}`;
 }
 
 /** How tall each bar is, from 0 to 1. Compared with at least an hour, so one short session doesn't look huge. */

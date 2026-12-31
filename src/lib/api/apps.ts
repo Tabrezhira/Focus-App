@@ -1,14 +1,15 @@
-// The Suitcase and the apps on the phone.
+// The 3 bags and the apps on the phone.
 import { requireNativeModule } from 'expo';
-import { z } from 'zod';
 
+import { parseBags, type Bags } from '../rules/bags';
 import { parseApps, type InstalledApp } from './app-list';
 
 interface AppsNative {
   listApps(): Promise<unknown>;
   getAppIcon(app: string): Promise<string>;
-  getSuitcase(): unknown;
-  saveSuitcase(apps: string[]): void;
+  getBags(): unknown;
+  saveBag(bag: number, apps: string[]): void;
+  chooseBag(bag: number): void;
   openApp(app: string): boolean;
   openPhone(): void;
 }
@@ -25,14 +26,19 @@ export function getAppIcon(app: string): Promise<string> {
   return native.getAppIcon(app);
 }
 
-/** Reads the packed apps. Uninstalled ones are left out. */
-export function getSuitcase(): string[] {
-  return z.array(z.string()).parse(native.getSuitcase());
+/** Reads all bags and which one is chosen. Uninstalled apps are left out. */
+export function getBags(): Bags {
+  return parseBags(native.getBags());
 }
 
-/** Saves the packed apps. Throws if there are more than 4, or during a lock. */
-export function saveSuitcase(apps: string[]): void {
-  native.saveSuitcase(apps);
+/** Saves the apps in a bag. Throws if there are more than 6, or during a lock. */
+export function saveBag(bag: number, apps: string[]): void {
+  native.saveBag(bag, apps);
+}
+
+/** Chooses the bag that the next lock uses. Throws during a lock. */
+export function chooseBag(bag: number): void {
+  native.chooseBag(bag);
 }
 
 /** Opens an app. False if it can't be opened. */

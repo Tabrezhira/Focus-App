@@ -7,9 +7,10 @@ import { AllowAccessScreen } from '@/features/allow-access/allow-access-screen';
 import { usePermissions } from '@/features/allow-access/use-permissions';
 import { StartScreen } from '@/features/start/start-screen';
 import { LockScreen } from '@/features/lock/lock-screen';
-import { ResultScreen } from '@/features/session/result-screen';
+import { DoneScreen } from '@/features/session/done-screen';
 import { closeResult, useSessionState } from '@/features/session/session-state';
-import { getSuitcase } from '@/lib/api/apps';
+import { getBags } from '@/lib/api/apps';
+import { packedIn } from '@/lib/rules/bags';
 import { allOn, homePage, mustAsk } from '@/lib/rules/setup';
 import { AlwaysBlack } from '@/theme/use-theme-colors';
 
@@ -26,8 +27,8 @@ export default function Home() {
 
   function continueFromAccess() {
     setIsAsking(false);
-    // An empty Suitcase means this is probably the first time.
-    if (getSuitcase().length === 0) router.push('/suitcase');
+    // An empty bag means this is probably the first time.
+    if (packedIn(getBags()).length === 0) router.push('/bags');
   }
 
   function seeTower() {
@@ -45,10 +46,10 @@ export default function Home() {
     );
   }
   if (page === 'result' && ended) {
-    // The Tower can't open while a phone setting is off, so then there is only Done.
+    // The Tower can't open while a phone setting is off, so then the streak can't be tapped.
     return (
       <AlwaysBlack value>
-        <ResultScreen key={ended.id} onSeeTower={ready ? seeTower : undefined} session={ended} />
+        <DoneScreen key={ended.id} onSeeTower={ready ? seeTower : undefined} session={ended} />
       </AlwaysBlack>
     );
   }

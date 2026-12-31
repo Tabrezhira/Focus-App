@@ -116,7 +116,7 @@ export function EditRoutineScreen({ routine }: { routine?: Routine }) {
         <TimeButton label="End time" onChange={(end) => edit({ end })} time={draft.end} />
       </View>
 
-      <AppText muted>Uses the apps in your Suitcase.</AppText>
+      <AppText muted>Uses the bag that is open on the Bags page when it starts.</AppText>
 
       {routine ? (
         <Sheet onClose={() => setIsAsking(false)} title="Delete this routine?" visible={isAsking}>
