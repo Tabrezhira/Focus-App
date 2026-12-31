@@ -112,6 +112,24 @@ Batch 0 tests blocking first because it is the biggest risk. If it isn't reliabl
 | 2026-12-29 | Start session and the bottom bar ignore taps in the first half second after their page appears | A double tap must never start a lock that can't be cancelled |
 | 2026-12-29 | The bottom bar is our own small part, not a library's tabs | The start page must keep deciding between Lock screen, result and dial |
 | 2026-12-29 | Only Usage access and Display over other apps can end a lock when turned off | Owner. Blocking works without the other two |
+| 2026-12-31 | `focus_sessions` already accepts the source `pomodoro` | The table is rebuilt only once for version 2 |
+| 2026-12-31 | Links between tables are off while the tables change, and checked before each step is saved | Dropping a table would empty every link to it |
+| 2026-12-31 | The slide button starts the lock when the finger lifts | A button that disappears under a finger makes the app miss the next tap |
+
+## Batch 5: review and phone check, 2026-12-31
+
+A separate review found no way to lose data and 7 smaller points. All are fixed: the slider could stop between lines or fight a fast finger, minutes at 12 hours, lost minutes after passing 12 hours, a double tap through a closing sheet, weak contrast of lines and ticks, and the missing row count in the data update.
+
+The phone showed one more fault: the slider grew without end and pushed the cards off the page. Fixed.
+
+Checked without sound on the owner's phone, in the test version:
+- Updated over the old test version with its data: 65 sessions, the floor, parachute, 4 packed apps and last length stayed.
+- Cards, arrows, held arrow, fast drags, Custom up to 12:00 and back. The clock, slider and card always agreed.
+- Two half slides started nothing, a full slide started one lock.
+- Lock page, blocked Calculator, packed Play Store, "End test lock" and the result.
+- Dark and light, 150% text on a 360 dp wide screen.
+
+Not checked: clicks and vibration (the owner does that), a real screen reader (only the names it would read), a lock that finishes by itself, and a restart in this version.
 
 ## Batch 1 phone test, tasks 1 to 5
 Run over USB on 2026-12-29 with the test version.

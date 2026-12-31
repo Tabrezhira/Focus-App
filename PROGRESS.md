@@ -8,8 +8,8 @@ Current: Batch 5, new look and Start page · change docs/changes/batch-5-new-loo
 - [x] 5. Slide to start (102 to 104)
 - [x] 6. Start page: cards, slider, arrows, custom length (97 to 101)
 - [x] 7. New style on all other pages and over other apps (108, 110)
-- [ ] 8. Silent phone checks: both themes, 150% text, screen reader names, update from 0.4.0 (P rules)
-- [ ] 9. Separate review, fixes and docs
+- [x] 8. Silent phone checks: both themes, 150% text, screen reader names, update from 0.4.0 (P rules)
+- [x] 9. Separate review, fixes and docs
 - [ ] 10. Install the test version, owner tries it and approves. Then version 0.5.0
 Last update: 2026-12-31 · branch feat/v2-new-look, not pushed
 
@@ -21,7 +21,7 @@ Last update: 2026-12-31 · branch feat/v2-new-look, not pushed
 
 Notes:
 - **The owner skipped the remaining sound checks, the overnight routine and the parachute in a routine.** docs/DEVELOPMENT.md lists what was not seen on a phone. Never run sound tests yourself.
-- The test version on the phone is the approved one (code of c685a33, still labelled 0.3.0). Switched-off test alarms named FocusTest are still in its Clock app: delete only those. The 06:00 alarm is the owner's.
+- The test version on the phone is Batch 5, labelled 0.5.0. Switched-off test alarms named FocusTest are still in its Clock app: delete only those. The 06:00 alarm is the owner's.
 - After a restart the phone's USB answers only once the PIN is entered.
 - The daily version 0.4.0 (commit 358538a, dist/focus-app.apk) is on the phone next to the test version, with its 4 permissions on, and published on GitHub. Never install 0.1.0: it has the double tap problem.
 - android/ is the daily variant. Run `pnpm build` before installing a test version again.

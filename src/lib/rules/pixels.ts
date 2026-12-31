@@ -6,7 +6,7 @@ export const PIXEL_HEIGHT = 5;
 // One word for each row, from top to bottom. A # is a square.
 const drawings: Record<string, string> = {
   0: '### #.# #.# #.# ###',
-  1: '..# ..# ..# ..# ..#',
+  1: '##. .#. .#. .#. ###',
   2: '### ..# ### #.. ###',
   3: '### ..# ### ..# ###',
   4: '#.# #.# ### ..# ..#',

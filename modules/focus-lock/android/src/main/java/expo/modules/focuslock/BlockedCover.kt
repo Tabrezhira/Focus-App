@@ -84,7 +84,7 @@ class BlockedCover(private val context: Context, private val remainingMs: () -> 
     addView(text("You're focusing until $untilText.", 16f, OverlayStyle.MUTED, style.textFont, Typeface.NORMAL))
   }
 
-  private fun closeButton() = text("Close", 16f, OverlayStyle.ON_ACCENT, style.numberFont, Typeface.BOLD).apply {
+  private fun closeButton() = text("Close", 16f, OverlayStyle.ON_ACCENT, style.textFont, Typeface.BOLD).apply {
     val shape = GradientDrawable().apply {
       cornerRadius = dp(16).toFloat()
       setColor(OverlayStyle.ACCENT)

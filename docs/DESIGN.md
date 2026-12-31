@@ -12,7 +12,7 @@ Status: Draft 2 · 2026-12-29
 | Page | Route | Batch | Wireframe |
 |---|---|---|---|
 | Allow access | `/`, and `/allow-access` from Settings | 1 | `customer-allow-access` |
-| Focus dial | `/` | 1 | `customer-focus-dial` |
+| Start | `/` | 5 | `design/v2-pages.html` |
 | Suitcase | `/suitcase` | 1 | `customer-suitcase` |
 | Lock screen | `/` | 1 | `customer-lock-screen` |
 | Blocked app | shown over the blocked app | 1 | `customer-blocked-app` |
@@ -25,13 +25,14 @@ Status: Draft 2 · 2026-12-29
 There are no admin pages, web pages or `/dev` page. Progress is in `PROGRESS.md`.
 
 ## Navigation
-- Bottom bar with Focus, Tower and Routines. A tab appears only when its batch is done. Settings opens from the gear at the top.
+- Bottom bar with Start, Bags, Routines and Stats. The top bar has the streak, the parachutes and Settings.
 - During a lock, the Lock screen replaces everything in the app.
 
 ## Look
 - **Fonts:** Space Grotesk for text, JetBrains Mono for numbers and small labels. Both are packed inside the app.
-- **Colors:** off-white, near-black and one orange accent, in light and dark. Values are in `ui-theme/theme.json`.
-- **Feel:** a physical instrument. The dial has ticks, a click sound and a light vibration. Sound can be turned off.
+- **Colors:** warm cream or dark brown with one orange accent. Pages during and after a lock are black. Values are in `ui-theme/theme.json`.
+- **Numbers:** big numbers are made of squares, 3 wide and 5 high (`src/lib/rules/pixels.ts`).
+- **Feel:** a physical instrument. The slider has lines, a click sound and a light vibration. Sound can be turned off.
 
 ### Changes from the mockup, for readability
 - Text on orange is near-black, not white.
@@ -43,9 +44,9 @@ There are no admin pages, web pages or `/dev` page. Progress is in `PROGRESS.md`
 - Every page has loading, empty and error states where they can happen.
 - Everything works at 360 dp wide and with larger system text.
 - Never use color alone to show a state.
-- The dial also works with the step buttons.
+- The slider also works with arrows, and the slide to start is a normal button for a screen reader.
 - Respect the phone's setting for less animation.
 - English only.
 
 ## Components
-Button, icon button, card, bottom sheet, switch, stepper, dial, app row, permission step, hold-to-confirm button, countdown ring, tower, bar chart, day picker, time field, empty state, message bar.
+Button, icon button, card, bottom sheet, switch, ruler with arrows, length card, slide button, square numbers, app row, permission step, hold-to-confirm button, countdown ring, tower, bar chart, day picker, time field, empty state, message bar.
