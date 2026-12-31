@@ -12,7 +12,9 @@ Current: Batch 8, Pomodoro · change docs/changes/batch-8-pomodoro/, approved by
 - [x] Routines like the owner's video: big times on top, folder tabs, tall switch, times that build up (rules 218 to 221). Checked on the phone
 - [x] The same motion on Start, Bags, Routines and Stats (rules 222 to 224). The main pages are now tabs in `src/app/(tabs)`. Checked on the phone
 - [x] Bags fits on the screen and no longer scrolls under a finger (rule 225). Checked on the phone
-- [x] Separate review of everything since 850ed1b (rules 209 to 225): 5 findings, all fixed (rule 226). Next: the restart in a break, with the owner
+- [x] Separate review of everything since 850ed1b (rules 209 to 225): 5 findings, all fixed (rule 226).
+- [x] Restart in a Pomodoro break with the owner, sound off: the break went on and the phone locked again after it
+- [ ] A break that ends while the screen is off: tried on 2027-01-01, but the screen was turned on again before the break ended
 - [ ] The owner tries Pomodoro and smooth motion in the test version and approves
 
 Last update: 2027-01-01 · branch feat/v2-new-look, not pushed
