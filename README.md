@@ -188,12 +188,9 @@ Everything stays on your phone. The normal version doesn't have Android's intern
 
 ## Install it
 
-> [!IMPORTANT]
-> The newest file on the Releases page is **0.4.0, which still has the old look**. It has locks, 4 packed apps, routines and the floating timer. Pomodoro, the 3 bags, shields, the new stats and the new look are in the code here (0.8.0) and not in a download yet. You can [build it yourself](#for-developers).
-
 You need a 64-bit ARM phone with Android 10 or newer.
 
-1. Open [Releases](https://github.com/Tabrezhira/Focus-App/releases) on your phone and download `focus-app-0.4.0.apk`.
+1. Open [Releases](https://github.com/Tabrezhira/Focus-App/releases) on your phone and download `focus-app-0.8.0.apk`.
 2. Open the file. Android warns you because it isn't from the Play Store, and asks if you want to allow it.
 3. Open Focus App and turn on the 4 permissions it shows you.
 4. Pack your apps, and try a **5-minute lock first**.
@@ -202,7 +199,7 @@ You need a 64-bit ARM phone with Android 10 or newer.
 > The lock is meant to be hard to leave. Pack the apps you might really need before you start.
 
 > [!NOTE]
-> 0.4.0 is an early version, tried on one phone only: a Samsung Galaxy A17 with Android 17. The locks were tested there with a separate test version made from the same code. This exact file was installed and opened there.
+> 0.8.0 is an early version, tried on one phone only: a Samsung Galaxy A17 with Android 17. The locks and Pomodoro were tested there with a separate test version made from the same code. This exact file has not been installed on a phone yet. It installs over 0.4.0 and is made to keep your data, but you can't go back to an older version without losing it.
 
 ## Questions
 
