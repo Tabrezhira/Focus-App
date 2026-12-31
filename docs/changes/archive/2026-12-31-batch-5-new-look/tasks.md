@@ -11,4 +11,4 @@ Each task starts with its failing test. Numbers are the rules in `specs.md`.
 - [x] 7. New style on all other pages and over other apps (108, 110)
 - [x] 8. Silent phone checks: both themes, 150% text, screen reader names, update from 0.4.0 (P rules)
 - [x] 9. Separate review, fixes and docs
-- [ ] 10. Install the test version, owner tries it and approves. Then version 0.5.0
+- [x] 10. Install the test version, owner tries it and approves. Then version 0.5.0

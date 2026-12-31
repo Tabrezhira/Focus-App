@@ -4,7 +4,7 @@ From Batch 2, approved by the owner on 2026-12-29. **P** means the rule is also 
 The numbers are kept from the change folder, because tests and commits refer to them.
 
 ## Tower
-34. **One floor for each day with a finished session, newest on top.** Example: finished sessions on 3, 4 and 6 January → 3 floors, and Floor 3 (6 January) is on top. P
+34. **One floor for each day with a finished session of 5 minutes or more (rule 105), newest on top.** Example: finished sessions on 3, 4 and 6 January → 3 floors, and Floor 3 (6 January) is on top. P
 35. **A missed day never removes a floor.** It is not shown as a gap.
 36. **All floors can be reached by scrolling.** Example: 400 floors → the page still opens quickly, and Floor 1 is at the bottom. P
 37. **The card says if today has its floor.** Example: "Today done", or "No floor yet today".
@@ -24,13 +24,13 @@ The numbers are kept from the change folder, because tests and commits refer to 
 45. **The first finished session of a day shows its floor and the streak.** Example: "Floor 6 added to your Tower" and "Streak: 6 days".
 46. **A later one that day says "Today's floor is already built",** with the streak. If the session started yesterday, it says "That day's floor is already built". P
 47. **A session that ended early or was interrupted shows no floor and no streak.**
-48. **"See my Tower" closes the result and opens the Tower. "Done" goes to the dial.** With a permission turned off, there is only "Done", because the Tower can't open then. P
+48. **"See my Tower" closes the result and opens the Tower. "Done" goes to Start.** With a permission turned off, there is only "Done", because the Tower can't open then. P
 
 ## Moving around
-49. **The bottom bar has Focus, Tower and Routines,** on those three pages only (rule 80). The back button on the Tower goes to the dial. P
+49. Replaced by rule 106 in `start.md`. The back button on Stats goes to Start. P
 50. **The Tower can't be opened during a lock.** If a lock starts, the Lock screen shows. P
 51. **The Tower is up to date each time it opens,** also after midnight with the app still open.
-55. **A quick double tap never starts a lock.** Added after the review. Taps in the first half second after a page appears do nothing on "Start session" and the bottom bar. Example: double tap "Done" on a result → the dial shows, and no lock starts. P
+55. **A quick double tap never starts a lock.** Added after the review. Taps in the first half second after a page appears do nothing on "Slide to start" and the two bars. Example: double tap "Done" on a result → the Start page shows, and no lock starts. P
 
 ## Everywhere
 52. **A screen reader reads the tower, the numbers and the chart as text.** Example: "Monday, 45 minutes". Color is never the only sign. P

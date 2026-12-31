@@ -1,6 +1,6 @@
 # Batch 5: new look and Start page
 
-Status: Approved by the owner on 2026-12-31 · planned · 2026-12-31 · part of `docs/changes/v2-new-look/`
+Status: Done, approved by the owner on 2026-12-31 · version 0.5.0
 
 ## Why
 The first step to version 2. Every page gets the new style, and choosing a length gets faster.

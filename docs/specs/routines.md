@@ -35,7 +35,7 @@ The numbers are kept from the change folder, because tests and commits refer to 
 
 ## Everywhere
 79. **The phone's Clock app is always open and is not in the Suitcase list.** A ringing alarm can be stopped during any lock. This adds to rules 4 and 12. P
-80. **The bottom bar has Focus, Tower and Routines,** and the back button on Routines goes to the dial. This replaces the first part of rule 49. P
+80. Replaced by rule 106 in `start.md`. The back button on Routines goes to Start. P
 81. **Updating from Batch 2 keeps all data,** also during a lock. P
 82. **The new pages follow rules 52 and 53:** a screen reader reads days and switches as text, and everything fits at 360 dp with 150% text, in light and dark. P
 

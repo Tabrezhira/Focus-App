@@ -13,7 +13,7 @@ Status at the end of each line is `planned`, `building` or `done`.
 Android app for the owner, used without an account. The bottom bar has Start, Bags, Routines and Stats. The top bar has the streak, the parachutes and Settings.
 
 - Allow access (/, and /allow-access from Settings): shows a checklist of the permissions blocking needs, each with a tick when it is on · user can open the phone setting for each step · goes to Suitcase · Batch 1 · done
-- Start (/): shows the chosen length and when the phone opens again · user can tap 15 min, 45 min, 3 hours or Custom, move the slider, use the arrows and slide to start · goes to Lock screen, Bags, Routines, Stats or Settings · Batch 5 · building
+- Start (/): shows the chosen length and when the phone opens again · user can tap 15 min, 45 min, 3 hours or Custom, move the slider, use the arrows and slide to start · goes to Lock screen, Bags, Routines, Stats or Settings · Batch 5 · done
 - Suitcase (/suitcase, the Bags tab): shows the packed apps and a 0 to 4 counter · user can add or remove apps from a list of installed apps · goes to Start · Batch 1 · done
 - Lock screen (/): shows the countdown, unlock time and parachutes left · user can open a packed app or Phone, or hold 1.5 s to use a parachute · goes to Session complete · Batch 1 · done
 - Blocked app (shown over the blocked app): shows that the app is blocked and the time left · user can close it · goes to Lock screen · Batch 1 · done
