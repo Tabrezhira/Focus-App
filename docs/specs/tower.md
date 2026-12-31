@@ -21,10 +21,7 @@ The numbers are kept from the change folder, because tests and commits refer to 
 44. **The average covers the last 7 days, or the days since the first session if that is shorter.** A day without a session counts as 0. Example: first session yesterday with 60 min, none today → 30.
 
 ## After a session
-45. **The first finished session of a day shows its floor and the streak.** Example: "Floor 6 added to your Tower" and "Streak: 6 days".
-46. **A later one that day says "Today's floor is already built",** with the streak. If the session started yesterday, it says "That day's floor is already built". P
-47. **A session that ended early or was interrupted shows no floor and no streak.**
-48. **"See my Tower" closes the result and opens the Tower. "Done" goes to Start.** With a permission turned off, there is only "Done", because the Tower can't open then. P
+45. to 48. Replaced by rules 133 to 136 in `bags-lock.md`.
 
 ## Moving around
 49. Replaced by rule 106 in `start.md`. The back button on Stats goes to Start. P

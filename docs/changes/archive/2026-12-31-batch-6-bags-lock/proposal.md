@@ -1,6 +1,6 @@
 # Batch 6: bags, Lock page, earned parachutes and Done page
 
-Status: Approved by the owner on 2026-12-31 · building · part of `docs/changes/v2-new-look/`
+Status: Done, approved by the owner on 2026-12-31 · part of `docs/changes/v2-new-look/`
 
 ## Why
 The second step to version 2: more apps for different kinds of work, and the new pages during and after a lock.

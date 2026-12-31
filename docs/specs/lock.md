@@ -7,17 +7,17 @@ The numbers are kept from the change folder, because tests and commits refer to 
 1. **The Start page opens only when all 4 permissions are on.** Example: Notifications is off → the app opens on Allow access, and Continue is switched off. P
 2. **Each step opens the right phone setting and gets its tick on return.** P
 
-## Suitcase
-3. **At most 4 apps.** Example: 4 are packed, tap a fifth → "You have packed 4 apps. Remove one to add another."
+## Bags
+3. Replaced by rule 113 in `bags-lock.md`.
 4. **Phone, Clock, phone Settings and the home screen are not in the list,** because they are always open. P
-5. **An uninstalled app leaves the Suitcase by itself.** Example: 3 packed, one uninstalled → 2/4.
-6. **The Suitcase can't change during a lock.**
+5. **An uninstalled app leaves its bag by itself.** Example: 3 packed, one uninstalled → 2 of 6.
+6. **Bags can't change during a lock.**
 
 ## Length
 7. Replaced by rule 96 in `start.md`.
 8. **The last length is remembered.** Example: lock for 60 → next time the Start page shows 60.
 9. Replaced by rule 101 in `start.md`.
-10. **An empty Suitcase is allowed.** Only the always-open apps work then.
+10. **An empty bag is allowed.** Only the always-open apps work then.
 
 ## Lock
 11. **Only one lock at a time.** Example: tap Start twice quickly → one session.
@@ -38,10 +38,10 @@ The numbers are kept from the change folder, because tests and commits refer to 
 24. **An ending is never lost or saved twice.** Example: the app is closed when the timer ends → it is saved once, at the next opening.
 
 ## Parachutes
-25. **1 at the start, at most 1 held.**
+25. **1 at the start.** The rest is replaced by rule 129 in `bags-lock.md`.
 26. **A refill comes on the 1st of the month if you hold 0.** Example: used 10 January → refill on 1 February. Holding 1 on 1 February and using it on 5 February → next refill 1 March.
-27. **Letting go before 1.5 seconds uses nothing.**
-28. **With 0 left, the button is switched off** and shows the next refill date.
+27. Replaced by rule 126 in `bags-lock.md`.
+28. Replaced by rule 127 in `bags-lock.md`.
 29. **A parachute is used only if the lock really ends.**
 
 ## Settings

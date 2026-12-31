@@ -17,7 +17,7 @@ The numbers are kept from the change folder, because tests and commits refer to 
 ## Starting
 65. **A routine starts by itself within 10 seconds of its start time,** with the app closed, the screen off and battery saver on. P
 66. **5 minutes before, a notification says so.** Example: "Deep Work Morning starts at 09:00". Not if the routine was saved or switched on in those last 5 minutes. P
-67. **It uses the apps that are in the Suitcase at that moment.**
+67. **It uses the bag that is chosen at that moment** (rule 115).
 68. **A late start locks for the time that is left,** if that is at least 5 minutes. Example: phone off at 09:00, on at 10:00 → locked until 11:00. P
 69. **During a dial session, the routine waits and starts right after it,** under rule 68. "Session complete" is then not announced as "Your phone is open again". P
 70. **Each routine starts at most once for each chosen day.** Example: parachute at 09:40 → the phone stays open, and it starts again on its next day. A parachute during a dial session also cancels a routine that is waiting. P
@@ -34,7 +34,7 @@ The numbers are kept from the change folder, because tests and commits refer to 
 78. **It counts for the day it started, with the time it really locked.** Example: a late start at 10:00 until 11:00 → 60 min.
 
 ## Everywhere
-79. **The phone's Clock app is always open and is not in the Suitcase list.** A ringing alarm can be stopped during any lock. This adds to rules 4 and 12. P
+79. **The phone's Clock app is always open and is not in the list of apps for a bag.** A ringing alarm can be stopped during any lock. This adds to rules 4 and 12. P
 80. Replaced by rule 106 in `start.md`. The back button on Routines goes to Start. P
 81. **Updating from Batch 2 keeps all data,** also during a lock. P
 82. **The new pages follow rules 52 and 53:** a screen reader reads days and switches as text, and everything fits at 360 dp with 150% text, in light and dark. P

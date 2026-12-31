@@ -72,3 +72,4 @@ All three can be seen in the app or by using it.
 | v1 | 2026-12-29 | This version: Lock, Tower, Routines, for one Android phone |
 | v1.1 | 2026-12-30 | Adds the floating timer, app version 0.4.0 |
 | v2, part 1 | 2026-12-31 | New look and Start page, locks from 1 minute to 12 hours, app version 0.5.0 |
+| v2, part 2 | 2026-12-31 | 3 bags, new Lock page with 15 more minutes, earned parachutes, Done page, app version 0.6.0 |
