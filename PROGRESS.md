@@ -1,5 +1,5 @@
 # Progress
-Batch 7 done, approved by the owner on 2026-12-31. Version 0.7.0 is the daily app on the phone. The newest download on GitHub is 0.4.0.
+Batch 7 done, approved by the owner on 2026-12-31. Version 0.7.0 is the daily app on the phone. The newest download on GitHub is 0.8.0, a pre-release published on 2027-01-01 because the owner asked. It is the daily app since the same day.
 
 Current: Batch 8, Pomodoro · change docs/changes/batch-8-pomodoro/, approved by the owner on 2026-12-31. Version 0.8.0.
 
@@ -16,7 +16,7 @@ Current: Batch 8, Pomodoro · change docs/changes/batch-8-pomodoro/, approved by
 - [x] A break that ends while the screen is off, sound off: the phone locked by itself, the screen stayed off, YouTube was blocked after unlocking
 - [ ] The owner tries Pomodoro and smooth motion in the test version and approves
 
-Last update: 2027-01-01 · branch feat/v2-new-look, pushed on 2027-01-01 because the owner asked, with a new README. Not merged yet
+Last update: 2027-01-01 · branch feat/v2-new-look, merged with pull request 5 on 2027-01-01
 
 - Batch 0 done, approved by the owner on 2026-12-29.
 - Batch 1 done, approved by the owner on 2026-12-29. Change folder: docs/changes/archive/2026-12-29-batch-1-lock/
